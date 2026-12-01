@@ -694,6 +694,43 @@ header h1{font-size:20px;letter-spacing:1.2px}
 .chart-head .delta{font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.05)}
 .chart-head .delta.up{color:var(--ok)} .chart-head .delta.dn{color:var(--accent-hi)}
 
+/* Sleep times card (2026-12-01): sleep clock + bed → wake rows on a clock axis */
+.slt-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.slt-head h2{margin:0}
+.slt-rng{margin-left:auto;display:flex;align-items:center;gap:4px}
+.slt-chip{padding:5px 11px;font-size:11px;touch-action:pan-y}
+.slt-hero{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.slt-clock{flex:0 0 132px;width:132px;height:132px;display:block}
+.slt-stats{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:7px}
+.slt-sl{font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slt-sv{font-family:var(--mono);font-size:18px;font-weight:700;line-height:1.15;color:var(--text)}
+.slt-ss{font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slt-chart{position:relative}
+.slt-grid,.slt-row{display:grid;grid-template-columns:50px minmax(0,1fr) 44px;column-gap:6px;align-items:center}
+.slt-axis{position:relative;height:14px;font-family:var(--mono);font-size:9.5px;color:var(--dim)}
+.slt-axis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.slt-rows{position:relative;--slt-h:18px;--slt-b:11px}
+.slt-rows.dense{--slt-h:13px;--slt-b:8px}
+.slt-bg{position:absolute;top:0;bottom:0;left:56px;right:50px;pointer-events:none}
+.slt-gl{position:absolute;top:0;bottom:0;width:0;border-left:1px solid rgba(255,255,255,.05)}
+.slt-gl.strong{border-left-color:rgba(255,255,255,.13)}
+.slt-band{position:absolute;top:0;bottom:0;background:rgba(129,140,248,.09);border-left:1px dashed rgba(129,140,248,.5);border-right:1px dashed rgba(251,191,36,.5);box-sizing:border-box}
+.slt-tgt{position:absolute;top:0;bottom:0;width:0;border-left:1px dotted #4ADE80;opacity:.85}
+.slt-row{position:relative;height:var(--slt-h);cursor:pointer;touch-action:pan-y;border-radius:4px}
+.slt-row.on{background:rgba(255,255,255,.035)}
+.slt-lbl{font-family:var(--mono);font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden}
+.slt-lbl.we{color:rgba(210,215,228,.9)}
+.slt-trk{position:relative;height:100%}
+.slt-bar{position:absolute;top:50%;height:var(--slt-b);transform:translateY(-50%);border-radius:999px;box-sizing:border-box;min-width:3px;
+  background:linear-gradient(90deg,#6366F1 0%,#8B7CF6 55%,#C4B5FD 82%,#FBBF24 100%);opacity:.88}
+.slt-bar.ph{opacity:.55;border:1px dashed rgba(255,255,255,.55)}
+.slt-row.on .slt-bar{opacity:1;filter:brightness(1.15);box-shadow:0 0 0 1px #fff,0 0 10px rgba(167,139,250,.55)}
+.slt-none{position:absolute;left:0;right:0;top:50%;height:0;border-top:1px dashed rgba(255,255,255,.12)}
+.slt-dot{position:absolute;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%}
+.slt-dur{font-family:var(--mono);font-size:10.5px;text-align:right;white-space:nowrap}
+.slt-detail{background:rgba(255,255,255,.03);border-radius:12px;padding:10px;margin-top:10px}
+.slt-src{font-family:var(--mono);font-size:9.5px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+
 /* stats table → compact dense rows when still used */
 table td:last-child{font-weight:700;color:#fff;text-align:right;font-variant-numeric:tabular-nums}
 
@@ -1309,7 +1346,7 @@ async function loadPass(){
     db.from('job_postings').select('*').eq('status','new').order('rank_score', {ascending:false}).limit(60),
     db.from('job_materials').select('posting_id,status,track,error,updated_at,fit:tailored->>fit'),   // light: a row needs status + fit; the full kit loads when opened (loadKit), ~4 MB -> ~0.3 MB a load
     db.rpc('lifeos_caffeine_context'),
-    db.rpc('lifeos_sleep_nights', {p_days: 14}),
+    db.rpc('lifeos_sleep_nights', {p_days: 30}),
     db.rpc('lifeos_health_days', {p_days: 14}),
     db.rpc('lifeos_body_scores', {p_days: 14}),
     db.rpc('lifeos_day_tags'),
@@ -4891,7 +4928,7 @@ function rTrends(){
   const focusAvg = fl.length ? (fl.reduce((s, l) => s + l.focus, 0) / fl.length).toFixed(1) : '—';
   const deep7 = per.slice(-7).reduce((s, p) => s + p.o.DEEP, 0);
   const bodyTrend = bodyTrendHTML();   // chart card carries the rhythm/capacity/credits rows itself; the text card is the no-Fitbit fallback
-  return bodyTrend + tagEffectsHTML() + weekHealthHTML() + whatIfCardHTML() + (bodyTrend ? '' : sleepCardHTML()) + adherenceCardHTML() + experimentsCardHTML() + `
+  return bodyTrend + sleepTimesCardHTML() + tagEffectsHTML() + weekHealthHTML() + whatIfCardHTML() + (bodyTrend ? '' : sleepCardHTML()) + adherenceCardHTML() + experimentsCardHTML() + `
   <div class="card"><h2>Score — last ${line.length} scored days</h2>${scoreSvg}</div>
   <div class="card"><h2>Done work by energy — 14 days</h2>${barsSvg}
     <div class="elegend" style="margin-top:6px">${Object.keys(ENERGY).map(e => `<span><i style="background:${ENERGY[e].hex}"></i>${e}</span>`).join('')}</div></div>
@@ -7334,8 +7371,157 @@ function sleepNightsCardHTML(){
     ${tierLine}
     ${vitalsLine}
     ${srcLine}
+    <div style="text-align:right;margin-top:6px"><span class="dim mono" role="button" style="font-size:10.5px;cursor:pointer;touch-action:pan-y" onclick="openSleepTimes()">when you slept ›</span></div>
   </div>`;
 }
+
+/* ================= SLEEP TIMES (2026-12-01) =================
+   WHEN he sleeps: a 24 h sleep clock (every night as an arc, overlaps glow into the usual window),
+   bed → wake bars per night on a clock axis (newest at top), and a detail panel for the tapped night.
+   Minutes are relative to midnight of the WAKE date (bed before midnight is negative). Everything,
+   including the axis, derives from the data — his real nights run ~4 AM → 1 PM. */
+function sleepTimesCardHTML(){
+  const all = S.sleepNights || [];
+  const pad = n => String(n).padStart(2, '0');
+  const toM = s => { if (!s || typeof s !== 'string') return null; const [h, m] = s.split(':').map(Number); return isNaN(h) || isNaN(m) ? null : h * 60 + m; };
+  const norm = m => ((Math.round(m) % 1440) + 1440) % 1440;
+  const clockOf = m => { const v = norm(m); return clock12(pad(Math.floor(v / 60)) + ':' + pad(v % 60)); };
+  const hrLbl = m => { const h = Math.floor(norm(m) / 60); return (h % 12 || 12) + (h < 12 ? 'a' : 'p'); };
+  const prep = n => { const w = toM(n.wake); let b = toM(n.bed); if (b != null && w != null && b > w) b -= 1440;
+    const span = b != null && w != null ? w - b : null; return {n, w, b, span, valid: span != null && span > 20 && span <= 960}; };
+  const head = chips => `<div class="slt-head"><h2>Sleep times</h2>${chips}</div>`;
+  const feed = all.map(prep);
+  if (!feed.some(r => r.valid)) return `<div class="card" id="sleep-times">${head('')}<div class="dim mono" style="font-size:11px">No sleep times logged yet.</div></div>`;
+  let range = +S.slRange || +localStorage.getItem('slRange') || 14;
+  if (![7, 14, 30].includes(range)) range = 14;
+  const rows = feed.slice(-range), val = rows.filter(r => r.valid);
+  const N = val.length;
+  const need = +(S.sleepStats || {}).need_min || 480;
+  const median = a => { const s = a.slice().sort((x, y) => x - y); const k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+  const usual = N >= 3 ? {bed: Math.round(median(val.map(r => r.b))), wake: Math.round(median(val.map(r => r.w)))} : null;
+  const tStr = (S.settings || {}).sleep_target_bed;
+  const tRaw = toM(tStr);
+  const tM = tRaw == null ? null : (tRaw >= 720 ? tRaw - 1440 : tRaw);
+  const fmtDiff = d => d < 60 ? d + 'm' : hmin(d);
+  const chips = `<div class="slt-rng">${[7, 14, 30].map(r => `<button class="schip slt-chip${r === range ? ' on' : ''}" onclick="slRange(${r})">${r}</button>`).join('')}<span class="dim mono" style="font-size:10px">nights</span></div>`;
+
+  // ---- A. sleep clock (24 h dial, midnight at top, clockwise) ----
+  const C = 90;
+  const pt = (m, r) => { const a = norm(m) / 1440 * 2 * Math.PI; return [(C + r * Math.sin(a)).toFixed(1), (C - r * Math.cos(a)).toFixed(1)]; };
+  const arc = (b, w, r) => { const [x1, y1] = pt(b, r), [x2, y2] = pt(w, r); return `M${x1} ${y1}A${r} ${r} 0 ${w - b > 720 ? 1 : 0} 1 ${x2} ${y2}`; };
+  const op = Math.max(.07, Math.min(.35, 2.2 / Math.max(N, 1))).toFixed(2);
+  const ticks = [...Array(24)].map((_, h) => { const big = h % 6 === 0; const [x1, y1] = pt(h * 60, big ? 47 : 50), [x2, y2] = pt(h * 60, 53);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--dim)" stroke-opacity="${big ? .7 : .35}" stroke-width="${big ? 1.2 : .8}"/>`; }).join('');
+  const dial = [['12a', 0], ['6a', 360], ['12p', 720], ['6p', 1080]].map(([t, m]) => { const [x, y] = pt(m, 42);
+    return `<text x="${x}" y="${y}" fill="var(--dim)" font-size="9" font-family="var(--mono)" text-anchor="middle" dominant-baseline="central">${t}</text>`; }).join('');
+  const nightArcs = val.map(r => `<path d="${arc(r.b, r.w, 62)}" fill="none" stroke="#A78BFA" stroke-opacity="${op}" stroke-width="16" stroke-linecap="butt"/>`).join('');
+  const usualArc = usual && usual.wake - usual.bed > 0 ? (() => { const [bx, by] = pt(usual.bed, 76), [wx, wy] = pt(usual.wake, 76);
+    return `<path d="${arc(usual.bed, usual.wake, 76)}" fill="none" stroke="#C4B5FD" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="${bx}" cy="${by}" r="4" fill="#818CF8"/><circle cx="${wx}" cy="${wy}" r="4" fill="#FBBF24"/>`; })() : '';
+  const clockSvg = `<svg class="slt-clock" viewBox="0 0 180 180" role="img" aria-label="sleep clock">
+      <circle cx="${C}" cy="${C}" r="62" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="16"/>
+      ${nightArcs}${ticks}${dial}${usualArc}
+      <text x="${C}" y="${C - 3}" fill="var(--text)" font-size="28" font-weight="700" font-family="var(--mono)" text-anchor="middle" dominant-baseline="central">${N}</text>
+      <text x="${C}" y="${C + 17}" fill="var(--dim)" font-size="9" font-family="var(--mono)" text-anchor="middle" dominant-baseline="central">nights</text></svg>`;
+
+  // ---- stats ----
+  const span2 = (a, f) => a.length >= 2 ? `${clockOf(Math.min(...a.map(f)))} – ${clockOf(Math.max(...a.map(f)))}` : '';
+  const statB = (label, value, color, sub) => `<div class="slt-stat"><div class="slt-sl">${label}</div><div class="slt-sv"${color ? ` style="color:${color}"` : ''}>${value}</div>${sub ? `<div class="slt-ss">${sub}</div>` : ''}</div>`;
+  const hits = tM != null ? val.filter(r => r.b <= tM + 30).length : 0;   // nights in bed by the target (+30 min)
+  const third = tM != null
+    ? statB(`in bed by <span style="text-transform:none">${clockOf(tM)}</span>`, N >= 3 ? `${hits}/${N}` : '—', N >= 3 ? (hits / N >= .6 ? '#4ADE80' : hits ? '#FBBF24' : '#FF4D42') : null, 'your target, 30m grace')
+    : statB('regularity', usual ? `±${Math.round(val.reduce((s, r) => s + Math.abs(r.b - usual.bed), 0) / N)}m` : '—', null, 'bedtime, night to night');
+  const stats = `<div class="slt-stats">
+      ${statB('bed', usual ? clockOf(usual.bed) : '—', usual ? '#818CF8' : null, span2(val, r => r.b))}
+      ${statB('wake', usual ? clockOf(usual.wake) : '—', usual ? '#FBBF24' : null, span2(val, r => r.w))}
+      ${third}</div>`;
+
+  // ---- B. bed → wake rows on a clock axis ----
+  const dom = val.length ? val : feed.filter(r => r.valid);
+  let x0 = Math.floor((Math.min(...dom.map(r => r.b)) - 20) / 60) * 60;
+  let x1 = Math.ceil((Math.max(...dom.map(r => r.w)) + 20) / 60) * 60;
+  if (tM != null && tM < x0 && x0 - tM <= 180) x0 = Math.floor((tM - 20) / 60) * 60;
+  if (tM != null && tM > x1 && tM - x1 <= 180) x1 = Math.ceil((tM + 20) / 60) * 60;
+  if (x1 - x0 < 480) { const def = 480 - (x1 - x0), lo = Math.floor(def / 120) * 60; x0 -= lo; x1 += def - lo; }
+  const width = x1 - x0;
+  const step = width <= 540 ? 60 : width <= 1080 ? 120 : 180;
+  const pct = m => (m - x0) / width * 100;
+  const inDom = m => { for (const v of [m, m - 1440, m + 1440]) if (v >= x0 && v <= x1) return v; return null; };
+  const tickMs = []; for (let m = Math.ceil(x0 / step) * step; m <= x1; m += step) tickMs.push(m);
+  const axis = tickMs.map(m => `<span style="left:${pct(m).toFixed(2)}%">${hrLbl(m)}</span>`).join('');
+  const grid = tickMs.map(m => `<i class="slt-gl${norm(m) % 720 === 0 ? ' strong' : ''}" style="left:${pct(m).toFixed(2)}%"></i>`).join('');
+  const band = usual && usual.wake > usual.bed ? (() => { const l = Math.max(0, pct(usual.bed)), r = Math.min(100, pct(usual.wake));
+    return `<div class="slt-band" style="left:${l.toFixed(2)}%;width:${Math.max(0, r - l).toFixed(2)}%"></div>`; })() : '';
+  const tgtOn = tM != null && tM >= x0 && tM <= x1;
+  const tgtLine = tgtOn ? `<i class="slt-tgt" style="left:${pct(tM).toFixed(2)}%"></i>` : '';
+  const selR = val.find(r => r.n.date === S.slSel) || val[val.length - 1] || null;
+  const durCol = m => m >= need - 30 ? '#4ADE80' : m >= need - 90 ? '#FBBF24' : '#FF4D42';
+  const dOf = iso => new Date(iso + 'T12:00:00');
+  const wd = d => d.toLocaleDateString('en-US', {weekday: 'short'});
+  const rowsHTML = rows.slice().reverse().map(r => {
+    const n = r.n, d = dOf(n.date), we = d.getDay() === 0 || d.getDay() === 6;
+    const dur = n.dur_min != null && !isNaN(+n.dur_min) && +n.dur_min > 0 ? +n.dur_min : null;
+    let mark;
+    if (r.valid) {
+      const l = Math.max(0, +pct(r.b).toFixed(2)), rt = Math.min(100, +pct(r.w).toFixed(2));
+      const wdt = Math.max(0, Math.min(+(rt - l).toFixed(2), +(100 - l).toFixed(2)));
+      const tip = `${wd(d)} ${d.toLocaleDateString('en-US', {month: 'short'})} ${d.getDate()} · ${clockOf(r.b)} → ${clockOf(r.w)}${dur != null ? ' · ' + hmin(dur) : ''}`;
+      mark = `<i class="slt-bar${n.source === 'phone' ? ' ph' : ''}" style="left:${l}%;width:${wdt}%" title="${esc(tip)}"></i>`;
+    } else {
+      const wOnly = r.w != null && r.b == null ? inDom(r.w) : null, bOnly = r.b != null && r.w == null ? inDom(r.b) : null;
+      mark = `<i class="slt-none"></i>${wOnly != null ? `<i class="slt-dot" style="left:${pct(wOnly).toFixed(2)}%;background:#FBBF24" title="woke ${clockOf(wOnly)} · no bedtime"></i>` : ''}${bOnly != null ? `<i class="slt-dot" style="left:${pct(bOnly).toFixed(2)}%;background:#818CF8" title="bed ${clockOf(bOnly)} · no wake time"></i>` : ''}`;
+    }
+    return `<div class="slt-row${selR && selR.n.date === n.date ? ' on' : ''}" role="button" onclick="slSel('${esc(n.date)}')">
+      <span class="slt-lbl${we ? ' we' : ''}">${wd(d)} ${d.getDate()}</span><span class="slt-trk">${mark}</span>
+      <span class="slt-dur" style="color:${dur != null ? durCol(dur) : 'var(--dim)'}">${dur != null ? hmin(dur) : '—'}</span></div>`;
+  }).join('');
+  const anyPhone = rows.some(r => r.valid && r.n.source === 'phone');
+  const legend = `<div class="elegend" style="margin-top:8px">
+      <span><i style="width:16px;height:7px;border-radius:3px;box-shadow:none;background:linear-gradient(90deg,#6366F1,#8B7CF6 55%,#C4B5FD 82%,#FBBF24)"></i>bed → wake</span>
+      ${usual ? `<span><i style="width:12px;height:7px;border-radius:2px;box-shadow:none;background:rgba(129,140,248,.4);border-left:1px dashed #818CF8;border-right:1px dashed #FBBF24"></i>usual window</span>` : ''}
+      ${tgtOn ? `<span><i style="width:2px;height:9px;border-radius:0;background:#4ADE80"></i>target bed</span>` : ''}
+      ${anyPhone ? `<span><i style="width:12px;height:7px;border-radius:3px;box-shadow:none;background:transparent;border:1px dashed rgba(255,255,255,.6)"></i>phone estimate</span>` : ''}</div>`;
+  const chart = `<div class="slt-chart">
+      <div class="slt-grid slt-axisrow"><span></span><span class="slt-axis">${axis}</span><span></span></div>
+      <div class="slt-rows${range === 30 ? ' dense' : ''}"><div class="slt-bg">${grid}${band}${tgtLine}</div>${rowsHTML}</div></div>`;
+
+  // ---- C. selected night ----
+  const detail = selR ? (() => {
+    const n = selR.n, d = dOf(n.date), fb = n.source === 'fitbit';
+    const dur = n.dur_min != null && +n.dur_min > 0 ? +n.dur_min : null;
+    const l3 = fb ? [dur != null ? `${hmin(dur)} asleep` : '', `${hmin(selR.span)} in bed`, n.efficiency != null ? `${Math.round(+n.efficiency)}% efficient` : ''].filter(Boolean).join(' · ')
+      : `${hmin(selR.span)} in bed`;
+    const stages = n.deep != null ? (() => {
+      const segs = [['deep', +n.deep, '#6366F1'], ['REM', +n.rem, '#A78BFA'], ['core', +n.core, '#60A5FA'], ['awake', +n.awake, '#FBBF24']].filter(s => s[1] > 0);
+      if (!segs.length) return '';
+      const tot = segs.reduce((a, s) => a + s[1], 0) || 1;
+      return `<div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:8px 0 4px">${segs.map(s => `<div title="${s[0]} ${s[1]}m" style="width:${(100 * s[1] / tot).toFixed(1)}%;background:${s[2]}"></div>`).join('')}</div>
+        <div class="dim mono" style="font-size:10px;display:flex;gap:10px;flex-wrap:wrap">${segs.map(s => `<span><span style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${s[2]};margin-right:3px"></span>${s[0]} ${s[1] < 60 ? s[1] + 'm' : hmin(s[1])}</span>`).join('')}</div>`;
+    })() : '';
+    const vs = usual ? (() => {
+      const part = (what, diff, later, earlier) => Math.abs(diff) <= 15 ? `${what} at the usual time` : `${what} ${fmtDiff(Math.abs(diff))} ${diff > 0 ? later : earlier} than usual`;
+      return `<div class="mono" style="font-size:11px;margin-top:6px">${part('bed', selR.b - usual.bed, 'later', 'earlier')} · ${part('wake', selR.w - usual.wake, 'later', 'earlier')}</div>`;
+    })() : '';
+    const bd = (S.body || []).find(x => x.date === n.date);
+    const bodyLine = bd ? `<div class="mono" style="font-size:11px;margin-top:4px">${[bd.sleep != null ? `sleep score <span style="color:#C4B5FD">${esc(bd.sleep)}</span>` : '', bd.ready != null ? `readiness ${esc(bd.ready)}` : '', bd.label ? esc(bd.label) : ''].filter(Boolean).join(' · ')}</div>` : '';
+    return `<div class="slt-detail">
+      <div style="display:flex;align-items:center;gap:8px"><b>${d.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'})}</b><span class="slt-src">${fb ? 'Fitbit' : 'phone estimate'}</span></div>
+      <div class="mono" style="font-size:17px;margin-top:4px"><span style="color:#818CF8">${clockOf(selR.b)}</span> <span class="dim">→</span> <span style="color:#FBBF24">${clockOf(selR.w)}</span></div>
+      <div class="dim mono" style="font-size:11px;margin-top:2px">${l3}</div>
+      ${stages}${vs}${bodyLine}
+    </div>`;
+  })() : `<div class="dim mono" style="font-size:11px;margin-top:8px">No complete night in this range.</div>`;
+
+  return `<div class="card" id="sleep-times">${head(chips)}
+    <div class="slt-hero">${clockSvg}${stats}</div>
+    ${chart}
+    ${legend}
+    ${detail}
+    <div class="dim mono" style="font-size:10px;margin-top:6px">tap a night for its details · rows are the morning you woke up</div></div>`;
+}
+function slSel(date){ S.slSel = date; render(); }
+function slRange(n){ S.slRange = n; localStorage.setItem('slRange', n); render(); }
+function openSleepTimes(){ setView('trends'); setTimeout(() => jumpTo('sleep-times'), 80); }
 
 
 /* "not doing": delete an open task; if it came from email, log the dismissal so inbox-triage learns */
