@@ -299,7 +299,15 @@ details.bsec>.ginner{padding:0 10px 10px}
 .doneblk b{font-family:var(--mono);font-size:9px;font-weight:600;margin-right:3px;opacity:.8}
 /* week ✓ pill: one per cluster of completions, opaque so it reads on top of an event */
 .wk-done{position:absolute;right:1px;height:16px;min-width:16px;max-width:calc(100% - 2px);padding:0 3px;background:var(--bg);border:1px solid var(--done);border-radius:8px;font-family:var(--mono);font-size:9px;font-weight:700;line-height:14px;text-align:center;color:var(--done);overflow:hidden;white-space:nowrap;cursor:pointer;z-index:4}
-.workblk{position:absolute;left:52px;width:38%;background:rgba(56,189,248,.13);border-left:3px solid #38BDF8;border-radius:6px;padding:2px 6px;font-size:10px;line-height:1.3;color:#7DD3FC;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;z-index:1}
+.workblk{position:absolute;right:2px;width:44%;background:rgba(56,189,248,.13);border-left:3px solid #38BDF8;border-radius:6px;padding:2px 6px;font-size:11px;line-height:1.3;color:#BAE6FD;overflow:hidden;overflow-wrap:break-word;cursor:pointer;z-index:1}
+.workblk b{display:block;font-family:var(--mono);font-size:9px;font-weight:700;color:#7DD3FC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.workblk div,.wk-workb div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.workblk div.ok,.wk-workb div.ok{color:var(--done)}
+.workblk.open{height:auto!important;z-index:6;background:#0E2A3B;box-shadow:0 8px 22px rgba(0,0,0,.55)}
+.workblk.open b,.workblk.open div{white-space:normal}
+.wk-workb{position:absolute;right:1px;width:calc(42% - 2px);background:rgba(56,189,248,.15);border-left:2px solid #38BDF8;border-radius:4px;font-size:10px;line-height:1.2;padding:2px 3px;color:#BAE6FD;overflow:hidden;overflow-wrap:break-word;cursor:pointer;z-index:2}
+.wk-workb.live{border-left-style:dashed;background:rgba(56,189,248,.22)}
+.wk-workb b{display:block;font-family:var(--mono);font-size:9px;font-weight:700;color:#7DD3FC;white-space:nowrap}
 .workblk.live{border-left-style:dashed;background:rgba(56,189,248,.20)}
 /* week ⏱ clocked-in work: thin solid rail on the column's left edge (events start right of it) */
 .wk-work{position:absolute;left:1px;width:4px;background:#38BDF8;border-radius:2px;pointer-events:none;z-index:2}
@@ -1352,7 +1360,7 @@ async function loadPass(){
     db.rpc('lifeos_stocks_context'),
     db.rpc('lifeos_money_charts'),                                                                    // money v2: net-worth history, portfolio history, window returns, freshness, months
     db.from('job_postings').select('*').neq('status','archived').neq('status','new').order('status_changed_at', {ascending:false}).limit(200),
-    db.from('focus_sessions').select('id,task_id,energy,started_at,ended_at').gte('started_at', new Date(Date.now() - 60 * 864e5).toISOString()).order('started_at').limit(2000),
+    db.from('focus_sessions').select('id,task_id,energy,label,started_at,ended_at').gte('started_at', new Date(Date.now() - 60 * 864e5).toISOString()).order('started_at').limit(2000),
     db.from('job_postings').select('*').eq('status','new').order('rank_score', {ascending:false}).limit(60),
     db.from('job_materials').select('posting_id,status,track,error,updated_at,fit:tailored->>fit'),   // light: a row needs status + fit; the full kit loads when opened (loadKit), ~4 MB -> ~0.3 MB a load
     db.rpc('lifeos_caffeine_context'),
@@ -5475,10 +5483,13 @@ function calLayoutCols(items){
 }
 // inline left/width for one laid-out item. L/R = px insets, gap = px between columns,
 // cap = most columns that fit; extra columns share the last slot, nudged 4px each, drawn on top
+const calDur = m => m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '') : m + 'm';
 function calColStyle(lay, L, R, gap, cap){
+  const u = v => typeof v === 'number' ? v + 'px' : v;   // L / R: px numbers or any CSS length ('42%')
+  L = u(L); R = u(R);
   const n = Math.max(1, Math.min(lay.cols, cap)), slot = Math.min(lay.col, n - 1);
   const nudge = Math.max(0, lay.col - (n - 1)) * 4;
-  return `left:calc(${L}px + (100% - ${L + R}px) * ${slot} / ${n} + ${nudge}px);right:auto;width:calc((100% - ${L + R}px) / ${n} - ${gap + nudge}px)${lay.col >= n ? `;z-index:${2 + lay.col - n}` : ''}`;
+  return `left:calc(${L} + (100% - ${L} - ${R}) * ${slot} / ${n} + ${nudge}px);right:auto;width:calc((100% - ${L} - ${R}) / ${n} - ${gap + nudge}px)${lay.col >= n ? `;z-index:${2 + lay.col - n}` : ''}`;
 }
 // ✓ markers: chain done items (sorted by .min) whose markers would sit < gap px apart into one cluster,
 // then stack clusters so markers (h px tall, space px apart) never overlap. returns [{top, y, items}]
@@ -5494,6 +5505,25 @@ function calDoneClusters(items, ppm, o){
   });
   let floor = 0;
   cl.forEach(c => { c.top = Math.max(floor, c.y - o.lift); floor = c.top + o.h + o.space; });
+  // o.avoid = [{t, b, s, e}] blocks (px top/bottom, minute start/end) the markers must not sit on:
+  // a marker from before a block moves up to end above it, one from after it moves down below it
+  if (o.avoid && o.avoid.length) {
+    const hit = (c, w) => c.top + o.h > w.t && c.top < w.b;
+    let ceil = Infinity;
+    for (let i = cl.length - 1; i >= 0; i--) {
+      const c = cl[i], last = c.items[c.items.length - 1].min;
+      const w = o.avoid.find(w => last < w.s && hit(c, w));
+      const lim = Math.min(ceil, w ? w.t : Infinity);
+      if (c.top + o.h + o.space > lim) c.top = Math.max(0, lim - o.h - o.space);
+      ceil = c.top;
+    }
+    floor = 0;
+    cl.forEach(c => {
+      const w = o.avoid.find(w => c.items[0].min >= w.e - 1 && hit(c, w));
+      c.top = Math.max(c.top, w ? w.b + o.space : 0, w ? floor : 0);
+      floor = c.top + o.h + o.space;
+    });
+  }
   return cl;
 }
 // how many side-by-side columns fit, from the last rendered grid width (falls back to the window)
@@ -5522,7 +5552,17 @@ function calMaps(){
     const en = f.ended_at ? new Date(f.ended_at) : new Date();
     if (en - st < 60e3) return;                       // <1 min: noise
     const task = f.task_id ? S.tasks.find(x => x.id === f.task_id) : null;
-    const label = task ? task.title : (f.energy || 'general') + ' time';
+    const label = task ? task.title : (f.label || (f.energy || 'general') + ' time');
+    const hm = d => d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+    const total = Math.round((en - st) / 60000);
+    // what got finished while this session was running (20 s of slack: clocking out can finish the task a moment later)
+    const did = S.tasks.filter(t => t.status === 'done' && t.completed_at && new Date(t.completed_at) >= st && new Date(t.completed_at) <= new Date(en.getTime() + 20e3))
+      .sort((a, b) => new Date(a.completed_at) - new Date(b.completed_at)).map(t => ({id: t.id, title: t.title || '', at: hm(new Date(t.completed_at))}));
+    const ids = new Set(did.map(x => x.id));
+    const tip = `${hm(st)} – ${f.ended_at ? hm(en) : 'now'} · ${calDur(total)} clocked in · ${f.energy || 'general'}\n${label}${did.length ? '\n' + did.map(x => '✓ ' + x.at + ' ' + x.title).join('\n') : ''}`;
+    // the words inside the block: what the clock-in was on (when it names something), then what got done
+    const named = !!(task || f.label);
+    const lines = (named && !did.some(x => x.title === label) ? [label] : []).concat(did.map(x => '✓ ' + x.title));
     let cur = new Date(st);
     while (cur < en) {                                 // split spans that cross midnight
       const dayEnd = new Date(cur); dayEnd.setHours(23, 59, 59, 999);
@@ -5531,7 +5571,8 @@ function calMaps(){
       (workBy[iso] = workBy[iso] || []).push({
         s: cur.getHours() * 60 + cur.getMinutes(),
         e: stop.getHours() * 60 + stop.getMinutes() + 1,
-        label, open: !f.ended_at,
+        label, open: !f.ended_at, energy: f.energy || '', tip, did: did.length, lines, ids,
+        from: hm(cur), to: f.ended_at || stop < en ? hm(stop) : 'now',
         mins: Math.round((stop - cur) / 60000)});
       cur = new Date(dayEnd.getTime() + 1000);
     }
@@ -5543,7 +5584,7 @@ function rCal(){
   if (!S.calSel) S.calSel = calTodayISO();
   const m = calMaps();
   // calendar-only mode (default): just Google/work events. CAL + TASKS re-adds due tasks, done ✓ and clocked-in spans.
-  const {byDay, evByDay, doneBy, workBy} = S.calTasks ? m : {byDay: {}, evByDay: m.evByDay, doneBy: {}, workBy: {}};
+  const {byDay, evByDay, doneBy, workBy} = S.calTasks ? m : {byDay: {}, evByDay: m.evByDay, doneBy: {}, workBy: m.workBy};
   const sel = fromISO(S.calSel);
   let label;
   if (S.calView === 'month') label = new Date(S.calY, S.calM, 1).toLocaleString('en-US', {month: 'long', year: 'numeric'});
@@ -5618,9 +5659,16 @@ function calWeekHTML(byDay, evByDay, doneBy, workBy){
   const adRow = allday.some(a => a.length) ? `<div class="wk-allday"><span class="wk-gutter"></span>${allday.map(a =>
     `<div class="wk-ad-cell">${a.slice(0, 2).map(e => `<div class="wk-banner">${esc(e.title)}</div>`).join('')}${a.length > 2 ? `<div class="wk-banner more">+${a.length - 2}</div>` : ''}</div>`).join('')}</div>` : '';
   const rail = [...Array(H1 - H0)].map((_, i) => `<div class="hrow" style="top:${i * PPH}px"><span>${hourLabel(H0 + i).replace(' ', '')}</span></div>`).join('');
-  const cap = calColCap(7, 30, 22, 6);   // ~45px phone column -> 2 side by side
-  const L = S.calTasks ? 7 : 1;          // keep the ⏱ work rail visible left of events
+  // Clocked-in time: on a wide column it is a labelled blue block in the right 42% (events keep
+  // the left 58%); on a phone-width column there is no room for words, so it stays a thin rail.
+  const colW = ((document.getElementById('gridScroll')?.clientWidth || Math.min(window.innerWidth, 1000)) - 30) / 7;
+  const wide = colW >= 80, roomy = colW * 0.42 >= 60;   // roomy: the lane fits words, not just a count
   const cols = isos.map(iso => {
+    const wk = workBy[iso] || [];
+    const lane = wide && wk.length > 0;
+    const cap = lane ? calColCap(7, 30, 38, 6) : calColCap(7, 30, 22, 6);   // ~45px phone column -> 2 side by side
+    const L = !lane && wk.length ? 7 : 1;   // keep the ⏱ work rail visible left of events
+    const R = lane ? '42%' : 1;
     const timed = (evByDay[iso] || []).filter(e => e.start_time).map(e => {
       const [sh, sm] = e.start_time.split(':').map(Number);
       let dur = 60;
@@ -5631,10 +5679,14 @@ function calWeekHTML(byDay, evByDay, doneBy, workBy){
     });
     const lay = calLayoutCols(timed);
     const blocks = timed.map(({ev: e, top, h}, i) =>
-      `<div class="wk-ev${e.source === 'work' ? ' work' : ''}" style="top:${top.toFixed(0)}px;height:${h.toFixed(0)}px;${calColStyle(lay[i], L, 1, 1, cap)};-webkit-line-clamp:${Math.max(1, Math.floor((h - (innerWidth >= 900 ? 4 : 2)) / (innerWidth >= 900 ? 13.2 : 9.2)))};cursor:pointer" title="${esc(e.title)}" onclick="event.stopPropagation();openEv(${e._i})">${esc(e.title)}</div>`).join('');
-    const works = (workBy[iso] || []).map(w =>
-      `<div class="wk-work${w.open ? ' live' : ''}" style="top:${Math.max(0, w.s * PPH / 60).toFixed(0)}px;height:${Math.max(6, (w.e - w.s) * PPH / 60).toFixed(0)}px"></div>`).join('');
-    const dones = calDoneClusters(doneBy[iso] || [], PPH / 60).map(c =>
+      `<div class="wk-ev${e.source === 'work' ? ' work' : ''}" style="top:${top.toFixed(0)}px;height:${h.toFixed(0)}px;${calColStyle(lay[i], L, R, 1, cap)};-webkit-line-clamp:${Math.max(1, Math.floor((h - (innerWidth >= 900 ? 4 : 2)) / (innerWidth >= 900 ? 13.2 : 9.2)))};cursor:pointer" title="${esc(e.title)}" onclick="event.stopPropagation();openEv(${e._i})">${esc(e.title)}</div>`).join('');
+    const works = wk.map(w => lane
+      ? `<div class="wk-workb${w.open ? ' live' : ''}" style="top:${Math.max(0, w.s * PPH / 60).toFixed(0)}px;height:${Math.max(14, (w.e - w.s) * PPH / 60).toFixed(0)}px" title="${esc(w.tip)}" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();selDay('${iso}')"><b>${roomy ? '⏱ ' : ''}${calDur(w.mins)}</b>${roomy ? w.lines.map(x => `<div${x[0] === '✓' ? ' class="ok"' : ''}>${esc(x)}</div>`).join('') : (w.did ? `<div class="ok">✓ ${w.did}</div>` : '')}</div>`
+      : `<div class="wk-work${w.open ? ' live' : ''}" style="top:${Math.max(0, w.s * PPH / 60).toFixed(0)}px;height:${Math.max(6, (w.e - w.s) * PPH / 60).toFixed(0)}px"></div>`).join('');
+    // With a labelled work block, tasks finished during that session are counted on the block
+    // (✓N, titles in its tooltip), so they get no pill of their own on top of its text.
+    const doneOut = !lane ? (doneBy[iso] || []) : (doneBy[iso] || []).filter(d => !wk.some(w => w.ids.has(d.t.id)));
+    const dones = calDoneClusters(doneOut, PPH / 60, lane ? {avoid: wk.map(w => ({t: Math.max(0, w.s * PPH / 60), b: Math.max(0, w.s * PPH / 60) + Math.max(14, (w.e - w.s) * PPH / 60), s: w.s, e: w.e}))} : null).map(c =>
       `<div class="wk-done" style="top:${c.top.toFixed(0)}px" title="${c.items.map(d => esc(d.hhmm + ' ✓ ' + (d.t.title || ''))).join('&#10;')}" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();selDay('${iso}')">✓${c.items.length > 1 ? ' ' + c.items.length : ''}</div>`).join('');
     const nowline = iso === calTodayISO() ? (() => {
       const n = new Date(); const mins = (n.getHours() - H0) * 60 + n.getMinutes();
@@ -5660,10 +5712,14 @@ function calDayHTML(iso, byDay, evByDay, doneBy, workBy){
     const h = Math.max(22, dur * (PPH / 60));
     return {ev: e, top, h, s: top, e: top + h};
   });
-  const lay = calLayoutCols(placed), cap = calColCap(1, 60, 70, 4);
+  const actual = (workBy[iso] || []).length > 0 || (doneBy[iso] || []).length > 0;   // right lane in use
+  const lay = calLayoutCols(placed), cap = calColCap(1, 60, actual ? 130 : 70, 4);
   const blocks = placed.map(({ev: e, top, h}, i) =>
-    `<div class="evblk${e.source === 'work' ? ' work' : ''}" style="top:${top.toFixed(0)}px;height:${h.toFixed(0)}px;${lay[i].cols > 1 ? calColStyle(lay[i], 52, 8, 2, cap) + ';' : ''}cursor:pointer" onclick="event.stopPropagation();openEv(${e._i})"><b>${esc(e.start_time)}${e.end_time ? '–' + esc(e.end_time) : ''}</b>${esc(e.title)}${e.cal && !e.writable ? ' 🔒' : ''}</div>`).join('');
-  const doneMarks = calDoneClusters(doneBy[iso] || [], PPH / 60, {gap: 0, h: 18, space: 1, lift: 10}).map(c => {
+    `<div class="evblk${e.source === 'work' ? ' work' : ''}" style="top:${top.toFixed(0)}px;height:${h.toFixed(0)}px;${lay[i].cols > 1 ? calColStyle(lay[i], 52, actual ? '46%' : 8, 2, cap) + ';' : (actual ? 'right:46%;' : '')}cursor:pointer" onclick="event.stopPropagation();openEv(${e._i})"><b>${esc(e.start_time)}${e.end_time ? '–' + esc(e.end_time) : ''}</b>${esc(e.title)}${e.cal && !e.writable ? ' 🔒' : ''}</div>`).join('');
+  // tasks finished while clocked in are written inside that blue block, so they get no chip of their own
+  const wkDay = workBy[iso] || [];
+  const doneMarks = calDoneClusters((doneBy[iso] || []).filter(d => !wkDay.some(w => w.ids.has(d.t.id))), PPH / 60, {gap: 0, h: 18, space: 1, lift: 10,
+    avoid: wkDay.map(w => ({t: Math.max(0, w.s * PPH / 60), b: Math.max(0, w.s * PPH / 60) + Math.max(14, (w.e - w.s) * PPH / 60), s: w.s, e: w.e}))}).map(c => {
     const d = c.items[0];
     return `<div class="doneblk" style="top:${c.top.toFixed(0)}px"><b>${d.hhmm}</b> ✓ ${esc(d.t.title)}</div>`;
   }).join('');
@@ -5678,9 +5734,10 @@ function calDayHTML(iso, byDay, evByDay, doneBy, workBy){
   ${due.length || doneDay.length ? `<div class="pname">due — ${due.length} open${doneDay.length ? ' · ' + doneDay.length + ' done' : ''}</div>` : ''}
   ${due.map(taskRowHTML).join('')}
   <div class="gridwrap" id="gridScroll" data-h6="${6 * PPH}" onscroll="S._gsPos=this.scrollTop;S._gsAt=Date.now()">
-    <div class="daygrid" style="height:${(H1 - H0) * PPH}px;position:relative" onclick="dayGridTap(event, '${iso}', ${PPH})" onpointerdown="gridPressStart(event, '${iso}', ${PPH}, ${H0})">${rail}${(workBy[iso] || []).map(w => `<div class="workblk${w.open ? ' live' : ''}" style="top:${Math.max(0, w.s * PPH / 60).toFixed(0)}px;height:${Math.max(8, (w.e - w.s) * PPH / 60).toFixed(0)}px" title="${esc(w.label)}">⏱ ${w.mins}m ${esc(w.label)}</div>`).join('')}${blocks}${planBlockDivs(iso, H0, PPH, 'day')}${doneMarks}${nowLine}</div>
+    <div class="daygrid" style="height:${(H1 - H0) * PPH}px;position:relative" onclick="dayGridTap(event, '${iso}', ${PPH})" onpointerdown="gridPressStart(event, '${iso}', ${PPH}, ${H0})">${rail}${wkDay.map(w => { const h = Math.max(14, (w.e - w.s) * PPH / 60).toFixed(0);
+      return `<div class="workblk${w.open ? ' live' : ''}" style="top:${Math.max(0, w.s * PPH / 60).toFixed(0)}px;height:${h}px;min-height:${h}px" title="${esc(w.tip)}" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();this.classList.toggle('open')"><b>⏱ ${esc(w.from)} – ${esc(w.to)} · ${calDur(w.mins)}${w.energy ? ' · ' + esc(w.energy) : ''}${w.did ? ' · ✓' + w.did : ''}</b>${w.lines.map(x => `<div${x[0] === '✓' ? ' class="ok"' : ''}>${esc(x)}</div>`).join('')}</div>`; }).join('')}${blocks}${planBlockDivs(iso, H0, PPH, 'day')}${doneMarks}${nowLine}</div>
   </div>
-  <div class="dim mono" style="font-size:10px;margin-top:4px">solid = calendar · dashed 💡 = plan (hold & drag to move) · 📌 = locked · <span style="color:var(--done)">✓ = completed then</span> · <span style="color:#38BDF8">blue = clocked-in work</span></div>
+  <div class="dim mono" style="font-size:10px;margin-top:4px">solid = calendar · dashed 💡 = plan (hold & drag to move) · 📌 = locked · <span style="color:var(--done)">✓ = completed then</span> · <span style="color:#38BDF8">blue ⏱ = clocked in, what on, and what got done (tap to open)</span></div>
   <button class="btn" style="width:100%;margin-top:8px" onclick="addForDay()">+ add task due ${iso}</button>
   <div style="height:10px"></div>`;
 }
