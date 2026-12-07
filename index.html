@@ -3004,7 +3004,7 @@ function creditsCardHTML(){
       VIZ.tile(c.gross, 'earned', {unit: 'm', color: c.gross >= c.cap ? '#FBBF24' : '#8A90A0', colored: c.gross >= c.cap, sub: 'cap ' + c.cap}),
     ])}
     <div class="ebar track" style="margin:10px 0 6px;height:10px"><div style="width:${pct}%;background:${pct >= 85 ? 'linear-gradient(90deg,#E1251B,#FF7A5C)' : pct >= 60 ? 'linear-gradient(90deg,#D97706,#FBBF24)' : 'linear-gradient(90deg,#34D399,#86EFAC)'};border-radius:5px"></div></div>
-    ${gateLine}${classLine}${starterLine}${timer}${scroll}
+    ${gateLine}${classLine}${starterLine}${timer}${fo ? `<div id="camLine">${camLineHTML()}</div>` : ''}${scroll}
   </div>`;
 }
 /* "I'm here" for a class -> +N credits (server checks the time window) */
@@ -3032,7 +3032,7 @@ async function clockIn(energy, label){
   const row = {energy}; if (label) row.label = label;
   const {data, error} = await db.from('focus_sessions').insert(row).select().single();
   if (error) { toast('Clock-in failed: ' + error.message); return; }
-  S.focusOpen = data; render();
+  S.focusOpen = data; render(); setTimeout(camPoll, 1500);
   const third = (+data.credit_rate || 1) < 1;
   toast('Clocked in — ' + energy + (label ? ' · ' + label : '') + (energy === 'LIGHT' ? ' · feeds stay open' : '') + (third ? ' · ⅓ rate this week' : ''));
 }
@@ -3249,6 +3249,65 @@ async function spendCredits(m){
 }
 /* tick the running timer display */
 setInterval(() => { if (S.focusOpen && S.view === 'today' && !uiBusy() && !uiScrolling() && document.activeElement?.id !== 'replanText') render(); }, 30000);
+
+/* ---- Focus Cam (2026-12-06): the Pi camera's verdict on the open session, under the timer.
+   Reads the public edge function focuscam-status (no key, numbers only; the picture never
+   leaves the Pi). Polled every 15 s while clocked in and the app is visible; it patches
+   #camLine in place instead of re-rendering. Cost / bonus numbers come from credits.focuscam. */
+const CAM = {data: null, at: 0, busy: false, strikes: null, sid: null};
+const CAM_URL = SB_URL + '/functions/v1/focuscam-status';
+const CAM_PANEL = 'http://pi.local:8765/';   // home Wi-Fi only; the live picture is there
+function camLineHTML(){
+  const d = CAM.data, fo = S.focusOpen;
+  if (!fo) return '';
+  const fresh = d && Date.now() - CAM.at < 60000;
+  const st = !fresh ? null : d.status;
+  const look = {
+    LOCKED_IN:    ['AT DESK', '#4ADE80', '●'],
+    ON_PHONE:     ['ON PHONE', '#FF4D42', '✕'],
+    AWAY:         ['AWAY', '#FF4D42', '✕'],
+    STARTING:     ['starting…', '#8A90A0', '○'],
+    OFFLINE:      ['camera offline', '#8A90A0', '○'],
+    NOT_STUDYING: ['waiting for camera', '#8A90A0', '○'],
+  }[st] || ['checking…', '#8A90A0', '○'];
+  const fc = (S.credits || {}).focuscam || null;
+  const n = fresh && d.strikes != null ? d.strikes : null;
+  const cost = !fc || fc.mode === 'off' || fc.mode == null ? '' :
+    fc.mode === 'dry' ? `dry run: −${fc.penalty || 0} / +${fc.bonus || 0}cr today would apply`
+                      : `−${fc.penalty || 0}cr strikes, +${fc.bonus || 0}cr clean today`;
+  const today = fresh && d.today ? `${d.today.focused_minutes}m on camera today` : '';
+  const info = [n == null ? '' : n + (n === 1 ? ' strike' : ' strikes'), today, cost].filter(Boolean).join(' · ');
+  return `<div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-family:var(--mono);font-size:11px">
+    <span style="color:${look[1]};font-weight:700;white-space:nowrap">📷 ${look[2]} ${look[0]}</span>
+    <span class="dim" style="min-width:0">${info}</span>
+    <a href="${CAM_PANEL}" target="_blank" rel="noopener" class="dim" style="margin-left:auto;flex:0 0 auto;text-decoration:underline" title="Opens the Pi panel; works on home Wi-Fi only">see myself</a></div>`;
+}
+async function camPoll(){
+  const fo = S.focusOpen;
+  if (!fo) { CAM.data = null; CAM.strikes = null; CAM.sid = null; return; }
+  if (CAM.busy || document.hidden || !navigator.onLine) return;
+  CAM.busy = true;
+  try {
+    const r = await fetch(CAM_URL, {cache: 'no-store'});
+    if (!r.ok) return;
+    const d = await r.json();
+    CAM.data = d; CAM.at = Date.now();
+    if (CAM.sid !== fo.id) { CAM.sid = fo.id; CAM.strikes = null; }
+    if (d.strikes != null) {
+      if (CAM.strikes != null && d.strikes > CAM.strikes) {
+        toast(`📷 Strike ${d.strikes}: ${d.status === 'AWAY' ? 'away from the desk' : d.status === 'ON_PHONE' ? 'on your phone' : 'off task'}`, 4000);
+        db.rpc('lifeos_credits').then(cr => { if (cr.data) { S.credits = cr.data; const e2 = document.getElementById('camLine'); if (e2) e2.innerHTML = camLineHTML(); } }).catch(() => {});
+      }
+      CAM.strikes = d.strikes;
+    }
+    const el = document.getElementById('camLine');
+    if (el) el.innerHTML = camLineHTML();
+  } catch (e) { /* offline or blocked: the line goes back to "checking…" after 60 s */ }
+  finally { CAM.busy = false; }
+}
+setInterval(camPoll, 15000);
+setTimeout(camPoll, 2500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) camPoll(); });
 
 /* auto-complete a task-clocked session once it reaches the task's estimate,
    then DETACH so the clock keeps running as general time (still earning). */
