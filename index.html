@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0B0C10">
+<meta name="theme-color" content="#151210">
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <title>LifeOS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,14 +16,16 @@
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
 :root{
-  --bg:#0B0C10; --card:#161923; --card2:#1E222E; --line:#272C39;
-  --text:#EEF0F5; --dim:#8A90A0;
+  --bg:#151210; --card:#211B17; --card2:#2A231E; --line:#3A312A;
+  --text:#F4ECE1; --dim:#A69B8D;
   --accent:#E1251B; --accent-hi:#FF4D42;
   --grad:linear-gradient(135deg,#FF4D42,#E1251B);
   --glow:0 4px 18px rgba(225,37,27,.35);
   --deep:#818CF8; --focus:#FBBF24; --light:#6EE7B7; --parallel:#C4B5FD;
   --done:#4ADE80;
   --mono:'Consolas','SF Mono',ui-monospace,Menlo,monospace;
+  /* Ember palette (2026-12-14): warm charcoal neutrals + a faint paper grain, laid under cards and the page */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;touch-action:pan-y;overscroll-behavior-x:none;height:100%;overflow:hidden}
@@ -34,7 +36,7 @@ body{overflow:hidden;height:100%;overflow-x:clip}
 main#main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:0 12px calc(132px + env(safe-area-inset-bottom))}
 body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;
   font-size:15px;line-height:1.5;touch-action:pan-y;overscroll-behavior-x:none;
-  background-image:radial-gradient(1100px 480px at 50% -8%,rgba(225,37,27,.06),transparent 60%)}
+  background-image:var(--grain),radial-gradient(1100px 480px at 50% -8%,rgba(255,140,60,.08),transparent 60%)}
 nav{touch-action:pan-x}
 .chips{touch-action:pan-x pan-y}   /* a scroll that starts on the filter chips must still scroll the page */
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
@@ -42,7 +44,7 @@ nav button,.schip,.btn,.tstart{transition:color .15s,border-color .15s,box-shado
 nav button:active,.schip:active,.btn:active,.tstart:active{transform:scale(.96)}
 ::selection{background:rgba(225,37,27,.4)}
 /* 16px floor: anything smaller makes iOS Safari auto-zoom ~110% on focus — and it sticks */
-input,select,textarea{font:inherit;font-size:16px;color:var(--text);background:#12141C;border:1px solid var(--line);
+input,select,textarea{font:inherit;font-size:16px;color:var(--text);background:#1A1512;border:1px solid var(--line);
   border-radius:12px;padding:9px 12px;outline:none;width:100%}
 input:focus,select:focus,textarea:focus{border-color:var(--accent-hi);box-shadow:0 0 0 3px rgba(225,37,27,.18)}
 a{color:var(--light)}
@@ -62,7 +64,7 @@ header h1 .dot{color:var(--accent);text-shadow:0 0 14px rgba(225,37,27,.8)}
 
 /* nav — bottom tab bar, Instagram-style, scrolls sideways */
 nav{position:fixed;bottom:0;left:0;right:0;z-index:45;display:flex;gap:4px;overflow-x:auto;
-  background:rgba(11,12,16,.82);border-top:1px solid rgba(255,255,255,.06);
+  background:rgba(21,18,16,.82);border-top:1px solid rgba(255,255,255,.06);
   backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
   padding:8px 10px calc(8px + env(safe-area-inset-bottom));scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
@@ -73,17 +75,17 @@ nav button.on::before{content:"";display:inline-block;width:6px;height:6px;borde
   background:#fff;margin-right:6px;vertical-align:1px}
 
 /* cards */
-.card{background:linear-gradient(180deg,#191D28,#141721);border:1px solid rgba(255,255,255,.06);
+.card{background:linear-gradient(180deg,#251F1A,#1C1714);border:1px solid rgba(255,255,255,.06);
   border-radius:16px;padding:14px;margin-bottom:12px;
   box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 26px rgba(0,0,0,.35)}
 .card h2{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:1.5px;color:var(--dim);
   text-transform:uppercase;margin-bottom:9px}
 .starthere{border-left:3px solid var(--accent);
-  background:linear-gradient(90deg,rgba(225,37,27,.10),transparent 45%),linear-gradient(180deg,#191D28,#141721)}
+  background:linear-gradient(90deg,rgba(225,37,27,.10),transparent 45%),linear-gradient(180deg,#251F1A,#1C1714)}
 .starthere .task-name{font-size:16px;font-weight:600}
 
 /* energy bar */
-.ebar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#12141C;margin:6px 0 4px;
+.ebar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#1A1512;margin:6px 0 4px;
   box-shadow:0 1px 3px rgba(0,0,0,.45) inset}
 .ebar div{height:100%}
 .elegend{display:flex;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--dim)}
@@ -93,10 +95,10 @@ nav button.on::before{content:"";display:inline-block;width:6px;height:6px;borde
 .chips{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
 .chips button{font-family:var(--mono);font-size:11px;padding:6px 11px;border-radius:999px;
   border:1px solid var(--line);color:var(--dim);white-space:nowrap;background:rgba(255,255,255,.02)}
-.chips button.on{color:#0B0C10;font-weight:700}
+.chips button.on{color:#151210;font-weight:700}
 
 /* task rows */
-.trow{display:flex;align-items:flex-start;gap:10px;background:linear-gradient(180deg,#181C26,#141720);
+.trow{display:flex;align-items:flex-start;gap:10px;background:linear-gradient(180deg,#2A221D,#211A16);
   border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:11px;margin-bottom:7px;position:relative;overflow:hidden}
 .trow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--rail,var(--line))}
 .tcircle{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:2px solid var(--dim);margin-top:1px;
@@ -129,7 +131,7 @@ details.goal>summary::-webkit-details-marker{display:none}
 .prow .schip{flex:0 0 auto}
 /* plan blocks on calendar grids (dashed = AI/suggestion, solid+📌 = locked) */
 .pblk{position:absolute;left:52px;right:4px;border:1.5px dashed;border-radius:8px;font-size:10px;
-  padding:2px 6px;overflow:hidden;background:rgba(11,12,16,.72);z-index:5;cursor:grab;
+  padding:2px 6px;overflow:hidden;background:rgba(21,18,16,.72);z-index:5;cursor:grab;
   backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 .pblk.locked{border-style:solid;background:rgba(255,255,255,.08);
   box-shadow:0 2px 10px -3px currentColor}
@@ -153,7 +155,7 @@ details.goal>summary::-webkit-details-marker{display:none}
 .pname{font-family:var(--mono);font-size:11px;letter-spacing:.5px;color:var(--dim);margin:14px 2px 6px;text-transform:uppercase}
 
 /* editor */
-.editor{background:#12141C;border-top:1px solid var(--line);margin:10px -14px -14px;padding:12px 14px 14px;
+.editor{background:#1A1512;border-top:1px solid var(--line);margin:10px -14px -14px;padding:12px 14px 14px;
   border-radius:0 0 15px 15px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .editor .full{grid-column:1/-1}
 .editor label{font-family:var(--mono);font-size:10px;color:var(--dim);display:block;margin-bottom:2px;text-transform:uppercase}
@@ -165,13 +167,13 @@ details.goal>summary::-webkit-details-marker{display:none}
 
 /* add bar — sits ABOVE the bottom nav */
 #addbar{position:fixed;bottom:calc(57px + env(safe-area-inset-bottom));left:0;right:0;z-index:44;
-  background:rgba(11,12,16,.82);border-top:1px solid rgba(255,255,255,.06);
+  background:rgba(21,18,16,.82);border-top:1px solid rgba(255,255,255,.06);
   padding:8px 12px;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
 #addbar .inner{max-width:576px;margin:0 auto}
 #esel{display:flex;gap:6px;margin-bottom:6px}
 #esel button{flex:1;font-family:var(--mono);font-size:11px;font-weight:700;padding:6px 0;border-radius:10px;
   border:1px solid var(--line);color:var(--dim)}
-#esel button.on{color:#0B0C10}
+#esel button.on{color:#151210}
 #addrow{display:flex;gap:6px}
 #addrow input{flex:1}
 #addrow .btn{flex:0 0 auto;background:var(--grad);border-color:transparent;color:#fff;font-weight:700}
@@ -207,7 +209,7 @@ th{color:var(--dim);font-weight:400;text-transform:uppercase;font-size:10px}
 #chatlog{display:flex;flex-direction:column;gap:8px;min-height:40vh;max-height:60vh;overflow-y:auto;margin-bottom:10px;padding:2px}
 .msg{max-width:86%;padding:10px 13px;border-radius:18px;font-size:14px;line-height:1.45;overflow-wrap:break-word}
 .msg.user{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:5px;box-shadow:0 4px 14px rgba(225,37,27,.25)}
-.msg.bot{align-self:flex-start;background:linear-gradient(180deg,#191D28,#141721);border:1px solid rgba(255,255,255,.06);border-bottom-left-radius:5px}
+.msg.bot{align-self:flex-start;background:linear-gradient(180deg,#251F1A,#1C1714);border:1px solid rgba(255,255,255,.06);border-bottom-left-radius:5px}
 .msg.bot p{margin:0 0 6px}.msg.bot p:last-child{margin:0}
 .msg.bot ul,.msg.bot ol{margin:0 0 6px;padding-left:18px}
 .msg.bot code{font-family:var(--mono);background:var(--card2);padding:1px 4px;border-radius:4px;font-size:12px}
@@ -215,7 +217,7 @@ th{color:var(--dim);font-weight:400;text-transform:uppercase;font-size:10px}
 .typing{color:var(--dim);font-family:var(--mono);font-size:12px;align-self:flex-start;padding:6px 2px}
 
 /* brief accordion */
-details.bsec{background:linear-gradient(180deg,#191D28,#141721);border:1px solid rgba(255,255,255,.06);border-radius:14px;margin-bottom:8px;overflow:hidden}
+details.bsec{background:linear-gradient(180deg,#251F1A,#1C1714);border:1px solid rgba(255,255,255,.06);border-radius:14px;margin-bottom:8px;overflow:hidden}
 details.bsec summary{cursor:pointer;padding:12px;font-family:var(--mono);font-size:11px;font-weight:600;
   letter-spacing:1px;text-transform:uppercase;color:var(--text);list-style:none;display:flex;
   justify-content:space-between;align-items:center;user-select:none}
@@ -232,7 +234,7 @@ details.bsec>.ginner{padding:0 10px 10px}
 /* add-task sheet */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
   z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:linear-gradient(180deg,#1A1E29,#12141C);border:1px solid rgba(255,255,255,.08);
+.sheet{background:linear-gradient(180deg,#28221D,#1A1512);border:1px solid rgba(255,255,255,.08);
   border-radius:22px 22px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));width:100%;max-width:600px;max-height:88vh;overflow-y:auto;
   -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;transform:translateZ(0);will-change:scroll-position;
   box-shadow:0 -12px 40px rgba(0,0,0,.5)}
@@ -243,7 +245,7 @@ details.bsec>.ginner{padding:0 10px 10px}
 .chiprow::-webkit-scrollbar{display:none}
 .chiprow.wrap{flex-wrap:wrap;overflow:visible}
 .schip{font-family:var(--mono);font-size:12px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap;flex:0 0 auto;background:rgba(255,255,255,.02);cursor:pointer}
-.schip.on{background:var(--text);border-color:var(--text);color:#0B0C10;font-weight:700}
+.schip.on{background:var(--text);border-color:var(--text);color:#151210;font-weight:700}
 .cal{margin-top:10px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px}
 .cal-h{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:12px;margin-bottom:8px}
 .cal-h button{padding:4px 14px;color:var(--dim);font-size:16px;border:1px solid var(--line);border-radius:999px;
@@ -280,16 +282,16 @@ details.bsec>.ginner{padding:0 10px 10px}
 .fc-back{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);line-height:1.5}
 
 /* calendar events */
-.evrow{display:flex;gap:10px;align-items:baseline;background:linear-gradient(180deg,#181C26,#141720);
+.evrow{display:flex;gap:10px;align-items:baseline;background:linear-gradient(180deg,#2A221D,#211A16);
   border:1px solid rgba(255,255,255,.05);border-left:3px solid var(--dim);border-radius:12px;padding:9px 11px;margin-bottom:6px;font-size:13px}
 .evrow .mono{color:var(--dim);font-size:11px;white-space:nowrap}
 .evb{position:absolute;top:2px;right:4px;font-size:8px;color:var(--dim);font-weight:400;font-style:normal;font-family:var(--mono)}
 
 /* day view timeline */
-.daygrid{position:relative;background:#101219;border:1px solid rgba(255,255,255,.05);border-radius:14px;overflow:hidden;margin-top:8px}
+.daygrid{position:relative;background:#191512;border:1px solid rgba(255,255,255,.05);border-radius:14px;overflow:hidden;margin-top:8px}
 .hrow{position:absolute;left:0;right:0;border-top:1px solid var(--line);opacity:.35}
 .hrow span{position:absolute;top:1px;left:4px;font-family:var(--mono);font-size:9px;color:var(--dim);
-  background:#101219;padding:0 3px;border-radius:4px;opacity:1}
+  background:#191512;padding:0 3px;border-radius:4px;opacity:1}
 .evblk{position:absolute;left:52px;right:8px;
   background:linear-gradient(180deg,rgba(225,37,27,.20),rgba(225,37,27,.10));
   border:1px solid rgba(225,37,27,.45);border-left:3px solid var(--accent);border-radius:8px;
@@ -339,7 +341,7 @@ details.bsec>.ginner{padding:0 10px 10px}
   border-left:2px solid var(--deep);border-radius:4px;font-size:8px;
   padding:1px 3px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wk-banner.more{background:none;color:var(--dim)}
-.wk-grid{position:relative;display:flex;background:#101219;border:1px solid rgba(255,255,255,.05);border-radius:14px;overflow:hidden;padding-left:30px}
+.wk-grid{position:relative;display:flex;background:#191512;border:1px solid rgba(255,255,255,.05);border-radius:14px;overflow:hidden;padding-left:30px}
 .wk-rail{position:absolute;inset:0;pointer-events:none}
 .wk-rail .hrow span{left:4px;font-size:8px}
 .wk-col{flex:1;position:relative;border-left:1px solid rgba(255,255,255,.04);min-width:0;cursor:pointer}
@@ -351,10 +353,10 @@ details.bsec>.ginner{padding:0 10px 10px}
   border-radius:4px;font-size:8px;line-height:1.15;padding:1px 2px;overflow:hidden;z-index:1;
   display:-webkit-box;-webkit-box-orient:vertical;overflow-wrap:anywhere;word-break:break-word}
 /* work (Lenovo) commitments: slate-blue — structurally different from red personal events */
-.evblk.work{background:linear-gradient(180deg,rgba(125,145,180,.22),rgba(125,145,180,.10));
-  border-color:rgba(148,163,184,.45);border-left-color:#94A3B8}
-.evblk.work b{color:#B9C5D6}
-.wk-ev.work{background:linear-gradient(180deg,rgba(125,145,180,.26),rgba(125,145,180,.12));border-left-color:#94A3B8}
+.evblk.work{background:linear-gradient(180deg,rgba(167,154,138,.22),rgba(167,154,138,.10));
+  border-color:rgba(178,167,154,.45);border-left-color:#B2A79A}
+.evblk.work b{color:#D4C9BB}
+.wk-ev.work{background:linear-gradient(180deg,rgba(167,154,138,.26),rgba(167,154,138,.12));border-left-color:#B2A79A}
 /* desktop: the week grid has room, so the 8px phone type goes up to something readable (JS line clamp uses the same 13.2px) */
 @media (min-width:900px){
   .wk-ev{font-size:11px;line-height:1.2;padding:2px 4px}
@@ -367,7 +369,7 @@ details.bsec>.ginner{padding:0 10px 10px}
 .wk-col-h.wknd .wd{color:var(--light)}
 .mo-cell.wknd{background:rgba(255,255,255,.02)}
 /* segmented view switcher */
-.seg{display:flex;background:#12141C;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg{display:flex;background:#1A1512;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
 .seg button{flex:1;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:1px;padding:7px 0;
   border-radius:999px;color:var(--dim);touch-action:pan-y;transition:color .15s,box-shadow .15s}
 .seg button.on{background:var(--grad);color:#fff;box-shadow:0 2px 10px rgba(225,37,27,.35)}
@@ -385,7 +387,7 @@ details.bsec>.ginner{padding:0 10px 10px}
       rgba(255,166,87,.055) 30%, rgba(150,178,255,.05) 50%,
       rgba(255,146,80,.06) 71%, rgba(235,84,104,.08) 85%,
       rgba(44,48,110,.12) 93%, rgba(28,34,84,.16) 100%),
-    #0E1017;
+    #171311;
   border-color:rgba(255,255,255,.08)}
 .wk-grid{
   background:
@@ -394,7 +396,7 @@ details.bsec>.ginner{padding:0 10px 10px}
       rgba(255,166,87,.055) 30%, rgba(150,178,255,.05) 50%,
       rgba(255,146,80,.06) 71%, rgba(235,84,104,.08) 85%,
       rgba(44,48,110,.12) 93%, rgba(28,34,84,.16) 100%),
-    #0E1017;
+    #171311;
   border-color:rgba(255,255,255,.08)}
 /* hairline between the time rail and the canvas */
 .daygrid::before{content:'';position:absolute;top:0;bottom:0;left:48px;width:1px;pointer-events:none;
@@ -408,9 +410,9 @@ details.bsec>.ginner{padding:0 10px 10px}
 
 /* hour rail: floating labels, no chips, tabular rhythm */
 .hrow{border-top:1px solid rgba(255,255,255,.05);opacity:1}
-.hrow span{background:none;padding:0 4px;color:rgba(214,220,235,.42);
+.hrow span{background:none;padding:0 4px;color:rgba(231,225,218,.42);
   letter-spacing:.6px;text-shadow:0 1px 4px rgba(0,0,0,.9);font-variant-numeric:tabular-nums}
-.wk-rail .hrow span{color:rgba(214,220,235,.35)}
+.wk-rail .hrow span{color:rgba(231,225,218,.35)}
 
 /* events: layered glass, lit from above */
 .evblk{
@@ -422,19 +424,19 @@ details.bsec>.ginner{padding:0 10px 10px}
 .evblk:active{filter:brightness(1.2);transform:scale(.985)}
 .evblk b{color:#FFB1AA;letter-spacing:.4px}
 .evblk.work{
-  background:linear-gradient(165deg, rgba(148,163,184,.26), rgba(125,145,180,.10) 55%, rgba(84,99,130,.14));
-  border-color:rgba(163,178,200,.32);border-left-color:#94A3B8;
+  background:linear-gradient(165deg, rgba(178,167,154,.26), rgba(167,154,138,.10) 55%, rgba(122,108,92,.14));
+  border-color:rgba(192,183,171,.32);border-left-color:#B2A79A;
   box-shadow:0 6px 16px -6px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.07)}
-.evblk.work b{color:#C3CEDE}
+.evblk.work b{color:#DBD2C6}
 .wk-ev{border-radius:5px;box-shadow:0 2px 6px -2px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
   background:linear-gradient(165deg,rgba(232,58,48,.30),rgba(225,37,27,.14))}
-.wk-ev.work{background:linear-gradient(165deg,rgba(148,163,184,.28),rgba(125,145,180,.12))}
+.wk-ev.work{background:linear-gradient(165deg,rgba(178,167,154,.28),rgba(167,154,138,.12))}
 
 /* AI suggestions read as *tentative*: faint diagonal weave; locked = lit solid */
 .pblk{
   background:
     repeating-linear-gradient(45deg, transparent 0 7px, rgba(255,255,255,.028) 7px 14px),
-    rgba(10,11,16,.74);
+    rgba(22,18,16,.74);
   box-shadow:0 4px 12px -6px rgba(0,0,0,.5)}
 .pblk.locked{
   background:rgba(255,255,255,.09);
@@ -449,7 +451,7 @@ details.bsec>.ginner{padding:0 10px 10px}
   box-shadow:0 0 10px rgba(255,77,66,.9), 0 0 22px rgba(255,77,66,.45);
   animation:nowpulse 2.6s ease-in-out infinite}
 .nowline::after{content:'';position:absolute;left:0;right:0;bottom:1px;height:2600px;z-index:-1;pointer-events:none;
-  background:linear-gradient(to top, rgba(7,8,12,.30), rgba(7,8,12,.44) 260px)}
+  background:linear-gradient(to top, rgba(22,18,16,.30), rgba(22,18,16,.44) 260px)}
 @keyframes nowpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
 @media (prefers-reduced-motion: reduce){.nowline::before{animation:none}}
 /* power (2026-12-07): on the desktop the app window stays open all day, and this one endless animation kept the whole
@@ -466,15 +468,15 @@ details.bsec>.ginner{padding:0 10px 10px}
 
 /* month: elevated selection, glowing today, chip polish */
 .mo-cell{border-radius:12px;transition:background .15s}
-.mo-cell.selq{background:linear-gradient(180deg,#181B26,#12141D);
+.mo-cell.selq{background:linear-gradient(180deg,#251F1B,#1D1815);
   box-shadow:0 8px 20px -8px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.10) inset}
 .mo-cell.today{border-color:rgba(225,37,27,.35);box-shadow:0 0 18px -6px rgba(225,37,27,.35)}
 .mo-chip{border-radius:4px;background:rgba(255,255,255,.065);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
 
 /* all-day rows + view switcher */
-.evrow{background:linear-gradient(165deg,#1A1E2A,#131722);
+.evrow{background:linear-gradient(165deg,#29221E,#201B17);
   box-shadow:0 4px 12px -8px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.04)}
-.seg{background:#0F1118;border-color:rgba(255,255,255,.07);box-shadow:inset 0 2px 6px rgba(0,0,0,.45)}
+.seg{background:#181411;border-color:rgba(255,255,255,.07);box-shadow:inset 0 2px 6px rgba(0,0,0,.45)}
 .seg button.on{box-shadow:0 2px 12px rgba(225,37,27,.45), inset 0 1px 0 rgba(255,255,255,.22)}
 
 /* ===== calendar v4 — landmarks · energy spines · grain · her palette (s30b) =====
@@ -491,7 +493,7 @@ details.bsec>.ginner{padding:0 10px 10px}
 .daygrid > .hrow:nth-child(13) span, .daygrid > .hrow:nth-child(19) span,
 .wk-rail .hrow:nth-child(1) span, .wk-rail .hrow:nth-child(7) span,
 .wk-rail .hrow:nth-child(13) span, .wk-rail .hrow:nth-child(19) span{
-  color:rgba(230,236,250,.72);font-weight:700}
+  color:rgba(246,241,234,.72);font-weight:700}
 .daygrid > .hrow:nth-child(13) span::after, .wk-rail .hrow:nth-child(13) span::after{content:' ☀';opacity:.55}
 .daygrid > .hrow:nth-child(1) span::after,  .wk-rail .hrow:nth-child(1) span::after{content:' ☾';opacity:.5}
 
@@ -508,7 +510,7 @@ details.bsec>.ginner{padding:0 10px 10px}
       rgba(255,166,87,.055) 30%, rgba(150,178,255,.05) 50%,
       rgba(255,146,80,.06) 71%, rgba(235,84,104,.08) 85%,
       rgba(44,48,110,.12) 93%, rgba(28,34,84,.16) 100%),
-    #0E1017;
+    #171311;
   background-size:22px 22px, auto, auto}
 .wk-grid{
   background:
@@ -518,7 +520,7 @@ details.bsec>.ginner{padding:0 10px 10px}
       rgba(255,166,87,.055) 30%, rgba(150,178,255,.05) 50%,
       rgba(255,146,80,.06) 71%, rgba(235,84,104,.08) 85%,
       rgba(44,48,110,.12) 93%, rgba(28,34,84,.16) 100%),
-    #0E1017;
+    #171311;
   background-size:22px 22px, auto, auto}
 
 /* the time cursor goes COOL BLUE everywhere (s31, Skyler's ask) — a red line
@@ -535,7 +537,7 @@ details.bsec>.ginner{padding:0 10px 10px}
 /* ---- QUESTS: swipe deck ---- */
 .qstack{position:relative;height:min(62vh,560px);margin:4px 0 10px;touch-action:none;user-select:none;-webkit-user-select:none}
 .qcard{position:absolute;inset:0;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;
-  background:linear-gradient(180deg,#1B2030,#12151E);border:1px solid rgba(255,255,255,.08);
+  background:linear-gradient(180deg,#2D2621,#1D1915);border:1px solid rgba(255,255,255,.08);
   box-shadow:0 18px 40px rgba(0,0,0,.5);transform-origin:50% 100%;will-change:transform;cursor:grab}
 .qcard.n1{transform:translateY(10px) scale(.965)}
 .qcard.n2{transform:translateY(20px) scale(.93)}
@@ -543,15 +545,15 @@ details.bsec>.ginner{padding:0 10px 10px}
 .qcard.top{z-index:3}.qcard.n1{z-index:2}.qcard.n2{z-index:1}
 .qcard.fly{transition:transform .32s cubic-bezier(.2,.8,.3,1),opacity .32s}
 .qcard.snap{transition:transform .22s cubic-bezier(.2,.8,.3,1)}
-.qimg{flex:0 0 38%;background:#0E1118 center/cover no-repeat;border-bottom:1px solid rgba(255,255,255,.05)}
+.qimg{flex:0 0 38%;background:#181411 center/cover no-repeat;border-bottom:1px solid rgba(255,255,255,.05)}
 .qcard.noimg .qimg{flex:0 0 22%;background:
   radial-gradient(120% 90% at 20% 0%,rgba(225,37,27,.22),transparent 55%),
-  radial-gradient(90% 80% at 100% 100%,rgba(129,140,248,.18),transparent 55%),#0E1118}
+  radial-gradient(90% 80% at 100% 100%,rgba(129,140,248,.18),transparent 55%),#181411}
 .qbody{flex:1;padding:14px 16px 12px;display:flex;flex-direction:column;gap:7px;min-height:0}
 .qwhen{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--focus)}
 .qtitle{font-size:21px;font-weight:700;line-height:1.15;letter-spacing:-.2px}
 .qwhere{font-size:13px;color:var(--dim)}
-.qdesc{font-size:13px;line-height:1.45;color:#C9CDD8;overflow:hidden;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;margin-top:2px;white-space:pre-line}
+.qdesc{font-size:13px;line-height:1.45;color:#DBD2C6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;margin-top:2px;white-space:pre-line}
 .qdesc.open{display:block;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;max-height:42vh;-webkit-line-clamp:unset}
 .qdesc.more::after{content:"… more";color:var(--focus);font-family:var(--mono);font-size:11px}
 .qcard .qimg.hi{flex:0 0 46%}
@@ -588,12 +590,12 @@ body.desk .qbtns{max-width:440px;margin-left:auto;margin-right:auto}
 .exkind.back b{color:var(--deep)}
 .exhook{font-size:19px;font-weight:650;line-height:1.28;letter-spacing:-.1px}
 .qcard.ex.lesson .exhook{font-size:17px}
-.exscroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;font-size:13.5px;line-height:1.5;color:#D3D7E2;padding-right:2px}
+.exscroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;font-size:13.5px;line-height:1.5;color:#E3DBD2;padding-right:2px}
 .exscroll p{margin:0 0 8px}.exscroll strong{color:var(--text)}
 .exsrc{font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:auto;padding-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .exsrc a{color:inherit;text-decoration:none}
 .exrow{display:flex;gap:8px;align-items:center}
-.exrow input[type=number]{flex:1;min-width:0;font-size:18px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:#0E1118;color:var(--text);font-family:var(--mono)}
+.exrow input[type=number]{flex:1;min-width:0;font-size:18px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:#181411;color:var(--text);font-family:var(--mono)}
 .exrow .unit{font-family:var(--mono);font-size:11px;color:var(--dim);flex:0 0 auto;max-width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .exslide{width:100%;margin:2px 0 0;accent-color:var(--focus)}
 .exgo{padding:10px 16px;border-radius:12px;border:0;background:var(--grad);color:#fff;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:1px;flex:0 0 auto}
@@ -602,7 +604,7 @@ body.desk .qbtns{max-width:440px;margin-left:auto;margin-right:auto}
 .exres .big{font-size:26px;font-weight:800;letter-spacing:-.5px}
 .exres .pts{font-family:var(--mono);font-size:12px;color:var(--dim)}
 .exres.good .big{color:var(--done)}.exres.ok .big{color:var(--focus)}.exres.bad .big{color:var(--accent-hi)}
-.exans{width:100%;min-height:72px;resize:vertical;font-size:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0E1118;color:var(--text);font-family:inherit;line-height:1.4}
+.exans{width:100%;min-height:72px;resize:vertical;font-size:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#181411;color:var(--text);font-family:inherit;line-height:1.4}
 .exverdict{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700}
 .exverdict.correct{color:var(--done)}.exverdict.partial{color:var(--focus)}.exverdict.wrong{color:var(--accent-hi)}
 .exchoice{display:flex;gap:10px}
@@ -614,7 +616,7 @@ body.desk .qbtns{max-width:440px;margin-left:auto;margin-right:auto}
 #auth input{margin-bottom:10px}
 #authmsg{font-family:var(--mono);font-size:12px;color:var(--focus);margin-top:8px;min-height:16px}
 .hidden{display:none!important}
-#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(30,34,46,.92);
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(46,38,33,.92);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:9px 18px;font-family:var(--mono);font-size:12px;
   box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transition:opacity .3s;pointer-events:none;z-index:99}
@@ -626,14 +628,14 @@ body.desk .qbtns{max-width:440px;margin-left:auto;margin-right:auto}
    tiles, segmented energy bar. Additive CSS + VIZ.* helpers in the JS. Same
    rule as v3: zero geometry/touch/z-index changes to grids, sheets, nav. */
 :root{
-  --card-a:#171B27; --card-b:#11141C;
+  --card-a:#251F1A; --card-b:#1C1714;
   --ok:#4ADE80; --ok-hi:#86EFAC; --warn:#FBBF24; --cool:#38BDF8;
   --grad-ok:linear-gradient(135deg,#86EFAC,#34D399);
   --grad-cool:linear-gradient(135deg,#7DD3FC,#38BDF8);
 }
-body{background-image:
-  radial-gradient(1100px 520px at 50% -10%,rgba(225,37,27,.075),transparent 60%),
-  radial-gradient(800px 460px at 110% 105%,rgba(56,189,248,.045),transparent 60%)}
+body{background-image:var(--grain),
+  radial-gradient(1100px 520px at 50% -10%,rgba(255,120,50,.075),transparent 60%),
+  radial-gradient(800px 460px at 110% 105%,rgba(214,160,90,.05),transparent 60%)}
 header{padding-top:18px}
 header h1{font-size:20px;letter-spacing:1.2px}
 #streakChip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 8px;
@@ -644,11 +646,11 @@ header h1{font-size:20px;letter-spacing:1.2px}
 #streakChip.hot{border-color:rgba(255,120,60,.35);background:linear-gradient(180deg,rgba(255,120,60,.14),rgba(225,37,27,.05))}
 
 /* cards: a touch deeper, rounder, lit from the top edge */
-.card{border-radius:18px;background:linear-gradient(180deg,var(--card-a),var(--card-b));
+.card{border-radius:18px;background:var(--grain),linear-gradient(180deg,var(--card-a),var(--card-b));
   border-color:rgba(255,255,255,.07);padding:15px 14px 14px;
   box-shadow:0 1px 0 rgba(255,255,255,.055) inset,0 16px 36px -14px rgba(0,0,0,.65)}
-.card h2{font-size:10.5px;letter-spacing:1.8px;color:rgba(180,187,204,.72);margin-bottom:10px}
-.starthere{background:linear-gradient(90deg,rgba(225,37,27,.12),transparent 50%),linear-gradient(180deg,var(--card-a),var(--card-b))}
+.card h2{font-size:10.5px;letter-spacing:1.8px;color:rgba(206,193,178,.72);margin-bottom:10px}
+.starthere{background:var(--grain),linear-gradient(90deg,rgba(225,37,27,.12),transparent 50%),linear-gradient(180deg,var(--card-a),var(--card-b))}
 
 /* hero numerals — big, tight, tabular */
 .hero{font-family:'Inter',-apple-system,sans-serif;font-weight:800;letter-spacing:-.045em;line-height:1;
@@ -740,7 +742,7 @@ header h1{font-size:20px;letter-spacing:1.2px}
 .slt-row{position:relative;height:var(--slt-h);cursor:pointer;touch-action:pan-y;border-radius:4px}
 .slt-row.on{background:rgba(255,255,255,.035)}
 .slt-lbl{font-family:var(--mono);font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden}
-.slt-lbl.we{color:rgba(210,215,228,.9)}
+.slt-lbl.we{color:rgba(227,220,211,.9)}
 .slt-trk{position:relative;height:100%}
 .slt-bar{position:absolute;top:50%;height:var(--slt-b);transform:translateY(-50%);border-radius:999px;box-sizing:border-box;min-width:3px;
   background:linear-gradient(90deg,#6366F1 0%,#8B7CF6 55%,#C4B5FD 82%,#FBBF24 100%);opacity:.88}
@@ -787,12 +789,12 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
   /* sidebar */
   nav{top:0;bottom:0;left:0;right:auto;width:var(--sb);flex-direction:column;gap:1px;overflow-y:auto;overflow-x:hidden;
     padding:22px 14px 18px;border-top:none;border-right:1px solid rgba(255,255,255,.06);
-    background:linear-gradient(180deg,rgba(14,16,22,.92),rgba(9,10,14,.92))}
+    background:linear-gradient(180deg,rgba(22,19,16,.92),rgba(22,18,16,.92))}
   nav .nbrand{font-family:var(--mono);font-size:20px;font-weight:800;letter-spacing:1.2px;padding:2px 12px 6px;color:#fff}
   nav .nbrand .dot{color:var(--accent);text-shadow:0 0 14px rgba(225,37,27,.8)}
   nav .ngrp{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);opacity:.65;padding:18px 12px 6px}
   nav button{display:flex;align-items:center;gap:11px;width:100%;flex:0 0 auto;padding:9px 12px;border-radius:10px;
-    font-family:'Inter',sans-serif;font-size:13.5px;font-weight:500;letter-spacing:0;color:rgba(214,220,235,.66);text-align:left;position:relative;border:none}
+    font-family:'Inter',sans-serif;font-size:13.5px;font-weight:500;letter-spacing:0;color:rgba(231,225,218,.66);text-align:left;position:relative;border:none}
   nav button svg{width:18px;height:18px;flex:0 0 auto;opacity:.8}
   nav button:hover{background:rgba(255,255,255,.045);color:#fff}
   nav button:active{transform:none}
@@ -810,7 +812,7 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
   /* add bar → floating command bar */
   #addbar{left:var(--sb);right:0;bottom:22px;background:none;border:none;padding:0 34px;
     backdrop-filter:none;-webkit-backdrop-filter:none}
-  #addbar .inner{max-width:720px;background:rgba(20,23,32,.86);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:7px;
+  #addbar .inner{max-width:720px;background:rgba(32,27,23,.86);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:7px;
     backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);
     box-shadow:0 22px 60px -14px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.05)}
   #addrow input{border:none;background:transparent;box-shadow:none!important;font-size:15px}
@@ -849,7 +851,7 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
   .dash-col{min-width:0}
   .kpi{position:relative;overflow:hidden;display:flex;flex-direction:column}
   .kpi::after{content:'';position:absolute;right:-40px;top:-60px;width:180px;height:180px;pointer-events:none;
-    background:radial-gradient(closest-side,color-mix(in srgb,var(--kc,#8A90A0) 22%,transparent),transparent 70%)}
+    background:radial-gradient(closest-side,color-mix(in srgb,var(--kc,#A69B8D) 22%,transparent),transparent 70%)}
   .kpi .kv{position:relative;font-family:'Inter',sans-serif;font-weight:800;font-size:34px;letter-spacing:-.045em;line-height:1;
     color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
   .kpi .kv small{font-size:.42em;font-weight:600;letter-spacing:0;color:var(--dim);margin-left:3px}
@@ -865,7 +867,7 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
   /* day strip */
   .ds{position:relative;padding-left:48px;margin-top:2px}
   .ds-hours{position:relative;height:16px;margin-bottom:4px}
-  .ds-hours span{position:absolute;transform:translateX(-50%);font-family:var(--mono);font-size:9.5px;color:rgba(214,220,235,.45);white-space:nowrap}
+  .ds-hours span{position:absolute;transform:translateX(-50%);font-family:var(--mono);font-size:9.5px;color:rgba(231,225,218,.45);white-space:nowrap}
   .ds-tick{position:absolute;top:20px;bottom:0;width:1px;background:rgba(255,255,255,.05);pointer-events:none}
   .ds-lane{position:relative;height:32px;margin-bottom:6px;border-radius:9px;background:rgba(255,255,255,.025)}
   .ds-lane:last-child{margin-bottom:0}
@@ -879,7 +881,7 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
   .ds-b[onclick]{cursor:pointer}
   .ds-b:hover{filter:brightness(1.2);z-index:2}
   .ds-past{position:absolute;top:20px;bottom:0;left:48px;border-radius:9px 0 0 9px;pointer-events:none;z-index:2;
-    background:linear-gradient(90deg,rgba(7,8,12,.42),rgba(7,8,12,.30))}
+    background:linear-gradient(90deg,rgba(22,18,16,.42),rgba(22,18,16,.30))}
   .ds-now{position:absolute;top:17px;bottom:-3px;width:2px;margin-left:-1px;border-radius:2px;z-index:3;pointer-events:none;
     background:#38BDF8;box-shadow:0 0 10px rgba(56,189,248,.85)}
   .ds-now::before{content:'';position:absolute;top:-4px;left:-3px;width:8px;height:8px;border-radius:50%;
@@ -955,7 +957,7 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
 /* v7d: laptop hero strip */
 @media (min-width:1024px){
   .hero-card{display:flex;align-items:center;gap:28px;padding:18px 22px;margin-bottom:14px;
-    background:radial-gradient(600px 220px at 0% 0%,rgba(225,37,27,.10),transparent 70%),linear-gradient(180deg,var(--card-a),var(--card-b))}
+    background:var(--grain),radial-gradient(600px 220px at 0% 0%,rgba(225,37,27,.10),transparent 70%),linear-gradient(180deg,var(--card-a),var(--card-b))}
   .hrings{display:flex;gap:22px;flex:0 0 auto}
   .hring .ring .rl{font-size:9.5px}
   .htext{flex:1;min-width:0;border-left:1px solid rgba(255,255,255,.07);padding-left:26px}
@@ -971,6 +973,165 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
   .htext{padding-left:18px}
   .hnext{font-size:15px}
 }
+
+/* ================= game layer (2026-12-14): hero run card, trophies, win effects. All new classes are g- prefixed.
+   Numbers come from the server (lifeos_game, lifeos_score, lifeos_credits); this CSS only draws them. ================= */
+.g-hero{position:relative;border-radius:24px;padding:16px 16px 14px;margin-bottom:12px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.09);
+  background:var(--grain),radial-gradient(120% 80% at 0% 0%,rgba(255,120,40,.26),transparent 55%),
+             radial-gradient(100% 80% at 100% 0%,rgba(150,170,110,.16),transparent 60%),
+             linear-gradient(180deg,#2B221C,#1A1512);
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px rgba(0,0,0,.5)}
+.g-hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left}
+.g-streak{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.g-flame{flex:0 0 auto;width:46px;height:58px;filter:drop-shadow(0 0 14px rgba(255,110,40,.65));transform-origin:50% 100%;animation:g-flick 1.9s ease-in-out infinite}
+@keyframes g-flick{0%,100%{transform:scale(1,1) rotate(-1deg)}30%{transform:scale(1.04,.96) rotate(1.5deg)}60%{transform:scale(.97,1.05) rotate(-1.5deg)}}
+.g-snum{font-size:46px;font-weight:900;line-height:.95;letter-spacing:-2px;
+  background:linear-gradient(180deg,#FFF3D6,#FFB020 70%,#FF7A2F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.g-slab{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#FFC98A;margin-top:2px;white-space:nowrap}
+.g-shd{display:flex;align-items:center;gap:4px;margin-top:5px;font-size:10px;font-family:var(--mono);color:#BFB6A6;white-space:nowrap}
+.g-shd svg{width:12px;height:14px;flex:0 0 auto}
+.g-lvl{display:flex;align-items:center;gap:9px;min-width:0}
+.g-hex{flex:0 0 auto;width:50px;height:56px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#151210;
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#D9E3A8,#8FA860);position:relative;overflow:hidden}
+.g-hex::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);
+  transform:translateX(-120%);animation:g-shine 4.2s ease-in-out infinite}
+@keyframes g-shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.g-lvmeta{min-width:0;width:112px}
+.g-lvtitle{font-size:10px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:#CFC6B4;white-space:nowrap}
+.g-lvtitle b{display:block;color:#fff;font-size:14px;letter-spacing:.2px;text-transform:none;font-weight:800;margin-top:1px;overflow:hidden;text-overflow:ellipsis}
+.g-xpbar{height:9px;border-radius:5px;background:rgba(255,255,255,.09);overflow:hidden;margin:5px 0 3px}
+.g-xpbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#C9D69A,#8FA860);box-shadow:0 0 10px rgba(160,185,110,.45);transition:width .7s cubic-bezier(.2,.9,.2,1)}
+.g-xpnum{font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
+.g-xpnum b{color:var(--text)}
+.g-run{margin-top:16px}
+.g-runhead{display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim)}
+.g-runhead b{color:var(--text)}
+.g-track{position:relative;height:22px;margin:30px 4px 6px;border-radius:11px;background:rgba(0,0,0,.45);box-shadow:0 1px 3px rgba(0,0,0,.6) inset,0 1px 0 rgba(255,255,255,.05)}
+.g-fill{position:absolute;left:0;top:0;bottom:0;border-radius:11px;background:linear-gradient(90deg,#F59E0B,#FF7A2F);box-shadow:0 0 16px rgba(255,140,40,.55);
+  transition:width .8s cubic-bezier(.2,.9,.2,1),background .4s}
+.g-fill::after{content:"";position:absolute;inset:3px 6px auto 6px;height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
+.g-hit .g-fill{background:linear-gradient(90deg,#22C55E,#86EFAC);box-shadow:0 0 18px rgba(74,222,128,.6)}
+.g-gate{position:absolute;top:-7px;bottom:-7px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;opacity:.9}
+.g-gate b{position:absolute;left:50%;top:-21px;transform:translateX(-50%);font-size:10px;font-family:var(--mono);color:#fff;white-space:nowrap;
+  background:rgba(255,255,255,.12);border-radius:6px;padding:1px 6px}
+.g-hit .g-gate b{background:var(--done);color:#052e12}
+.g-knob{position:absolute;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:14px;color:#1a0d00;background:radial-gradient(circle at 35% 30%,#FFF1C2,#FFB020);border:2px solid #fff;
+  box-shadow:0 0 0 5px rgba(255,176,32,.22),0 4px 12px rgba(0,0,0,.5);transition:left .8s cubic-bezier(.2,.9,.2,1),background .4s}
+.g-hit .g-knob{background:radial-gradient(circle at 35% 30%,#E9FFF1,#4ADE80);box-shadow:0 0 0 5px rgba(74,222,128,.25),0 4px 12px rgba(0,0,0,.5);color:#052e12}
+.g-runmsg{font-size:17px;font-weight:800;margin-top:12px;letter-spacing:-.2px}
+.g-runmsg b{color:#FFC53D}
+.g-hit .g-runmsg b{color:var(--done)}
+.g-path{font-size:12px;color:var(--dim);margin-top:3px;line-height:1.4}
+.g-path b{color:#E5DED6;font-weight:600}
+.g-week{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}
+.g-day{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.g-day i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;
+  background:rgba(255,140,40,.16);border:1.5px solid rgba(255,160,60,.55)}
+.g-day.g-perfect i{background:linear-gradient(160deg,#FFD76A,#FF8A2F);border-color:#FFE08A;box-shadow:0 0 10px rgba(255,170,60,.5);color:#3a1a00}
+.g-day.g-shield i{background:rgba(216,201,163,.14);border-color:rgba(216,201,163,.55);font-size:13px}
+.g-day.g-miss i{background:transparent;border-color:rgba(255,255,255,.12);color:var(--dim);font-size:12px;opacity:.6}
+.g-day.g-rest i{background:rgba(125,211,252,.07);border-color:rgba(125,211,252,.3);font-size:13px}
+.g-day.g-none i{background:transparent;border-color:rgba(255,255,255,.1);color:var(--dim);opacity:.5}
+.g-day.g-today i{background:transparent;border:2px dashed rgba(255,255,255,.45);color:#fff;font-size:11px;font-weight:800;animation:g-pulse 2s ease-in-out infinite}
+.g-day.g-today{color:#fff}
+.g-hit .g-day.g-today i,.g-day.g-today.g-won i{border:2px solid var(--done);background:rgba(74,222,128,.18);animation:none}
+@keyframes g-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.25)}50%{box-shadow:0 0 0 6px rgba(255,255,255,0)}}
+.g-loot{display:flex;gap:8px;margin-top:12px}
+.g-pill{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:600;border-radius:12px;padding:8px 6px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);white-space:nowrap}
+.g-pill b{font-size:15px;font-weight:900}
+.g-pill.g-cr b{color:var(--done)} .g-pill.g-cr.g-neg b{color:var(--accent-hi)} .g-pill.g-xp b{color:#C9D69A}
+/* narrow hero (small phones, the desktop column): tighten the top row, then drop the level block under the streak.
+   Container widths are the hero's CONTENT box (card width minus 34px), so a 375px phone (317px) keeps the full-size row. */
+.g-hero{container-type:inline-size}
+@container (max-width:300px){
+  .g-hrow{gap:8px}
+  .g-flame{width:36px;height:46px}
+  .g-snum{font-size:38px;letter-spacing:-1.5px}
+  .g-slab{font-size:10px;letter-spacing:.8px}
+  .g-hex{width:42px;height:48px;font-size:17px}
+  .g-lvl{gap:7px}
+  .g-lvmeta{width:96px}
+  .g-pill{font-size:11px}
+}
+@container (max-width:276px){
+  .g-hrow{flex-wrap:wrap}
+  .g-lvl{flex:1 1 100%}
+  .g-lvmeta{width:auto;flex:1 1 auto}
+}
+/* trophies */
+.g-trophies{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.g-trophies::-webkit-scrollbar{display:none}
+.g-tro{flex:0 0 96px;text-align:center;border-radius:14px;padding:10px 6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.g-med{width:44px;height:44px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;color:#3a1a00;font-weight:900;
+  background:radial-gradient(circle at 35% 30%,#FFF1C2,#F59E0B);box-shadow:0 0 14px rgba(245,158,11,.45),0 0 0 3px rgba(252,211,77,.25)}
+.g-tro b{display:block;font-size:12px;font-weight:800;line-height:1.25}
+.g-tro span{display:block;font-size:10px;color:var(--dim);font-family:var(--mono);margin-top:2px}
+.g-lock .g-med{background:#29221E;box-shadow:0 0 0 2px rgba(255,255,255,.08);filter:grayscale(1);opacity:.7;color:var(--dim)}
+.g-tro.g-lock b{color:var(--dim)}
+.g-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}
+.g-bar i{display:block;height:100%;background:#FCD34D}
+.g-all{font-family:var(--mono);font-size:11px;color:var(--dim);text-transform:none;letter-spacing:0}
+/* game sheet */
+.g-shtop{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.g-shtop .g-ttl2{font-size:18px;font-weight:800}
+.g-shtop .g-sub{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:2px}
+.g-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:6px 0 4px}
+.g-stats div{border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);padding:8px;text-align:center}
+.g-stats b{display:block;font-size:18px;font-weight:900}
+.g-stats span{font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+.g-rates{font-size:13px;line-height:1.7}
+.g-rates div{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.05)}
+.g-rates b{color:#C9D69A;font-family:var(--mono)}
+.g-fam{margin-top:12px}
+.g-fam h4{font-size:12px;font-weight:700;margin-bottom:6px}
+.g-meds{display:flex;flex-wrap:wrap;gap:8px}
+.g-mini{width:70px;text-align:center;font-size:10px;font-family:var(--mono);color:var(--dim)}
+.g-mini .g-med{width:34px;height:34px;font-size:15px;margin-bottom:3px}
+/* effects */
+#gfx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9998}
+.g-float{position:fixed;z-index:9999;font-weight:900;font-size:15px;pointer-events:none;white-space:nowrap;animation:g-rise 1.1s cubic-bezier(.2,.8,.2,1) forwards;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.g-float.g-xp{color:#D9E3A8}.g-float.g-cr{color:#86EFAC}
+@keyframes g-rise{0%{opacity:0;transform:translate(-50%,0) scale(.7)}18%{opacity:1;transform:translate(-50%,-14px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-78px) scale(1)}}
+.g-ov{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  background:radial-gradient(90% 55% at 50% 38%,rgba(255,120,40,.34),rgba(22,18,16,0) 70%),rgba(22,18,16,.93);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:g-ovin .25s ease-out;cursor:pointer}
+.g-ov.g-lv{background:radial-gradient(90% 55% at 50% 38%,rgba(150,175,100,.34),rgba(22,18,16,0) 70%),rgba(22,18,16,.93)}
+.g-ov.g-blue,.g-ov.g-calm{background:radial-gradient(90% 55% at 50% 38%,rgba(216,201,163,.24),rgba(22,18,16,0) 70%),rgba(22,18,16,.93)}
+.g-ov.g-gold{background:radial-gradient(90% 55% at 50% 38%,rgba(252,211,77,.32),rgba(22,18,16,0) 70%),rgba(22,18,16,.93)}
+@keyframes g-ovin{from{opacity:0}to{opacity:1}}
+.g-ov .g-big{animation:g-zoom .6s cubic-bezier(.2,1.5,.4,1)}
+.g-ov.g-calm .g-big{animation:none}
+@keyframes g-zoom{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.g-ov .g-flame{width:110px;height:138px}
+.g-ov .g-hex{width:110px;height:124px;font-size:46px}
+.g-ov .g-med{width:110px;height:110px;font-size:50px}
+.g-ov .g-bigshield{width:96px;height:104px}
+.g-ov h3{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#FFC98A;margin-top:14px}
+.g-ov.g-lv h3{color:#D9E3A8}
+.g-ov.g-blue h3,.g-ov.g-calm h3{color:#D8C9A3}
+.g-ov.g-gold h3{color:#FCD34D}
+.g-ov .g-ttl{font-size:40px;font-weight:900;letter-spacing:-1px;line-height:1.05;margin-top:4px}
+.g-ov p{color:#DAD1C6;margin-top:10px;font-size:14px;max-width:270px}
+.g-ov .g-tap{margin-top:26px;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.g-sess{position:fixed;left:12px;right:12px;margin:0 auto;max-width:420px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:8500;border-radius:18px;padding:14px;cursor:pointer;
+  background:linear-gradient(180deg,#362D27,#241E1A);border:1px solid rgba(201,214,154,.35);box-shadow:0 16px 40px rgba(0,0,0,.6);animation:g-up .4s cubic-bezier(.2,1.2,.4,1)}
+@keyframes g-up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.g-sess h4{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-family:var(--mono)}
+.g-srow{display:flex;gap:8px;margin-top:8px}
+.g-srow div{flex:1;border-radius:12px;background:rgba(255,255,255,.05);padding:8px;text-align:center}
+.g-srow b{display:block;font-size:22px;font-weight:900}
+.g-srow i{font-style:normal}
+.g-srow span{font-size:10px;color:var(--dim);font-family:var(--mono);text-transform:uppercase;letter-spacing:1px}
+.g-hap{position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+/* done circle: filled green with a dark check (game layer) */
+.tcircle.done{background:var(--done);border-color:var(--done);color:#052e12;box-shadow:0 0 12px rgba(74,222,128,.45)}
+.tcircle.g-pop{animation:g-pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes g-pop{0%{transform:scale(.6)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.g-flame,.g-hex::after,.g-day.g-today i,.tcircle.g-pop,.g-ov .g-big{animation:none}}
 </style>
 </head>
 <body>
@@ -1006,6 +1167,10 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
 </div>
 <div id="toast"></div>
 <div id="sheetroot"></div>
+<!-- game layer: the flame gradient lives here once, so an overlay can draw the flame while the hero is not on screen -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gfg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF3D1F"/><stop offset=".55" stop-color="#FF8A2F"/><stop offset="1" stop-color="#FFD76A"/></linearGradient></defs></svg>
+<!-- game layer: iOS has no navigator.vibrate; toggling a switch input ticks the haptic engine (iOS 17.4+). Clicks stop here. -->
+<div id="ghapwrap" aria-hidden="true" onclick="event.stopPropagation()"><label class="g-hap" id="ghap"><input type="checkbox" switch tabindex="-1"></label></div>
 
 <script>
 /* ================= CONFIG — the ONLY three lines a new user changes ==== */
@@ -1047,7 +1212,7 @@ async function fetchRead(input, init){
   if (lastErr) throw lastErr;
 }
 /* RPCs that only read (everything loadPass calls, plus the on-demand readers). Any OTHER rpc is assumed to write. */
-const READ_RPC = /^lifeos_(adherence|body_scores|caffeine_context|credits|day_tags|dns_status|experiment_stats|explore_feed|explore_stats|health_days|money_charts|money_week|quests_candidates|quests_deck|retention|score|sleep_nights|sleep_stats|stocks_context|tag_effects|timeline|tonight_line|week_health)$/;
+const READ_RPC = /^lifeos_(adherence|body_scores|caffeine_context|credits|day_tags|dns_status|experiment_stats|explore_feed|explore_stats|game|health_days|money_charts|money_week|quests_candidates|quests_deck|retention|score|sleep_nights|sleep_stats|stocks_context|tag_effects|timeline|tonight_line|week_health)$/;
 /* edge functions are called with a plain fetch(): note them too — what they change is unknown, so the next reload is a full one */
 (() => { const nf = window.fetch.bind(window);
   window.fetch = (input, init) => {
@@ -1110,6 +1275,308 @@ const calTodayISO = () => new Date().toLocaleDateString('sv-SE');
 const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast = (m, ms) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), ms || 2200); };
 
+/* ================= game layer (2026-12-14) =================
+   TODAY opens on a hero "run" card (streak, level + XP, today's score as a track with a gate at 70, the week,
+   credits), every win gets visible feedback, and a trophies shelf. RULE: nothing here computes score, streak,
+   shields, credits, XP, level, rank or trophies: it draws S.scoreNow, S.credits and S.game (lifeos_game) as the
+   server returned them. Display arithmetic only (percent widths, 70 - score, next - cur).
+   Globals: GAME (what the hero last showed), FX (effects), functions named game*. */
+const GAME = {shown: null, pending: null};
+const G_FLAME = '<path fill="url(#gfg)" d="M32 3c4 14 19 21 19 42 0 17-8 30-19 30S13 62 13 47c0-11 6-17 9-26 4 6 5 9 6 13 3-11 0-21 4-31z"/><path fill="#FFE9A8" d="M32 42c4 6 8 10 8 18 0 8-4 13-8 13s-8-5-8-12c0-7 5-11 8-19z"/>';
+const G_SHIELD = 'M12 1l9 3.5v7c0 6-4 10.5-9 13-5-2.5-9-7-9-13v-7z';
+const G_ICON = {streak: '🔥', tasks: '✓', focus: '⏱', perfect: '★', hits: '🎯'};
+const G_COLS = ['#FFD76A', '#FF8A2F', '#FF4D42', '#4ADE80', '#C9D69A', '#F2D08B', '#ffffff'];
+const G_XPCOLS = ['#C9D69A', '#8FA860', '#E9F0C9', '#ffffff', '#F2D08B'];
+const FX = {
+  px: null, py: null, cv: null, cx: null, parts: [], raf: 0, q: [], cur: null,
+  calm(){ try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } },
+  on(){ let v = null; try { v = localStorage.getItem('gameFx'); } catch (e) {} return v !== 'off' && !FX.calm(); },
+  canvas(){
+    if (FX.cv) return FX.cv;
+    const c = document.createElement('canvas'); c.id = 'gfx'; c.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(c); FX.cv = c; FX.cx = c.getContext('2d'); FX.size();
+    window.addEventListener('resize', FX.size, {passive: true});
+    return c;
+  },
+  size(){ const c = FX.cv; if (!c) return; const k = window.devicePixelRatio || 1; c.width = window.innerWidth * k; c.height = window.innerHeight * k; },
+  burst(x, y, n, cols, pow){
+    if (!FX.on()) return;
+    FX.canvas(); cols = cols && cols.length ? cols : G_COLS;
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (pow || 5) * (.35 + Math.random());
+      FX.parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 1, d: .012 + Math.random() * .02, s: 4 + Math.random() * 5, c: cols[i % cols.length], r: Math.random() * 6.283, vr: (Math.random() - .5) * .4}); }
+    if (!FX.raf) FX.raf = requestAnimationFrame(FX.tick);
+  },
+  tick(){
+    const k = window.devicePixelRatio || 1, cx = FX.cx, cv = FX.cv;
+    cx.clearRect(0, 0, cv.width, cv.height);
+    FX.parts = FX.parts.filter(p => p.life > 0);
+    for (const p of FX.parts) { p.vy += .2; p.x += p.vx; p.y += p.vy; p.vx *= .985; p.life -= p.d; p.r += p.vr;
+      cx.save(); cx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.6)); cx.translate(p.x * k, p.y * k); cx.rotate(p.r);
+      cx.fillStyle = p.c; cx.fillRect(-p.s * k / 2, -p.s * k / 4, p.s * k, p.s * k / 2); cx.restore(); }
+    FX.raf = FX.parts.length ? requestAnimationFrame(FX.tick) : 0;
+  },
+  rain(cols){
+    if (!FX.on()) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    for (let i = 0; i < 8; i++) setTimeout(() => FX.burst(w * (.12 + Math.random() * .76), h * (.18 + Math.random() * .25), 30, cols || G_COLS, 9), i * 120);
+  },
+  float(x, y, text, cls){
+    if (!FX.on()) return;
+    const f = document.createElement('div'); f.className = 'g-float ' + (cls || ''); f.textContent = text;
+    f.style.left = Math.max(30, Math.min(window.innerWidth - 40, x)) + 'px'; f.style.top = Math.max(20, y) + 'px';
+    document.body.appendChild(f); setTimeout(() => f.remove(), 1150);
+  },
+  tween(el, from, to, ms){
+    if (!el) return;
+    if (FX.calm() || !isFinite(from) || !isFinite(to) || from === to) { el.textContent = Math.round(to).toLocaleString(); return; }
+    const t0 = performance.now();
+    (function f(t){ const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (to - from) * e).toLocaleString(); if (k < 1) requestAnimationFrame(f); })(t0);
+  },
+  // full-screen win overlays: one at a time from a queue, tap to dismiss, gone after 7 s
+  overlay(o){ if (!FX.on() || !o) return; FX.q.push(o); if (!FX.cur) FX.next(); },
+  next(){
+    const o = FX.q.shift(); if (!o) { FX.cur = null; return; }
+    const el = document.createElement('div'); el.className = 'g-ov noswipe ' + (o.cls || ''); el.innerHTML = o.html;
+    let done = false, t = 0;
+    const close = () => { if (done) return; done = true; clearTimeout(t); el.remove(); FX.cur = null; setTimeout(FX.next, 250); };
+    el.addEventListener('click', e => { e.stopPropagation(); close(); }, {passive: true});
+    document.body.appendChild(el); FX.cur = el;
+    t = setTimeout(close, 7000);
+    try { if (o.onshow) o.onshow(el); } catch (e) {}
+  },
+  haptic(kind){
+    try {
+      if (localStorage.getItem('gameHaptics') === 'off') return;
+      const a = document.activeElement;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   // never while typing
+      if (typeof navigator.vibrate === 'function') { navigator.vibrate(kind === 'success' ? [20, 60, 20, 60, 40] : 12); return; }
+      const lab = document.getElementById('ghap'); if (!lab) return;
+      lab.click();
+      if (kind === 'success') { setTimeout(() => lab.click(), 120); setTimeout(() => lab.click(), 240); }
+    } catch (e) {}
+  },
+};
+// last tap position, for win effects (one passive capture listener)
+document.addEventListener('pointerdown', e => { FX.px = e.clientX; FX.py = e.clientY; }, {capture: true, passive: true});
+function gamePref(k){ try { return localStorage.getItem(k) !== 'off'; } catch (e) { return true; } }
+function gameTogglePref(k){ try { localStorage.setItem(k, gamePref(k) ? 'off' : 'on'); } catch (e) {} render(); }
+function gameShieldSVG(filled, cls){
+  return `<svg ${cls ? `class="${cls}" ` : ''}viewBox="0 0 24 26"><path fill="${filled ? '#D8C9A3' : 'none'}" stroke="#D8C9A3" stroke-width="${filled ? 0 : 1.6}" ${filled ? '' : 'opacity=".55" '}d="${G_SHIELD}"/></svg>`;
+}
+const gamePct = v => Math.max(0, Math.min(100, +v || 0));
+/* --- hero card --- */
+function gameHeroHTML(){
+  const G = S.game; if (!G) return '';
+  const r = S.scoreNow || {};
+  const prev = GAME.shown;
+  const same = !!(prev && prev.day === G.day && prev.level === G.level);   // same day + level: animate from what was shown
+  const frozen = frozenToday();
+  const sc = (!frozen && r.score != null) ? Math.round(r.score) : null;
+  const lxp = +G.level_xp || 0, lsize = +G.level_size || 1, xpToday = +G.xp_today || 0;
+  GAME.pending = {day: G.day, level: G.level, score: sc, lxp, xpToday};
+  const was = (k, v) => (same && prev[k] != null && v != null && prev[k] !== v) ? prev[k] : null;   // old value, or null = paint final
+  const num = (k, v) => { const o = was(k, v); return o == null ? `>${(+v).toLocaleString()}` : ` data-gf="${o}" data-gt="${v}">${(+o).toLocaleString()}`; };
+  const width = (k, v, f) => { const o = was(k, v); return o == null ? `style="width:${f(v).toFixed(1)}%"` : `style="width:${f(o).toFixed(1)}%" data-gw="${f(v).toFixed(1)}"`; };
+  const left = (k, v, f) => { const o = was(k, v); return o == null ? `style="left:${f(v).toFixed(1)}%"` : `style="left:${f(o).toFixed(1)}%" data-gl="${f(v).toFixed(1)}"`; };
+  // streak + level row (one button: opens the game sheet)
+  const shields = Math.max(0, +G.shields || 0), hollow = Math.max(0, (+G.shields_max || 0) - shields);
+  const pips = gameShieldSVG(true).repeat(shields) + gameShieldSVG(false).repeat(hollow);
+  const top = `<button type="button" class="g-hrow" onclick="openGameSheet()" aria-label="Level and trophies">
+    <div class="g-streak"><svg class="g-flame" viewBox="0 0 64 80">${G_FLAME}</svg>
+      <div><div class="g-snum">${(+G.streak || 0).toLocaleString()}</div><div class="g-slab">day streak</div>
+        <div class="g-shd">${pips}${shields} shield${shields === 1 ? '' : 's'}</div></div></div>
+    <div class="g-lvl"><div class="g-hex">${G.level}</div>
+      <div class="g-lvmeta"><div class="g-lvtitle">Level ${G.level}<b>${esc(G.rank || '')}</b></div>
+        <div class="g-xpbar"><i ${width('lxp', lxp, v => gamePct(v / lsize * 100))}></i></div>
+        <div class="g-xpnum"><b${num('lxp', lxp)}</b> / ${lsize.toLocaleString()} XP</div></div></div>
+  </button>`;
+  // today's run
+  let run, hit = false;
+  if (frozen) run = `<div class="g-run"><div class="g-path" style="font-size:13px;color:#9CC9E8">❄ Vacation mode. Streak frozen, nothing owed today.</div></div>`;
+  else if (sc == null) run = `<div class="g-run"><div class="g-runmsg">No scored plan yet today.</div><div class="g-path">The run starts when today has a plan.</div></div>`;
+  else {
+    hit = !!r.hit;
+    let msg, hint;
+    if (hit) { msg = `Day <b>${G.lock_day || G.streak}</b> locked in`; hint = 'Streak is safe. Everything from here is bonus XP.'; }
+    else {
+      const need = Math.max(0, 70 - sc);
+      msg = G.lock_day ? `<b>${need}</b> to lock in day <b>${G.lock_day}</b>` : `<b>${need}</b> to reach 70`;
+      const picks = r.picks || [];   // same rule as rMeter: the server path when it reaches 70
+      hint = (picks.length && r.projected != null && r.projected >= 70)
+        ? `Fastest way there: <b>${picks.map(esc).join('</b> + <b>')}</b>`
+        : 'Needs most of the plan. Start with the heaviest item.';
+    }
+    const busy = r.fit != null && r.fit < 1 ? `<div class="g-path">busy day · bar scaled to ${Math.round(r.fit * 100)}% of the plan (${Math.round((r.budget_min || 0) / 6) / 10}h of work fits)</div>` : '';
+    run = `<div class="g-run">
+      <div class="g-runhead"><span>Today&#39;s run</span><span><b>${r.done_count ?? 0}</b> / ${r.plan_count ?? 0} cleared</span></div>
+      <div class="g-track"><div class="g-fill" ${width('score', sc, gamePct)}></div>
+        <div class="g-gate" style="left:70%"><b>${hit ? '✓ 70' : '🔒 70'}</b></div>
+        <div class="g-knob" ${left('score', sc, v => Math.max(4, Math.min(96, v)))}><span${num('score', sc)}</span></div></div>
+      <div class="g-runmsg">${msg}</div>
+      <div class="g-path">${hint}</div>${busy}
+    </div>`;
+  }
+  // the last 7 days, oldest first
+  const days = (G.week || []).map(d => {
+    const L = new Date(d.date + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'narrow'});
+    let cls = '', ic = '';
+    switch (d.state) {
+      case 'perfect': cls = 'g-perfect'; ic = '★'; break;
+      case 'hit': ic = '🔥'; break;
+      case 'shield': cls = 'g-shield'; ic = '🛡'; break;
+      case 'miss': cls = 'g-miss'; ic = '✕'; break;
+      case 'rest': cls = 'g-rest'; ic = '❄'; break;
+      case 'today': {
+        const live = (r.date === d.date && sc != null) ? sc : (d.score != null ? Math.round(d.score) : null);
+        cls = 'g-today' + ((r.date === d.date ? r.hit : false) ? ' g-won' : '');
+        return `<div class="g-day ${cls}"><i${live == null ? '>·' : (r.date === d.date ? num('score', live) : `>${live}`)}</i>${L}</div>`;
+      }
+      default: cls = 'g-none'; ic = '·';
+    }
+    return `<div class="g-day ${cls}"><i>${ic}</i>${L}</div>`;
+  }).join('');
+  const c = S.credits;
+  const loot = `<div class="g-loot">${c ? `<span class="g-pill g-cr${c.balance <= 0 ? ' g-neg' : ''}">⚡ <b>${c.balance}</b> min banked</span>` : ''}<span class="g-pill g-xp">+<b${num('xpToday', xpToday)}</b> XP today</span></div>`;
+  return `<section class="g-hero${hit ? ' g-hit' : ''}" id="gHero">${top}${run}${days ? `<div class="g-week">${days}</div>` : ''}${loot}</section>`;
+}
+/* last line of render(): animate the hero from the old values to the new ones (CSS transitions + number tweens) */
+function gameAfterRender(){
+  const h = document.getElementById('gHero');
+  if (!h || !GAME.pending) return;   // hero not on screen: keep GAME.shown, so the change plays on return
+  GAME.shown = GAME.pending; GAME.pending = null;
+  if (!h.querySelector('[data-gw],[data-gl],[data-gt]')) return;
+  void h.offsetWidth;   // commit the old widths first, so the transition has a start
+  requestAnimationFrame(() => {
+    if (!h.isConnected) return;
+    h.querySelectorAll('[data-gw]').forEach(el => { el.style.width = el.dataset.gw + '%'; });
+    h.querySelectorAll('[data-gl]').forEach(el => { el.style.left = el.dataset.gl + '%'; });
+    h.querySelectorAll('[data-gt]').forEach(el => FX.tween(el, +el.dataset.gf, +el.dataset.gt, 800));
+  });
+}
+/* --- trophies --- */
+function gameTroTitle(f, tier){ return `${(+tier).toLocaleString()} ${esc(f.unit || '')}`; }
+function gameTrophiesCardHTML(){
+  const G = S.game; if (!G || !Array.isArray(G.trophies) || !G.trophies.length) return '';
+  const fams = G.trophies, n = fams.reduce((s, f) => s + (f.earned || []).length, 0);
+  const ratio = f => (+f.cur || 0) / Math.max(+f.next || 1, 1);
+  const locked = fams.filter(f => f.next != null).sort((a, b) => ratio(b) - ratio(a)).map(f =>
+    `<div class="g-tro g-lock"><div class="g-med">${G_ICON[f.id] || '★'}</div><b>${gameTroTitle(f, f.next)}</b><span>${Math.max(0, f.next - f.cur).toLocaleString()} to go</span><div class="g-bar"><i style="width:${gamePct(ratio(f) * 100).toFixed(1)}%"></i></div></div>`).join('');
+  const earned = fams.filter(f => (f.earned || []).length).map(f =>
+    `<div class="g-tro"><div class="g-med">${G_ICON[f.id] || '★'}</div><b>${gameTroTitle(f, Math.max(...f.earned))}</b><span>earned</span></div>`).join('');
+  return `<div class="card"><h2 style="display:flex;justify-content:space-between;align-items:center"><span>Trophies</span><button type="button" class="g-all" onclick="openGameSheet()">${n} earned · all ›</button></h2>
+    <div class="g-trophies noswipe">${locked}${earned}</div></div>`;
+}
+/* --- game sheet --- */
+function openGameSheet(){ S.gameSheet = true; render(); }
+function closeGameSheet(){ S.gameSheet = false; render(); }
+function gameSheetHTML(){
+  const G = S.game;
+  const close = `onclick="if(event.target===this){closeGameSheet()}"`;
+  if (!G) return `<div class="overlay" ${close}><div class="sheet"><h2>Level and trophies</h2><div class="dim">Loading.</div>
+    <button class="btn" style="width:100%;margin-top:14px" onclick="closeGameSheet()">Close</button></div></div>`;
+  const T = G.totals || {}, R = G.rates || {};
+  const lsize = +G.level_size || 1;
+  const stat = (v, l) => `<div><b>${(+v || 0).toLocaleString()}</b><span>${l}</span></div>`;
+  const rate = (l, v) => v != null ? `<div><span>${l}</span><b>+${v} XP</b></div>` : '';
+  const fams = (G.trophies || []).map(f => {
+    const meds = (f.earned || []).map(t => `<div class="g-mini"><div class="g-med">${G_ICON[f.id] || '★'}</div>${(+t).toLocaleString()}</div>`).join('');
+    const nxt = f.next != null ? `<div class="g-mini g-lock"><div class="g-med">${G_ICON[f.id] || '★'}</div>${(+f.next).toLocaleString()}<div class="g-bar"><i style="width:${gamePct((+f.cur || 0) / Math.max(+f.next, 1) * 100).toFixed(1)}%"></i></div>${Math.max(0, f.next - f.cur).toLocaleString()} to go</div>` : '';
+    return `<div class="g-fam"><h4>${esc(f.name || f.id)} <span class="dim mono" style="font-weight:400;font-size:11px">· ${(+f.cur || 0).toLocaleString()} ${esc(f.unit || '')}</span></h4><div class="g-meds">${meds}${nxt}</div></div>`;
+  }).join('');
+  return `<div class="overlay" ${close}><div class="sheet">
+    <h2>Level and trophies</h2>
+    <div class="g-shtop"><div class="g-hex">${G.level}</div>
+      <div style="flex:1;min-width:0"><div class="g-ttl2">Level ${G.level} · ${esc(G.rank || '')}</div>
+        <div class="g-sub">${(+G.xp || 0).toLocaleString()} XP total${G.next_rank ? ` · next rank: ${esc(G.next_rank.name)} at level ${G.next_rank.level}` : ''}</div>
+        <div class="g-xpbar"><i style="width:${gamePct((+G.level_xp || 0) / lsize * 100).toFixed(1)}%"></i></div>
+        <div class="g-xpnum"><b>${(+G.level_xp || 0).toLocaleString()}</b> / ${lsize.toLocaleString()} XP</div></div></div>
+    <label>Totals</label>
+    <div class="g-stats">${stat(T.tasks, 'tasks done')}${stat(Math.floor((+T.focus_min || 0) / 60), 'focus hours')}${stat(T.hit_days, 'days at 70+')}${stat(T.perfect_days, 'perfect days')}${stat(G.best_streak, 'best streak')}</div>
+    <label>How XP works</label>
+    <div class="g-rates">${rate('Task done', R.task)}${rate('Finished goal', R.goal)}${rate('Focus minute', R.focus_min)}${rate('Day at 70+', R.hit)}${rate('Day at 100, on top', R.perfect)}</div>
+    <label>Trophies</label>
+    ${fams || '<div class="dim">No trophies yet.</div>'}
+    <button class="btn" style="width:100%;margin-top:16px" onclick="closeGameSheet()">Close</button>
+  </div></div>`;
+}
+/* --- win moments: instant, optimistic feedback at the tap (the server numbers land with the next read) --- */
+function gameWin(kind, id){
+  if (!S.game) return;
+  const R = S.game.rates || {};
+  const x = FX.px != null ? FX.px : window.innerWidth / 2, y = FX.py != null ? FX.py : window.innerHeight / 2;
+  if (kind === 'task') {
+    FX.burst(x, y, 16, ['#4ADE80', '#86EFAC', '#FCD34D', '#ffffff'], 5);
+    FX.float(x + 34, y - 6, `+${R.task ?? 10} XP`, 'g-xp');
+    setTimeout(() => FX.float(x + 96, y - 6, '+5 ⚡', 'g-cr'), 130);
+    FX.haptic('light');
+    if (id && FX.on()) ['t-', 'sht-'].forEach(p => { const row = document.getElementById(p + id); const c = row && row.querySelector('.tcircle'); if (c) c.classList.add('g-pop'); });
+  } else if (kind === 'goal') {
+    FX.burst(x, y, 34, ['#4ADE80', '#FCD34D', '#FF8A2F', '#C9D69A', '#ffffff'], 8);
+    FX.float(x + 34, y - 6, `+${R.goal ?? 30} XP`, 'g-xp');
+    setTimeout(() => FX.float(x + 104, y - 6, '+15 ⚡', 'g-cr'), 130);
+    FX.haptic('success');
+  } else {
+    FX.burst(x, y, 8, ['#4ADE80', '#FCD34D', '#ffffff'], 4);
+    FX.haptic('light');
+  }
+}
+/* clock-out card: fixed above the bottom bars, counts up, tap to dismiss, gone after 4.5 s */
+function gameSessionCard(o){
+  if (!FX.on()) return;
+  document.querySelectorAll('.g-sess').forEach(e => e.remove());
+  const s = document.createElement('div'); s.className = 'g-sess noswipe';
+  s.innerHTML = `<h4>${esc(o.title)}</h4><div class="g-srow">
+    <div><b><i>0</i></b><span>minutes</span></div>
+    <div><b style="color:#86EFAC">~<i>0</i></b><span>credits</span></div>
+    <div><b style="color:#D9E3A8">+<i>0</i></b><span>XP</span></div></div>`;
+  s.addEventListener('click', e => { e.stopPropagation(); s.remove(); }, {passive: true});
+  document.body.appendChild(s);
+  const is = s.querySelectorAll('.g-srow i');
+  FX.tween(is[0], 0, +o.mins || 0, 800); FX.tween(is[1], 0, +o.credits || 0, 800); FX.tween(is[2], 0, +o.xp || 0, 800);
+  const b = s.getBoundingClientRect();
+  FX.burst(b.left + b.width / 2, b.top, 28, ['#C9D69A', '#F2D08B', '#86EFAC', '#ffffff'], 7);
+  FX.haptic('success');
+  setTimeout(() => s.remove(), 4500);
+}
+/* state-change celebrations: fresh server state vs what this device last celebrated (localStorage.gameSeen) */
+function gameCheck(){
+  const G = S.game;
+  if (!G || S._fromCache || document.visibilityState !== 'visible') return;
+  let seen = null;
+  try { seen = JSON.parse(localStorage.getItem('gameSeen') || 'null'); } catch (e) { seen = null; }
+  const today = todayISO(), r = S.scoreNow || {};
+  const tro = {}; (G.trophies || []).forEach(f => { const e = f.earned || []; tro[f.id] = e.length ? Math.max(...e) : 0; });
+  const hitNow = r.date === today && !!r.hit && !r.rest && !r.frozen;
+  const cur = {v: 1, level: G.level, streak: G.streak, shields: G.shields, trophies: tro, hitDay: (seen && seen.v === 1 && seen.hitDay) || null};
+  const save = () => { try { localStorage.setItem('gameSeen', JSON.stringify(cur)); } catch (e) {} };
+  if (!seen || seen.v !== 1) { if (hitNow) cur.hitDay = today; save(); return; }   // first run on this device: celebrate nothing
+  const q = [];
+  if (hitNow && seen.hitDay !== today) {
+    cur.hitDay = today;
+    const day = G.lock_day || G.streak;
+    if (!FX.on()) toast(`Day ${day} locked in. Streak safe.`);
+    q.push({cls: '', html: `<svg class="g-flame g-big" viewBox="0 0 64 80">${G_FLAME}</svg><h3>Streak safe</h3><div class="g-ttl">Day ${day}<br>locked in</div><p>You crossed 70. Everything else today is bonus XP.</p><div class="g-tap">tap to keep going</div>`,
+      onshow: () => { FX.rain(); FX.haptic('success'); }});
+  }
+  if (G.level > seen.level) q.push({cls: 'g-lv', html: `<div class="g-hex g-big">${G.level}</div><h3>Level up</h3><div class="g-ttl">Level ${G.level}</div><p>${(+G.xp || 0).toLocaleString()} XP from tasks, focus time and streak days.</p><div class="g-tap">tap to keep going</div>`,
+    onshow: () => { FX.rain(G_XPCOLS); FX.haptic('success'); }});
+  if (G.streak > seen.streak && G.shields > seen.shields) q.push({cls: 'g-blue', html: `${gameShieldSVG(true, 'g-bigshield g-big')}<h3>Day ${G.streak}</h3><div class="g-ttl">Shield earned</div><p>7 straight days at 70+. A shield absorbs one missed day.</p><div class="g-tap">tap to keep going</div>`,
+    onshow: () => { FX.rain(['#D8C9A3', '#B9A77C', '#F4ECE1', '#ffffff']); FX.haptic('success'); }});
+  else if (G.streak > seen.streak) { if (FX.on()) toast(`🔥 Streak: ${G.streak} days`); }
+  else if (G.streak === seen.streak && G.shields < seen.shields) q.push({cls: 'g-calm', html: `${gameShieldSVG(true, 'g-bigshield g-big')}<h3>Shield used</h3><div class="g-ttl">Streak ${G.streak}<br>survives.</div><div class="g-tap">tap to keep going</div>`,
+    onshow: () => FX.haptic('light')});
+  else if (G.streak < seen.streak) { if (FX.on()) toast('New streak starts today'); }
+  (G.trophies || []).forEach(f => {
+    const was = (seen.trophies || {})[f.id];
+    if (was == null || !(tro[f.id] > was)) return;   // a family this device has never seen is stored, not celebrated
+    q.push({cls: 'g-gold', html: `<div class="g-med g-big">${G_ICON[f.id] || '★'}</div><h3>Trophy</h3><div class="g-ttl">${gameTroTitle(f, tro[f.id])}</div><div class="g-tap">tap to keep going</div>`,
+      onshow: () => { FX.rain(['#FCD34D', '#F59E0B', '#FFF1C2', '#ffffff']); FX.haptic('success'); }});
+  });
+  save();
+  if (FX.on()) q.slice(0, 3).forEach(o => FX.overlay(o));
+}
+
 /* ================= auth ================= */
 async function signIn(){
   const email = document.getElementById('a-email').value.trim();
@@ -1142,7 +1609,7 @@ document.getElementById('a-email').value = OWNER;
    MONEY data is deliberately NOT cached (PIN-gated server side; it never touches localStorage). */
 const SNAP_KEYS = ['tasks','goals','goalLogsToday','brief','logs','todayLog','prevLog','credits','planBlocks','settings','wakeTargets',
   'events','freezes','dayLoad','scoreNow','weekHealth','focusOpen','caff','tonight','sleepNights','body','people',
-  'waitingOn','dayTags','sleepStats','adherence'];   // TODAY essentials only — jobs/quests/explore/news reload live
+  'waitingOn','dayTags','sleepStats','adherence','game'];   // TODAY essentials only — jobs/quests/explore/news reload live
 const SNAP_MIN  = ['tasks','goals','goalLogsToday','brief','logs','todayLog','prevLog','credits','planBlocks','settings','scoreNow','focusOpen'];
 function saveSnapshot(){
   // iOS Safari gives ~5 MB of localStorage per origin and chatHistory etc. live there too: cap the snapshot at
@@ -1207,13 +1674,13 @@ function staleBar(on, n, mode){
 const QG  = ['tasks','goals','goals','brief','log','cards','cal','cal','focus','credits','plan','settings'];
 const Q2G = ['plan','score','score','sleep','score','exp','misc','misc','cards','cards','people',
   'money','money','money','money','money','money','jobs','focus','jobs','jobs','caff','sleep','sleep','sleep','sleep','sleep','sleep',
-  'quests','quests','explore','explore','quests'];
+  'quests','quests','explore','explore','quests','score'];   // last 'score' = lifeos_game (2026-12-14)
 const ALL_GROUPS = [...new Set(QG.concat(Q2G))];
 /* state slices each group owns that loadPass assigns before its first await (restored when the group is skipped) */
 const GROUP_KEYS = {
   tasks: ['tasks'], goals: ['goals','goalLogsToday'], brief: ['brief'], cards: ['cards','cardInbox','retention'],
   cal: ['events','freezes'], focus: ['focusOpen','focusLog'], credits: ['credits'], plan: ['planBlocks','dayLoad'],
-  score: ['scoreNow','weekHealth','adherence'], sleep: ['sleepStats','sleepNights','healthDays','body','dayTags','tonight','tagEffects'],
+  score: ['scoreNow','weekHealth','adherence','game'], sleep: ['sleepStats','sleepNights','healthDays','body','dayTags','tonight','tagEffects'],
   exp: ['experiments'], misc: ['waitingOn','news'], people: ['people'],
   money: ['money','finAccounts','finTx','finRecurring','stocks','moneyCharts'], jobs: ['jobs','kits'], caff: ['caff'],
   quests: ['questDeck','questCands','questSaved'], explore: ['exFeed','exStats'],
@@ -1378,6 +1845,7 @@ async function loadPass(){
     db.rpc('lifeos_explore_feed', {p_limit: 20}),                                                     // explore: comebacks + today's lesson + curio/guess mix
     db.rpc('lifeos_explore_stats'),
     db.from('quests').select('*').in('status', ['saved', 'going']).gte('event_date', today).order('event_date').order('starts_at'),
+    db.rpc('lifeos_game'),                                                                            // game layer: streak, shields, XP, level, week, trophies (server-computed). Keep LAST.
   ];
   // a query whose group is not part of this pass is never sent (a builder only fires when awaited)
   const SKIP = {data: undefined, error: null, skipped: true};
@@ -1397,11 +1865,11 @@ async function loadPass(){
   }
   const W2 = await Promise.all(Q2);
   clearTimeout(loadAll._slowT);
-  const [t, g, gl, b, dl, cd, ev, fz, fs, cr, pb, st, dload, scn, wh, ss, adh, ex, wo, nw, ci, rt, pp, mw, fa, ft, fr, stx, mch, jp, flog, jpn, jm, caf, sn, hdays, bsc, dtg, tnl, tfx, qdk, qcd, exf, exs, qsv] = W1.concat(W2);
+  const [t, g, gl, b, dl, cd, ev, fz, fs, cr, pb, st, dload, scn, wh, ss, adh, ex, wo, nw, ci, rt, pp, mw, fa, ft, fr, stx, mch, jp, flog, jpn, jm, caf, sn, hdays, bsc, dtg, tnl, tfx, qdk, qcd, exf, exs, qsv, gm] = W1.concat(W2);
   // 2026-10-25 OUTAGE FIX: if the server itself is failing (5xx / timeout / schema-cache reload / network),
   // do NOT overwrite good state with empties. Keep what is on screen, show the stale bar, retry with backoff.
   // A permanent per-query error (RLS, missing RPC) is NOT in this class and still falls through as before.
-  const results = [t, g, gl, b, dl, cd, ev, fz, fs, cr, pb, st, dload, scn, wh, ss, adh, ex, wo, nw, ci, rt, pp, mw, fa, ft, fr, stx, mch, jp, flog, jpn, jm, caf, sn, hdays, bsc, dtg, tnl, tfx, qdk, qcd, exf, exs, qsv];
+  const results = [t, g, gl, b, dl, cd, ev, fz, fs, cr, pb, st, dload, scn, wh, ss, adh, ex, wo, nw, ci, rt, pp, mw, fa, ft, fr, stx, mch, jp, flog, jpn, jm, caf, sn, hdays, bsc, dtg, tnl, tfx, qdk, qcd, exf, exs, qsv];   // gm (lifeos_game) is left out on purpose: a game-layer hiccup must never hold back the rest of the load
   const outage = results.filter(r => r && r.error && isServerHiccup(r.error));
   if (outage.length) {
     if (seq !== loadAll._seq) { requeue(); return; }
@@ -1438,6 +1906,7 @@ async function loadPass(){
   S.weekHealth = wh.data || null;  // C4: "am I okay this week" (server-computed)
   S.sleepStats = ss.data || null;  // 5.1: sleep-aware capacity (server-computed)
   S.adherence = adh.data || null;  // fidelity loop: plan vs reality (server-computed)
+  if (gm && gm.data) S.game = gm.data;   // game layer (lifeos_game); a failed or skipped read keeps the old value
   S.experiments = ex.data || [];   // self-experiment engine
   S.waitingOn = wo.data || [];     // worker v2: sent-but-unanswered ledger
   S.news = nw.data || [];          // personal news feed (radio routine curates)
@@ -1505,6 +1974,7 @@ async function loadPass(){
   }
   W.forEach(g => { LD.at[g] = startedAt; LD.stale.delete(g); });
   if (!S._loadedOnce) { S._loadedOnce = true; render(); } else renderSoft();
+  gameCheck();
   clearTimeout(loadAll._snapT); loadAll._snapT = setTimeout(saveSnapshot, 1500);
   subscribeRealtime();
   if (isFull) {   // once per full refresh, not once per targeted one (refreshPushSub is itself a write)
@@ -1590,7 +2060,7 @@ let rtChannel = null, rtTimer = null;
 function uiBusy(){
   const a = document.activeElement;   // typing anywhere in the app counts as busy — a rebuild would eat the keyboard
   const typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest('#main,#sheetroot,#addbar');
-  return !!(typing || S.editing || S.sending || S.sheet || S.planEditMode || S.brewEdit || S.caffPick || S.bagEdit || S.pbSheet || S.evSheet || S.dropAsk || S.clockAsk || PDrag || S.qDrag);
+  return !!(typing || S.editing || S.sending || S.sheet || S.planEditMode || S.brewEdit || S.caffPick || S.bagEdit || S.pbSheet || S.evSheet || S.dropAsk || S.clockAsk || PDrag || S.qDrag || S.gameSheet);
 }
 function uiScrolling(){ return Date.now() - Math.max(S._gsAt || 0, S._msAt || 0) < 1200; }
 /* background refresh that arrives while the user is busy: remember it, replay when free */
@@ -1712,6 +2182,7 @@ async function cycleTask(id){
   // patch-one-node shortcut hit the WRONG node when the task appeared in
   // both the START HERE card and the list — the card never advanced.)
   render();
+  if (patch.status === 'done') gameWin('task', id);   // game layer: instant burst + XP float at the tap
   S.lastWrite = Date.now();
   const {error} = await db.from('tasks').update(patch).eq('id', id);
   if (error) { delete PENDING_TASK[id]; toast('Save failed: ' + error.message); loadAll(); return; }
@@ -1727,13 +2198,19 @@ function refreshLight(){
   clearTimeout(_rlTimer);
   _rlTimer = setTimeout(async () => {
     try {
-      const [cr, gl] = await Promise.all([
+      const [cr, gl, gm] = await Promise.all([
         db.rpc('lifeos_credits'),
         db.from('goal_logs').select('*').eq('date', todayISO()),
+        db.rpc('lifeos_game'),   // game layer: XP, streak, today's score (score = lifeos_score(today) unchanged)
       ]);
       if (cr.data) S.credits = cr.data;
       if (gl.data) S.goalLogsToday = gl.data;
-      if (!uiBusy() && !uiScrolling()) render();
+      if (gm && gm.data) {
+        S.game = gm.data;
+        if (gm.data.score && gm.data.score.date === todayISO()) S.scoreNow = gm.data.score;
+      }
+      renderSoft();   // postpones itself while busy or scrolling
+      gameCheck();
     } catch (e) { /* next loadAll catches up */ }
   }, 350);
 }
@@ -1973,7 +2450,7 @@ async function toggleGoal(goalId, checked){
   S.lastWrite = Date.now();
   if (checked) {
     const {data, error} = await db.from('goal_logs').insert({goal_id: goalId, date: todayISO()}).select().single();
-    if (!error) S.goalLogsToday.push(data);
+    if (!error) { S.goalLogsToday.push(data); gameWin('small'); }
   } else {
     const gl = S.goalLogsToday.find(x => x.goal_id === goalId);
     if (gl) { await db.from('goal_logs').delete().eq('id', gl.id); S.goalLogsToday = S.goalLogsToday.filter(x => x.id !== gl.id); }
@@ -2095,8 +2572,9 @@ function render(){
   const ai = document.getElementById('addinput');
   if (ai) ai.placeholder = desk ? 'Add a task — press / from anywhere' : 'Add task ...';
   const streak = S.prevLog || S.todayLog;
-  const sc = S.todayLog?.streak_count ?? S.prevLog?.streak_count ?? 0;
-  const sh = S.todayLog?.shields ?? S.prevLog?.shields ?? 0;
+  // game layer: lifeos_game carries the live streak + shields (today's unscored daily_log row says shields: 0)
+  const sc = S.game ? (S.game.streak ?? 0) : (S.todayLog?.streak_count ?? S.prevLog?.streak_count ?? 0);
+  const sh = S.game ? (S.game.shields ?? 0) : (S.todayLog?.shields ?? S.prevLog?.shields ?? 0);
   const chip = document.getElementById('streakChip');
   chip.innerHTML = `<span class="flame">${sc >= 3 ? '🔥' : '·'}</span><b>${sc}</b><span style="font-size:10px">d</span>${sh ? ' ' + '🛡'.repeat(sh) : ''}`;
   chip.classList.toggle('hot', sc >= 3);
@@ -2136,7 +2614,7 @@ function render(){
   const oldSheetEl = document.querySelector('#sheetroot .sheet');
   const sheetScroll = oldSheetEl ? oldSheetEl.scrollTop : 0;
   if (oldSheetEl && oldSheetEl.contains(document.activeElement)) { try { document.activeElement.blur(); window.scrollTo(0, 0); } catch (_e) {} }
-  document.getElementById('sheetroot').innerHTML = S.dropAsk ? dropAskHTML() : S.caffPick ? caffSheetHTML() : S.bagEdit ? bagSheetHTML() : S.pbSheet ? pbSheetHTML() : S.evSheet ? evSheetHTML() : sheetHTML();
+  document.getElementById('sheetroot').innerHTML = S.gameSheet ? gameSheetHTML() : S.dropAsk ? dropAskHTML() : S.caffPick ? caffSheetHTML() : S.bagEdit ? bagSheetHTML() : S.pbSheet ? pbSheetHTML() : S.evSheet ? evSheetHTML() : sheetHTML();
   const newSheetEl = document.querySelector('#sheetroot .sheet');
   if (newSheetEl && sheetScroll) newSheetEl.scrollTop = sheetScroll;
   // 24h grids open scrolled to 6 AM; keep the user's grid scroll across re-renders
@@ -2147,6 +2625,7 @@ function render(){
     else gw.scrollTop = S._gsPos ?? (+gw.dataset.h6 || 0);
   } else { S._gsKey = null; }
   if (!sameView) document.querySelector('nav button.on')?.scrollIntoView({block: 'nearest', inline: 'center'});
+  gameAfterRender();
 }
 
 /* swipe left/right (touch OR mouse drag) to switch tabs — page follows the finger */
@@ -2405,6 +2884,7 @@ async function confirmGoal(id){
   const {error} = await db.from('tasks').update(patch).eq('id', id);
   if (error) { delete PENDING_TASK[id]; toast('Save failed: ' + error.message); return; }
   if (PENDING_TASK[id]) PENDING_TASK[id].doneAt = Date.now();
+  gameWin('goal');
   toast('🎯 Goal closed — +15 credits');
   loadAll();
 }
@@ -2609,7 +3089,7 @@ function jobDueDays(t){
 function jobDueTag(t){
   const n = jobDueDays(t);
   if (n == null) return `<span class="mono dim" style="font-size:10px">no date</span>`;
-  const col = n < 0 ? '#FF4D42' : n <= 1 ? '#FF7A5C' : n <= 3 ? '#FBBF24' : '#8A90A0';
+  const col = n < 0 ? '#FF4D42' : n <= 1 ? '#FF7A5C' : n <= 3 ? '#FBBF24' : '#A69B8D';
   const wd = new Date(t.due + 'T12:00').toLocaleDateString('en-US', {weekday: 'short', month: 'numeric', day: 'numeric'});
   const lbl = n < 0 ? `OVERDUE ${-n}d` : n === 0 ? 'TODAY' : n === 1 ? 'tomorrow' : `in ${n}d`;
   return `<span class="mono" style="font-size:10px;color:${col};font-weight:600">${lbl} · ${wd}</span>`;
@@ -2632,7 +3112,7 @@ function jobHuntCardHTML(jobs){
     cnt(t => jobDueDays(t) < 0, 'overdue', '#FF4D42'),
     cnt(t => jobDueDays(t) === 0, 'today', '#FF7A5C'),
     cnt(t => jobDueDays(t) === 1, 'tomorrow', '#FBBF24'),
-    cnt(t => { const n = jobDueDays(t); return n == null || n > 1; }, 'upcoming', '#8A90A0')
+    cnt(t => { const n = jobDueDays(t); return n == null || n > 1; }, 'upcoming', '#A69B8D')
   ].filter(Boolean).join('<span class="dim"> · </span>');
   const open = !!S.jobsStripOpen;
   const more = later.length ? `<button class="btn" style="width:100%;margin-top:8px;font-size:11px" onclick="S.jobsStripOpen=!S.jobsStripOpen;render()">${open ? '▾ hide' : '▸ show'} ${later.length} upcoming</button>` : '';
@@ -2733,16 +3213,20 @@ function rToday(){
     });
     return rows.length ? `<div class="pname">FROM TODAY'S PLAN</div>` + rows.map(taskRowHTML).join('') : '';
   })();
-  if (isDesk()) return todayDeskHTML({shCard, meter, bar, evCard, sorted, planSection, open, today, jobCard, needCard});
+  const hero = gameHeroHTML();   // game layer: '' when lifeos_game has not loaded (then TODAY is exactly the old layout)
+  if (isDesk()) return todayDeskHTML({shCard, meter, bar, evCard, sorted, planSection, open, today, jobCard, needCard, hero});
   // phone: sticky jump pills (2026-11-01) — one tap to Jobs / Score / Body / Tasks instead of scrolling the stack
   const body = bodyCardHTML();
-  const pills = [['sec-jobs', 'Jobs', !!jobCard], ['sec-needs', 'Inbox', !!needCard], ['sec-score', 'Score', !!meter], ['sec-body', 'Body', !!body], ['sec-tasks', 'Tasks', true]]
+  const pills = [['sec-jobs', 'Jobs', !!jobCard], ['sec-needs', 'Inbox', !!needCard], ['sec-score', 'Score', !!(hero || meter)], ['sec-body', 'Body', !!body], ['sec-tasks', 'Tasks', true]]
     .filter(p => p[2]).map(([id, l]) => `<button onclick="jumpTo('${id}')">${l}</button>`).join('');
+  const top = hero
+    ? `<div id="sec-score" class="jsec">${hero}</div>` + shCard + goalConfirmsHTML() + jobCard + needCard
+    : jobCard + needCard + goalConfirmsHTML() + shCard +
+      (meter ? `<div id="sec-score" class="jsec">${meter}</div>` : '');
   return `<div class="jump">${pills}</div>` +
-    jobCard + needCard + goalConfirmsHTML() + shCard +
-    (meter ? `<div id="sec-score" class="jsec">${meter}</div>` : '') +
+    top +
     (body ? `<div id="sec-body" class="jsec">${body}</div>` : '') +
-    capacityWarnHTML() + planBlocksHTML() + replanCardHTML() + creditsCardHTML() + caffeineCardHTML() + sleepNightsCardHTML() + waitingOnHTML() + evCard +
+    capacityWarnHTML() + planBlocksHTML() + replanCardHTML() + creditsCardHTML() + gameTrophiesCardHTML() + caffeineCardHTML() + sleepNightsCardHTML() + waitingOnHTML() + evCard +
     (bar ? `<div class="card"><h2>Today's energy</h2>${bar}</div>` : '') +
     `<div id="sec-tasks" class="jsec"></div>` +
     chipsHTML() +
@@ -2860,6 +3344,7 @@ async function markApplied(taskId, pid){
   const j = S.jobs.find(x => x.id === pid); if (j) { j.status = 'applied'; j.status_changed_at = now; }
   toast('📨 applied — +5cr');
   render();
+  gameWin('task', taskId);
 }
 function preppedCardHTML(){
   const rows = S.tasks.filter(t => t.prepared_at && t.status !== 'done');
@@ -2899,6 +3384,7 @@ async function prepDone(id){
   Object.assign(t, patch); S.prepOpen?.delete(id);
   PENDING_TASK[id] = {patch, at: Date.now(), doneAt: null};
   render(); toast('Done — +5 credits');            // instant; card row disappears now
+  gameWin('task', id);
   S.lastWrite = Date.now();
   const {error} = await db.from('tasks').update(patch).eq('id', id);
   if (error) { delete PENDING_TASK[id]; toast('Save failed: ' + error.message); loadAll(); return; }
@@ -2973,7 +3459,7 @@ function creditsCardHTML(){
     const e = S.clockAsk, hex = ENERGY[e].hex;
     timer = `<div style="display:flex;align-items:center;gap:6px">
       <span class="mono" style="font-size:11px;font-weight:700;color:${hex};flex:0 0 auto">${e}</span>
-      <input id="clockLabel" placeholder="what are you working on?" maxlength="80" autocomplete="off" style="flex:1;min-width:0;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid ${hex};background:#0E1118;color:var(--text)"
+      <input id="clockLabel" placeholder="what are you working on?" maxlength="80" autocomplete="off" style="flex:1;min-width:0;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid ${hex};background:#181411;color:var(--text)"
         onkeydown="if(event.key==='Enter'){event.preventDefault();clockInGo()} if(event.key==='Escape'){S.clockAsk=null;render()}">
       <button class="btn primary" style="flex:0 0 auto" onclick="clockInGo()">Go</button>
       <button class="btn" style="flex:0 0 auto;padding:9px 10px" onclick="S.clockAsk=null;render()">✕</button></div>`;
@@ -3021,8 +3507,8 @@ function creditsCardHTML(){
   return `<div class="card"><h2>Screen-time credits${c.vacation ? ' <span style="font-size:12px;font-weight:400">🌴 vacation</span>' : ''}</h2>
     ${VIZ.tiles([
       VIZ.tile(c.balance, 'left', {unit: 'm', color: c.balance > 0 ? '#4ADE80' : '#FF4D42', colored: true, sub: debt ? '−' + debt + ' debt' : null}),
-      VIZ.tile(spent, 'spent', {unit: 'm', color: pct >= 85 ? '#FF4D42' : pct >= 60 ? '#FBBF24' : '#8A90A0', colored: pct >= 60, sub: pct + '% of earned'}),
-      VIZ.tile(c.gross, 'earned', {unit: 'm', color: c.gross >= c.cap ? '#FBBF24' : '#8A90A0', colored: c.gross >= c.cap, sub: 'cap ' + c.cap}),
+      VIZ.tile(spent, 'spent', {unit: 'm', color: pct >= 85 ? '#FF4D42' : pct >= 60 ? '#FBBF24' : '#A69B8D', colored: pct >= 60, sub: pct + '% of earned'}),
+      VIZ.tile(c.gross, 'earned', {unit: 'm', color: c.gross >= c.cap ? '#FBBF24' : '#A69B8D', colored: c.gross >= c.cap, sub: 'cap ' + c.cap}),
     ])}
     <div class="ebar track" style="margin:10px 0 6px;height:10px"><div style="width:${pct}%;background:${pct >= 85 ? 'linear-gradient(90deg,#E1251B,#FF7A5C)' : pct >= 60 ? 'linear-gradient(90deg,#D97706,#FBBF24)' : 'linear-gradient(90deg,#34D399,#86EFAC)'};border-radius:5px"></div></div>
     ${gateLine}${classLine}${starterLine}${timer}${fo ? `<div id="camLine">${camLineHTML()}</div>` : ''}${scroll}
@@ -3136,7 +3622,7 @@ function rTime(){
   const projects = `<div class="card"><h2>Where the minutes went</h2>
     ${pk.map(([p, m]) => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
       <span style="font-size:12px;flex:0 0 45%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p)}</span>
-      <div style="flex:1;height:10px;background:#12141C;border-radius:5px;overflow:hidden">
+      <div style="flex:1;height:10px;background:#1A1512;border-radius:5px;overflow:hidden">
         <div style="width:${Math.round(m / pmax * 100)}%;height:100%;background:var(--grad)"></div></div>
       <span class="mono dim" style="font-size:10px;flex:0 0 44px;text-align:right">${fH(m)}</span></div>`).join('')}</div>`;
   // ---- per-day session log, newest first, today open ----
@@ -3207,13 +3693,25 @@ async function clockOut(opts){
       toast('⏹ clocked out (task update skipped)');
     } else {
       const r = data || {};
-      if (r.completed) toast(`⏹ ${r.minutes}m — task done ✓ +5cr${r.parent_confirm ? ' · goal complete? see TODAY' : ''}`);
+      // game layer: the session card replaces the success toasts (old toasts stay when celebrations are off)
+      const card = FX.on() && !!S.game, rm = r.minutes || 0, R = (S.game && S.game.rates) || {};
+      const est = Math.floor(rm / (CREDIT_RATE[fo.energy] || CREDIT_RATE.LIGHT) * (+fo.credit_rate || 1));
+      if (r.completed) {
+        if (card) { gameSessionCard({title: 'Session complete · task done', mins: rm, credits: est + 5, xp: Math.min(rm, 240) * (R.focus_min || 0) + (R.task || 0)});
+                    if (r.parent_confirm) toast('Goal complete? See TODAY'); }
+        else toast(`⏹ ${r.minutes}m — task done ✓ +5cr${r.parent_confirm ? ' · goal complete? see TODAY' : ''}`);
+      }
       else if (r.error) toast(`⏹ ${r.minutes || 0}m — ${r.error}`);
+      else if (card) gameSessionCard({title: `Clocked out · ${r.remaining}m left on the task`, mins: rm, credits: est, xp: Math.min(rm, 240) * (R.focus_min || 0)});
       else toast(`⏹ ${r.minutes}m — ${r.remaining}m left on the task`);
     }
   } else {
     await db.from('focus_sessions').update({ended_at: new Date().toISOString()}).eq('id', fo.id).is('ended_at', null);
     const mins = Math.floor((Date.now() - new Date(fo.started_at).getTime()) / 60000);
+    if (FX.on() && S.game) {
+      const R = S.game.rates || {};
+      gameSessionCard({title: `Session complete · ${fo.energy}`, mins, credits: Math.floor(mins / (CREDIT_RATE[fo.energy] || CREDIT_RATE.LIGHT) * (+fo.credit_rate || 1)), xp: Math.min(mins, 240) * (R.focus_min || 0)});
+    } else
     toast(`Clocked out — ${mins} min → ~${Math.floor(mins / (CREDIT_RATE[fo.energy] || CREDIT_RATE.LIGHT) * (+fo.credit_rate || 1))} credits${(+fo.credit_rate || 1) < 1 ? ' (⅓ rate)' : ''}`);
   }
   } catch (e) { toast('clock-out failed: ' + (e.message || e)); S.focusOpen = fo; render(); }
@@ -3287,10 +3785,10 @@ function camLineHTML(){
     LOCKED_IN:    ['AT DESK', '#4ADE80', '●'],
     ON_PHONE:     ['ON PHONE', '#FF4D42', '✕'],
     AWAY:         ['AWAY', '#FF4D42', '✕'],
-    STARTING:     ['starting…', '#8A90A0', '○'],
-    OFFLINE:      ['camera not watching', '#8A90A0', '○'],   // Pi off, or it has not seen you at the desk (studying elsewhere)
-    NOT_STUDYING: ['session ended', '#8A90A0', '○'],
-  }[st] || ['checking…', '#8A90A0', '○'];
+    STARTING:     ['starting…', '#A69B8D', '○'],
+    OFFLINE:      ['camera not watching', '#A69B8D', '○'],   // Pi off, or it has not seen you at the desk (studying elsewhere)
+    NOT_STUDYING: ['session ended', '#A69B8D', '○'],
+  }[st] || ['checking…', '#A69B8D', '○'];
   const fc = (S.credits || {}).focuscam || null;
   const n = fresh && d.strikes != null ? d.strikes : null;
   const cost = !fc || fc.mode === 'off' || fc.mode == null ? '' :
@@ -3636,6 +4134,7 @@ async function bumpCardsCorrect(){
     const { data, error } = await db.rpc('lifeos_claim_card_bonus');
     if (error) { toast('Earn failed: ' + error.message); return; }
     if (data && data.already) return;
+    gameWin('small');
     toast('🎁 5 correct — +5 min off IG unlocked (cap 95)'); loadAll();
   } else {
     toast(`✓ ${n}/5 toward +5 min off IG`);
@@ -3775,7 +4274,7 @@ const VIZ = (() => {
     const dots = !o.dots ? '' : pts.filter(Boolean).map(p => {
       const dc = typeof o.dots === 'function' ? o.dots(p.i, p.v) : col;
       if (!dc) return '';
-      return `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${o.dotR || 3.2}" fill="${dc}" stroke="#0E1017" stroke-width="1.5">${o.titles ? `<title>${o.titles(p.i, p.v)}</title>` : ''}</circle>`;
+      return `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${o.dotR || 3.2}" fill="${dc}" stroke="#171311" stroke-width="1.5">${o.titles ? `<title>${o.titles(p.i, p.v)}</title>` : ''}</circle>`;
     }).join('');
     const last = pts.filter(Boolean).slice(-1)[0];
     const end = o.end === false || !last ? '' : `<circle cx="${f(last.x)}" cy="${f(last.y)}" r="${o.endR || 4.5}" fill="${col}" style="filter:drop-shadow(0 0 6px ${col})"/><circle cx="${f(last.x)}" cy="${f(last.y)}" r="${(o.endR || 4.5) + 4}" fill="${col}" opacity=".18"/>`;
@@ -3805,7 +4304,7 @@ const VIZ = (() => {
     return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${cols}</svg>`;
   }
   function tile(v, label, o = {}){
-    const spark = o.spark && o.spark.length > 1 ? area(o.spark, {w: 120, h: 34, pad: 2, color: o.color || '#8A90A0', end: false, sw: 1.6, stretch: true, cls: 'spk', style: ''}) : '';
+    const spark = o.spark && o.spark.length > 1 ? area(o.spark, {w: 120, h: 34, pad: 2, color: o.color || '#A69B8D', end: false, sw: 1.6, stretch: true, cls: 'spk', style: ''}) : '';
     return `<div class="tile${o.colored ? ' c' : ''}" style="--tc:${o.color || 'var(--dim)'}${o.style ? ';' + o.style : ''}">
       ${spark}<div class="v">${v}${o.unit ? `<small>${o.unit}</small>` : ''}</div><div class="l">${label}</div>${o.sub ? `<div class="d">${o.sub}</div>` : ''}</div>`;
   }
@@ -3899,7 +4398,7 @@ function dayStripHTML(today){
     return blk(s, en, e.title || '', '#FF4D42', e.gid != null ? `onclick="openEv(${e._i})"` : '');
   }).join('');
   const pls = (S.planBlocks || []).filter(b => b.date === today).map(b =>
-    blk(b.start_min, b.end_min, b.title || '', b.kind === 'call' ? '#C4B5FD' : ((ENERGY[b.energy] || {}).hex || '#8A90A0'), '', b.locked ? '' : 'tent')).join('');
+    blk(b.start_min, b.end_min, b.title || '', b.kind === 'call' ? '#C4B5FD' : ((ENERGY[b.energy] || {}).hex || '#A69B8D'), '', b.locked ? '' : 'tent')).join('');
   const ticks = [];
   for (let h = 8; h <= 24; h += 2) {
     const p = pct(h * 60).toFixed(2), lbl = h === 12 ? '12p' : h === 24 ? '12a' : (h % 12) + (h < 12 ? 'a' : 'p');
@@ -3962,7 +4461,7 @@ function todayDeskHTML(p){
     const col = c.balance <= 0 ? '#FF4D42' : pc >= 60 ? '#FBBF24' : '#4ADE80';
     return kpi('Screen credits', `${c.balance}<small>m left</small>`, `${spent}m spent · ${c.gross}/${c.cap} earned${c.debt ? ` · <b>−${c.debt} debt</b>` : ''}`,
       track(pc, `linear-gradient(90deg,${col}99,${col})`), col);
-  })() : kpi('Screen credits', '—', 'no credit data', '', '#8A90A0');
+  })() : kpi('Screen credits', '—', 'no credit data', '', '#A69B8D');
   // plan load
   const d = S.dayLoad;
   const kLoad = (d && d.available != null) ? (() => {
@@ -3980,7 +4479,7 @@ function todayDeskHTML(p){
   const c1 = (p.jobCard || '') + (p.needCard || '') + goalConfirmsHTML() + p.shCard +
     chipsHTML() + rows + p.planSection;
   const showCap = !(d && d.available != null) || d.status === 'over';
-  const c2 = planBlocksHTML() + (showCap ? capacityWarnHTML() : '') + creditsCardHTML() + replanCardHTML();
+  const c2 = (p.hero || '') + planBlocksHTML() + (showCap ? capacityWarnHTML() : '') + creditsCardHTML() + replanCardHTML() + gameTrophiesCardHTML();
   const c3 = sleepNightsCardHTML() + caffeineCardHTML() + waitingOnHTML();
   return `<div class="dash">
     ${deskHeroHTML()}
@@ -6058,7 +6557,7 @@ function fmtR(n){ const v = +n || 0; return Math.abs(v) >= 1000 ? fmt$(v) : (v <
 function pctHTML(v, dec){ if (v == null || isNaN(v)) return '<span class="dim">—</span>'; const d = dec != null ? dec : 1; return `<span style="color:${v > 0 ? 'var(--done)' : v < 0 ? 'var(--accent-hi)' : 'var(--dim)'}">${v > 0 ? '+' : ''}${(+v).toFixed(d)}%</span>`; }
 function deltaChip(cur, prev, invert){ if (!prev) return ''; const d = (cur - prev) / prev * 100; const good = invert ? d <= 0 : d >= 0; return `<span class="mono" style="font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.05);text-transform:none;letter-spacing:0;color:${good ? 'var(--done)' : 'var(--accent-hi)'}" title="vs previous period">${d >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(d))}% vs prev</span>`; }
 const MCAT_COLOR = {food_out: '#FF7A5C', groceries: '#4ADE80', shopping: '#FBBF24', travel: '#38BDF8', transport: '#818CF8', subscriptions: '#C4B5FD',
-  fees: '#F472B6', fun: '#FB923C', health: '#2DD4BF', other: '#8A90A0', gifts_yc: '#F9A8D4', bike: '#A3E635', education: '#A78BFA', housing: '#F59E0B',
+  fees: '#F472B6', fun: '#FB923C', health: '#2DD4BF', other: '#A69B8D', gifts_yc: '#F9A8D4', bike: '#A3E635', education: '#A78BFA', housing: '#F59E0B',
   income: '#4ADE80', investing: '#818CF8', transfers: '#6B7280', uncategorized: '#4B5563'};
 const MCAT_FALLBACK = ['#FF7A5C', '#38BDF8', '#FBBF24', '#4ADE80', '#C4B5FD', '#F472B6', '#2DD4BF', '#FB923C', '#A3E635', '#818CF8'];
 function mcatColor(c){ if (MCAT_COLOR[c]) return MCAT_COLOR[c]; let h = 0; for (const ch of String(c || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return MCAT_FALLBACK[h % MCAT_FALLBACK.length]; }
@@ -6103,10 +6602,10 @@ function mLineChart(id, dates, series, o = {}){
       ${sr.end === false ? '' : `<circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="4" fill="${sr.color}" style="filter:drop-shadow(0 0 6px ${sr.color})"/>`}`;
   }).join('');
   MCH[id] = {dates, series, W, H, PL, PR, PT, PB, min, span, n, tip: o.tip};
-  const cross = `<g id="${id}-x" style="display:none"><line id="${id}-xv" y1="${PT}" y2="${H - PB + 4}" stroke="rgba(255,255,255,.5)" stroke-dasharray="3 4"/><line id="${id}-xh" x1="${PL}" x2="${W - PR + 4}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 4"/>${series.map((sr, k) => `<circle id="${id}-d${k}" r="4.5" fill="${sr.color}" stroke="#0E1017" stroke-width="1.5"/>`).join('')}</g>`;
+  const cross = `<g id="${id}-x" style="display:none"><line id="${id}-xv" y1="${PT}" y2="${H - PB + 4}" stroke="rgba(255,255,255,.5)" stroke-dasharray="3 4"/><line id="${id}-xh" x1="${PL}" x2="${W - PR + 4}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 4"/>${series.map((sr, k) => `<circle id="${id}-d${k}" r="4.5" fill="${sr.color}" stroke="#171311" stroke-width="1.5"/>`).join('')}</g>`;
   return `<div class="noswipe" style="position:relative;touch-action:none;user-select:none;-webkit-user-select:none" onpointermove="mChartHover(event,'${id}')" onpointerdown="mChartHover(event,'${id}')" onpointerleave="mChartLeave(event,'${id}')">
     <svg id="${id}" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${grid}${xg}${base}${paths}${cross}</svg>
-    <div id="${id}-tip" style="display:none;position:absolute;top:0;pointer-events:none;background:#1A1E2B;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.45);white-space:nowrap;z-index:5"></div>
+    <div id="${id}-tip" style="display:none;position:absolute;top:0;pointer-events:none;background:#29231E;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.45);white-space:nowrap;z-index:5"></div>
   </div>`;
 }
 function mChartHover(e, id){
@@ -6133,7 +6632,7 @@ function mBarsWrap(id, rows, svgHTML, o = {}){
   MCH[id] = {rows, W: 560, P: 10, tip: o.tip, bars: true};
   return `<div class="noswipe" style="position:relative;touch-action:none;user-select:none;-webkit-user-select:none" onpointermove="mBarHover(event,'${id}')" onpointerdown="mBarHover(event,'${id}')" onpointerleave="mChartLeave(event,'${id}')">
     <div id="${id}-hl" style="display:none;position:absolute;top:0;bottom:0;background:rgba(255,255,255,.06);border-radius:6px;pointer-events:none"></div>
-    <div id="${id}-tip" style="display:none;position:absolute;top:0;pointer-events:none;background:#1A1E2B;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.45);white-space:nowrap;z-index:5"></div>
+    <div id="${id}-tip" style="display:none;position:absolute;top:0;pointer-events:none;background:#29231E;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 9px;font-size:11px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.45);white-space:nowrap;z-index:5"></div>
     <div id="${id}">${svgHTML}</div></div>`;
 }
 function mBarHover(e, id){
@@ -6222,9 +6721,9 @@ function moneyOverviewHTML(){
   const assets = Object.entries(byB).filter(([b, v]) => b !== 'cards' && v > 0).sort((p, q) => q[1] - p[1]);
   const assetTot = assets.reduce((s, [, v]) => s + v, 0) || 1;
   const cardsOwed = -(byB.cards || 0);
-  const donut = mDonut(assets.map(([b, v]) => ({v, color: (BUCKET_META[b] || ['', '#8A90A0'])[1], label: (BUCKET_META[b] || [b])[0]})), {size: 118, label: Math.round(assetTot / 1000) + 'k', sub: 'assets'});
+  const donut = mDonut(assets.map(([b, v]) => ({v, color: (BUCKET_META[b] || ['', '#A69B8D'])[1], label: (BUCKET_META[b] || [b])[0]})), {size: 118, label: Math.round(assetTot / 1000) + 'k', sub: 'assets'});
   const legend = assets.map(([b, v]) => `<div style="display:flex;align-items:center;gap:8px;font-size:12px;padding:2px 0">
-      <i style="width:8px;height:8px;border-radius:50%;background:${(BUCKET_META[b] || ['', '#8A90A0'])[1]};box-shadow:0 0 8px ${(BUCKET_META[b] || ['', '#8A90A0'])[1]};flex:0 0 auto"></i>
+      <i style="width:8px;height:8px;border-radius:50%;background:${(BUCKET_META[b] || ['', '#A69B8D'])[1]};box-shadow:0 0 8px ${(BUCKET_META[b] || ['', '#A69B8D'])[1]};flex:0 0 auto"></i>
       <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc((BUCKET_META[b] || [b])[0])}</span>
       <span class="mono dim" style="font-size:10px">${Math.round(v / assetTot * 100)}%</span>
       <span class="mono" style="flex:0 0 64px;text-align:right">${fmt$(v)}</span></div>`).join('');
@@ -6484,9 +6983,9 @@ function moneyStocksHTML(){
       <div class="dim">since ${mDateLbl(p0.d)}: you ${you != null ? pctHTML(you) : '—'} · SPY ${spy != null ? pctHTML(spy) : '—'}${p.spy ? ` · SPY $${p.spy}` : ''}</div>`; };
   const pfChart = ph.length > 1 ? `<div class="chart">${mLineChart('pfc', ph.map(p => p.d), [
       {vals: ph.map(p => p.value), color: '#38BDF8', fill: true},
-      {vals: ph.map(p => p.spy && p0.spy ? p.spy / p0.spy * p0.value : null), color: '#8A90A0', dash: '4 4', sw: 1.4, glow: false, end: false},
+      {vals: ph.map(p => p.spy && p0.spy ? p.spy / p0.spy * p0.value : null), color: '#A69B8D', dash: '4 4', sw: 1.4, glow: false, end: false},
     ], {h: 170, base: showCost ? cost : null, tip: pfTip})}</div>
-    <div class="elegend" style="margin-top:4px"><span><i style="background:#38BDF8"></i>you ${youPct != null ? pctHTML(youPct) : ''}</span><span><i style="background:#8A90A0"></i>SPY ${spyPct != null ? pctHTML(spyPct) : ''}</span>${youPct != null && spyPct != null ? `<span class="dim">${youPct >= spyPct ? 'beating' : 'trailing'} SPY by ${Math.abs(youPct - spyPct).toFixed(1)} pts</span>` : ''}</div>`
+    <div class="elegend" style="margin-top:4px"><span><i style="background:#38BDF8"></i>you ${youPct != null ? pctHTML(youPct) : ''}</span><span><i style="background:#A69B8D"></i>SPY ${spyPct != null ? pctHTML(spyPct) : ''}</span>${youPct != null && spyPct != null ? `<span class="dim">${youPct >= spyPct ? 'beating' : 'trailing'} SPY by ${Math.abs(youPct - spyPct).toFixed(1)} pts</span>` : ''}</div>`
     : '<div class="dim" style="font-size:11px">Portfolio history appears once quotes exist for your holdings.</div>';
   // --- allocation donut by ticker ---
   const alloc = hold.filter(r => +r.value > 0).sort((a, b) => b.value - a.value);
@@ -6507,7 +7006,7 @@ function moneyStocksHTML(){
     const open = x.open === r.ticker;
     return `<div style="border-bottom:1px solid rgba(255,255,255,.04)">
       <div style="display:flex;gap:8px;align-items:center;padding:6px 0;cursor:pointer" onclick="mxSet('open',${open ? 'null' : `'${esc(r.ticker)}'`})">
-        <div style="flex:0 0 62px"><b class="mono">${esc(r.ticker)}</b><div style="height:3px;border-radius:99px;background:rgba(255,255,255,.06);margin-top:3px"><div style="width:${Math.min(100, w * 2.5).toFixed(0)}%;height:100%;border-radius:99px;background:${tkColor[r.ticker] || '#8A90A0'}"></div></div></div>
+        <div style="flex:0 0 62px"><b class="mono">${esc(r.ticker)}</b><div style="height:3px;border-radius:99px;background:rgba(255,255,255,.06);margin-top:3px"><div style="width:${Math.min(100, w * 2.5).toFixed(0)}%;height:100%;border-radius:99px;background:${tkColor[r.ticker] || '#A69B8D'}"></div></div></div>
         <div style="flex:1;min-width:0"><div class="mono" style="font-size:13px">${r.value != null ? money$(r.value) : '—'}</div><div class="mono dim" style="font-size:10px">${r.shares ? (+r.shares).toLocaleString('en-US', {maximumFractionDigits: 2}) + ' × $' + r.close : ''}${w ? ' · ' + w.toFixed(0) + '%' : ''}</div></div>
         <div style="flex:0 0 74px;text-align:right"><div class="mono" style="font-size:12px">${plUsd != null ? `<span style="color:${plUsd >= 0 ? 'var(--done)' : 'var(--accent-hi)'}">${plUsd >= 0 ? '+' : ''}${fmt$(plUsd)}</span>` : '—'}</div><div class="mono" style="font-size:10px">${pctHTML(r.pl_pct)}</div></div>
         <div style="flex:0 0 52px;text-align:right" class="mono"><div style="font-size:12px">${pctHTML(r.pct_1d)}</div><div class="dim" style="font-size:9px;letter-spacing:.05em">TODAY</div></div>
@@ -6924,6 +7423,10 @@ function rSettings(){
   </div>
   <div class="card"><h2>Reading</h2>
     ${toggleRow('Aa', 'Bionic reading', 'Bold word-starts in the brief for faster scanning (this device).', S.bionic, `toggleBionic()`)}
+  </div>
+  <div class="card"><h2>Game</h2>
+    ${toggleRow('🎉', 'Celebrations', 'Bursts, XP floats, win screens and the session card (this device).', gamePref('gameFx'), `gameTogglePref('gameFx')`)}
+    ${toggleRow('📳', 'Haptics', 'A light tick on wins (this device).', gamePref('gameHaptics'), `gameTogglePref('gameHaptics')`)}
   </div>
   ${projectsCardHTML()}
   ${manageTasksCardHTML()}`;
