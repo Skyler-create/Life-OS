@@ -8,7 +8,7 @@
 <title>LifeOS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -1132,6 +1132,325 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
 .tcircle.g-pop{animation:g-pop .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes g-pop{0%{transform:scale(.6)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion: reduce){.g-flame,.g-hex::after,.g-day.g-today i,.tcircle.g-pop,.g-ov .g-big{animation:none}}
+
+/* ===== Trail UI (2026-12-14) =====
+   The phone becomes the "Trail" direction (Fredoka, chunky buttons with a bottom lip, cream chips, warm browns, a
+   winding trail on TODAY, a floating bottom nav). This ONE block overrides the older layers above it; it changes no
+   touch-action rule and no calendar grid geometry. New classes: tr- (trail), nv- (nav), pg- (page heads), mr- (MORE).
+   Phone-only rules are scoped body:not(.desk); the desktop keeps its sidebar and layout and only inherits the type,
+   buttons, chips, rows and cards. Inputs keep their 16px font (iOS zooms below that). */
+
+/* --- A1 typeface: Fredoka everywhere, labels in sentence case --- */
+:root{--mono:'Fredoka',-apple-system,'Segoe UI',Roboto,sans-serif}
+body{font-family:'Fredoka',-apple-system,'Segoe UI',Roboto,sans-serif}
+.hero,.tile .v,.ring .rv,#streakChip b,.bodytxt .bl,#ptitle .greet,.kpi .kv,.sec-h b{font-family:'Fredoka',-apple-system,'Segoe UI',Roboto,sans-serif}
+@media (min-width:1024px){nav button{font-family:'Fredoka',-apple-system,'Segoe UI',Roboto,sans-serif}}
+.card h2,.pname,.sheet h2,.sheet label,.chips button,.btn,.seg button,.tmeta,.jump button,.elegend,.elegend span,.editor label,.metric-grid label,
+details.bsec summary,.qwhen,.qchip,.exkind,.exverdict,.exgo,.exchoice button,.tile .l,.ring .rl,.meterhint .pill,.sec-h,#ptitle .gdate,nav .ngrp,
+.g-runhead,.g-slab,.g-lvtitle,.g-stats span,.g-srow span,.g-sess h4,.slt-sl,th,.wk-col-h .wd,.ds-lane::before{text-transform:none;letter-spacing:0}
+.card h2{font-size:15px;font-weight:600;color:rgba(244,236,225,.85);margin-bottom:10px}
+.pname{font-size:15px;font-weight:600;color:rgba(244,236,225,.85);margin:16px 4px 8px}
+.tmeta,.elegend span{font-size:12px}
+.sheet h2{font-size:17px;font-weight:600;color:var(--text)}
+.sheet label{font-size:13px;font-weight:500;color:rgba(244,236,225,.7)}
+.editor label,.metric-grid label{font-size:12px}
+.qchip,.tile .l,.ring .rl,.g-slab,.g-lvtitle,.g-runhead,.exkind,.qwhen{font-size:12px}
+
+/* --- A2 shared pieces (phone and desktop) --- */
+.btn{border:0;border-radius:14px;background:#2A201A;color:var(--text);font-family:inherit;font-weight:600;font-size:14px;padding:10px 16px;
+  box-shadow:0 3px 0 #17110E;transition:transform .08s,box-shadow .08s}
+.card .btn:not(.primary),.sheet .btn:not(.primary){background:#3A2C24}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #17110E}
+.btn.primary{background:linear-gradient(180deg,#FF7A45,#E1251B);color:#fff;box-shadow:0 3px 0 #8E130D}
+.btn.primary:active{box-shadow:0 1px 0 #8E130D}
+.btn.danger{color:#FF8A7A}
+.btn[disabled]{opacity:.55}
+#addrow .btn{background:linear-gradient(180deg,#FF7A45,#E1251B);color:#fff;box-shadow:0 3px 0 #8E130D}
+.chips{gap:8px;padding:2px 2px 7px;margin-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{height:34px;border:0;border-radius:17px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:13.5px;
+  font-weight:500;background:#2A201A;color:rgba(244,236,225,.8);box-shadow:0 3px 0 #17110E}
+.chips button.on{color:#1B1512;font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.55),inset 0 -3px 0 rgba(0,0,0,.16)}
+.tr-edot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.seg{background:#120D0B;border:0;border-radius:21px;padding:4px;gap:4px;box-shadow:none}
+.seg button{font-family:inherit;font-size:14px;font-weight:500;color:rgba(244,236,225,.6);border-radius:17px;padding:8px 0}
+.seg button.on{background:#F4ECE1;color:#1B1512;font-weight:600;box-shadow:0 3px 0 #A8947A}
+/* task rows: the .k-row look */
+.trow{align-items:center;gap:12px;background:#2A201A;border:0;border-radius:18px;padding:11px 12px;margin-bottom:9px;box-shadow:0 3px 0 #17110E}
+.trow::before{display:none}
+.tname{font-size:15px;font-weight:500;line-height:1.3}
+.trow.isdone .tname{color:rgba(244,236,225,.5)}
+.tcircle{width:34px;height:34px;border:0;margin-top:0;background:linear-gradient(180deg,#F7EEDD,#E3D3BA);box-shadow:0 3px 0 #A8947A;color:#5A3A08;font-size:16px;font-weight:700}
+.tcircle.done{background:linear-gradient(180deg,#FFE08A,#F2A93B);border:0;box-shadow:0 3px 0 #9A6418;color:#5A3A08}
+.tcircle.partial{background:linear-gradient(180deg,#F7EEDD,#E3D3BA);box-shadow:0 3px 0 #A8947A,inset 0 0 0 3px #F2A93B;color:#B2541F}
+.tstart{width:40px;height:40px;border:0;border-radius:50%;padding:0;margin-left:6px;display:grid;place-items:center;font-size:15px;
+  background:linear-gradient(180deg,#FF7A45,#E1251B);color:#fff;box-shadow:0 3px 0 #8E130D}
+.tstart .tr-gl{width:18px;height:18px;display:block}
+.tstart:active{transform:translateY(2px);box-shadow:0 1px 0 #8E130D}
+.tstart.on{background:#1A120F;color:#FF7A45;box-shadow:inset 0 0 0 2.5px #FF6A3D,0 3px 0 #0E0A08}
+.tstart.alt{background:#3A2C24;color:var(--text);box-shadow:0 3px 0 #17110E;font-size:16px}
+.tstart.alt:active{box-shadow:0 1px 0 #17110E}
+.tcancel{width:32px;height:32px;border:0;border-radius:50%;background:none;color:rgba(244,236,225,.4);font-size:16px;margin-left:4px;font-family:inherit}
+.tcancel.arm{width:auto;height:32px;padding:0 12px;border-radius:16px;background:#E1251B;color:#fff;font-size:12px;font-weight:600;box-shadow:0 3px 0 #8E130D}
+.tmeta{font-family:inherit;gap:6px;margin-top:5px;color:rgba(244,236,225,.8)}
+.tmeta>span{font-size:11.5px;font-weight:500;line-height:1.5;padding:2px 8px;border-radius:9px;background:rgba(244,236,225,.09)}
+.tmeta .due-today{background:rgba(255,200,87,.16);color:#FFC857}
+.tmeta .overdue,.tmeta .hard{background:rgba(255,106,90,.18);color:#FF8A7A}
+/* goals: progress badge, mini trail of the children, dotted line down to them */
+.gprog{border:0;border-radius:10px;padding:4px 8px;font-family:inherit;font-size:12px;font-weight:600;background:rgba(255,200,87,.14);color:#FFC857}
+.gprog.alldone{background:rgba(74,222,128,.15);color:#86EFAC}
+.tr-mini{display:flex;align-items:center;margin-top:10px;max-width:340px}
+.tr-mini i{width:14px;height:14px;border-radius:50%;background:#FFC857;flex:0 0 auto}
+.tr-mini i.o{background:#5C4B3F}
+.tr-mini i.n{background:#FF6A3D;box-shadow:0 0 0 4px rgba(255,106,61,.25)}
+.tr-mini u{flex:1;min-width:6px;height:3px;background:#FFC857}
+.tr-mini u.o{background:repeating-linear-gradient(90deg,#5C4B3F 0 3px,transparent 3px 8px)}
+.gkids{margin:0 0 8px 28px;padding-left:10px;border-left:3px dotted rgba(244,236,225,.28)}
+.gkids .trow{background:none;box-shadow:none;padding:8px 4px 8px 0;margin-bottom:2px}
+/* cards */
+.card{background:var(--grain),#2A201A;border:1px solid transparent;border-radius:20px;padding:15px 15px 14px;margin-bottom:14px;box-shadow:0 3px 0 #17110E}
+.starthere{background:var(--grain),linear-gradient(90deg,rgba(225,37,27,.14),transparent 50%),#2A201A;border-left:3px solid var(--accent)}
+@media (min-width:1024px){.card.hero-card{background:var(--grain),radial-gradient(600px 220px at 0% 0%,rgba(225,37,27,.10),transparent 70%),#2A201A}}
+.tile{background:rgba(0,0,0,.16);border:0;box-shadow:none}
+details.bsec{background:#231A15;border:0;border-radius:16px;box-shadow:none;margin-bottom:8px}
+details.bsec summary{font-family:inherit;font-size:15.5px;font-weight:600;padding:13px 14px;color:var(--text)}
+details.bsec summary::after,details.bsec[open] summary::after{content:'›';font-size:22px;line-height:1;color:rgba(244,236,225,.5);transition:transform .15s}
+details.bsec[open] summary::after{transform:rotate(90deg)}
+.pg-fold{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-foldn{font-style:normal;font-weight:500;font-size:12.5px;color:rgba(244,236,225,.55);margin-left:auto;margin-right:10px;flex:0 0 auto}
+/* sheets, small chips, inputs, toast */
+.overlay{background:rgba(10,7,5,.6)}
+.sheet{background:#231A15;border:0;border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+.sheet::before{background:rgba(244,236,225,.22)}
+@media (min-width:1024px){.sheet{border-radius:24px}}
+.schip{font-family:inherit;font-size:13px;font-weight:500;border:1.5px solid transparent;background:#2A201A;color:rgba(244,236,225,.8);box-shadow:0 2px 0 #17110E}
+.card .schip:not(.on),.sheet .schip:not(.on){background:#3A2C24}
+.schip.on{background:#F4ECE1;border-color:#F4ECE1;color:#1B1512;font-weight:600;box-shadow:0 2px 0 #A8947A}
+input,select,textarea{background:#120D0B;border:1.5px solid #3A2C24;border-radius:16px}
+input:focus,select:focus,textarea:focus{border-color:#FF7A45;box-shadow:0 0 0 3px rgba(255,122,69,.18)}
+#toast{background:#2A201A;border:0;border-radius:18px;font-family:inherit;font-size:13.5px;font-weight:500;box-shadow:0 3px 0 #17110E,0 10px 24px rgba(0,0,0,.45)}
+.empty{font-family:inherit;font-size:13.5px}
+
+/* --- A3 phone nav: a floating pill with four places and a raised "+" (desktop sidebar untouched) --- */
+body:not(.desk) nav{top:auto;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:568px;margin:0 auto;height:66px;
+  padding:0 6px;border:0;border-radius:33px;background:#1A120F;box-shadow:0 10px 30px rgba(0,0,0,.5);
+  backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible;display:block}
+body:not(.desk) nav button{font-family:inherit;letter-spacing:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;white-space:nowrap}
+body:not(.desk) nav button.on{background:none;box-shadow:none}
+body:not(.desk) nav button.on::before,body:not(.desk) nav button::before{content:none;display:none}
+.nv-pill{display:flex;align-items:center;justify-content:space-around;height:100%}
+.nv-it{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:62px;height:58px;font-size:11.5px;font-weight:500;color:rgba(244,236,225,.55)}
+.nv-it.on{color:#FFC857}
+.nv-ic{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body:not(.desk) nav .nv-plus{flex:0 0 auto;width:54px;height:54px;margin-top:-24px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(180deg,#FF7A45,#E1251B);box-shadow:0 4px 0 #8E130D,0 8px 18px rgba(0,0,0,.4)}
+.nv-plus .nv-ic{stroke-width:2.8;transition:transform .18s}
+.nv-plus.open .nv-ic{transform:rotate(45deg)}
+body:not(.desk) nav .nv-plus:active{transform:translateY(2px);box-shadow:0 2px 0 #8E130D}
+
+/* --- A4 add bar on the phone: floats above the nav pill, opened by "+" --- */
+body:not(.desk) #addbar{left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));max-width:568px;margin:0 auto;padding:10px;border:0;border-radius:20px;
+  background:#2A201A;box-shadow:0 3px 0 #17110E,0 14px 34px rgba(0,0,0,.55);backdrop-filter:none;-webkit-backdrop-filter:none}
+
+/* --- A5 page heads on the phone (the old header stays in the DOM, hidden) --- */
+body:not(.desk) #app header{display:none}
+.pg-head{position:relative;margin:0 -12px 10px;padding:22px 16px 8px 20px;min-height:112px;overflow:hidden}
+.pg-hills{position:absolute;left:0;top:0;width:100%;height:130px;display:block;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.pg-row{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pg-txt{min-width:0}
+.pg-head h1{font-size:30px;font-weight:700;line-height:1.05;letter-spacing:-.3px;color:#F4ECE1;overflow-wrap:anywhere}
+.pg-cal h1{font-size:23px;white-space:nowrap;overflow-wrap:normal}
+.pg-head p{font-size:13px;color:rgba(244,236,225,.72);margin-top:6px}
+.pg-pill{flex:0 0 auto;height:38px;margin-top:2px;border-radius:19px;padding:0 13px 0 8px;display:flex;align-items:center;gap:5px;
+  background:rgba(26,18,15,.85);font-weight:700;font-size:17px;color:#F4ECE1}
+.pg-pill svg{width:20px;height:25px;display:block}
+.pg-back{display:inline-flex;align-items:center;height:28px;padding:0 12px;margin-bottom:8px;border-radius:14px;background:rgba(26,18,15,.72);
+  color:#F4ECE1;font-size:13px;font-weight:600}
+.pg-slim{padding:12px 0 8px}
+.pg-slim .pg-back{margin:0;background:#2A201A;box-shadow:0 3px 0 #17110E}
+.pg-arrows{flex:0 0 auto;display:flex;align-items:center;gap:8px}
+.pg-ib{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;background:#2A201A;box-shadow:0 3px 0 #17110E;color:rgba(244,236,225,.85)}
+.pg-ib svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pg-ib:active,.pg-today:active,.pg-tb:active{transform:translateY(2px)}
+.pg-today{height:32px;padding:0 12px;border-radius:16px;background:linear-gradient(180deg,#FF7A45,#E1251B);color:#fff;font-size:13px;font-weight:600;box-shadow:0 3px 0 #8E130D}
+
+/* --- B2 tasks: search field + icon buttons --- */
+.pg-tasktop{display:flex;gap:8px;align-items:stretch;margin-bottom:12px}
+.pg-search{flex:1;min-width:0;height:48px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:16px;background:#120D0B;border:1.5px solid #3A2C24;color:rgba(244,236,225,.45)}
+.pg-search:focus-within{border-color:#FF7A45}
+.pg-search svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pg-search input{flex:1;min-width:0;height:100%;padding:0;border:0;border-radius:0;background:none;box-shadow:none!important}
+.pg-tb{flex:0 0 auto;width:54px;height:48px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:#2A201A;box-shadow:0 3px 0 #17110E;color:rgba(244,236,225,.8);font-size:10.5px;font-weight:500}
+.pg-tb svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pg-tb.on{background:#F4ECE1;color:#1B1512;box-shadow:0 3px 0 #A8947A}
+
+/* --- B3 calendar chrome (no geometry, drag, now-line or scroll changes) --- */
+body:not(.desk) .pg-calbar{flex-wrap:wrap}
+body:not(.desk) .pg-calbar .seg{flex:1 1 100%!important}
+.evblk{background:#5E3B31;border:1px solid rgba(217,138,95,.22);border-left:3px solid #D98A5F;color:#F4ECE1;border-radius:10px;
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 4px 10px -6px rgba(0,0,0,.6)}
+.evblk b{color:#F2C3A0;font-family:inherit;letter-spacing:0}
+.evblk.work{background:#343A40;border-color:rgba(143,163,181,.25);border-left-color:#8FA3B5}
+.evblk.work b{color:#C9D4DE}
+.wk-ev{background:#5E3B31;border-left-color:#D98A5F;color:#F4ECE1}
+.wk-ev.work{background:#343A40;border-left-color:#8FA3B5}
+.pblk{background:rgba(35,26,21,.86);background:color-mix(in srgb,currentColor 15%,#231A15);backdrop-filter:none;-webkit-backdrop-filter:none}
+.pblk.locked{background:rgba(255,255,255,.09);background:color-mix(in srgb,currentColor 26%,#231A15)}
+.daygrid>.hrow span{font-family:inherit;font-size:11.5px;font-weight:500;letter-spacing:0}
+.wk-rail .hrow span{font-family:inherit;letter-spacing:0}
+
+/* --- B4 MORE --- */
+.mr-level{width:100%;display:flex;align-items:center;gap:13px;text-align:left;background:#2A201A;border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:0 3px 0 #17110E}
+.tr-hex{flex:0 0 auto;width:30px;height:34px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  background:linear-gradient(160deg,#D9E3A8,#8FA860);color:#1E2412;font-weight:700;font-size:13px}
+.mr-hex{width:46px;height:52px;font-size:18px}
+.mr-lvtxt{flex:1;min-width:0}
+.mr-lvtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mr-lvtop b{font-size:16px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr-lvtop em{flex:0 0 auto;font-style:normal;font-size:12.5px;font-weight:500;color:#C9D69A}
+.tr-xp{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+.tr-xp i{display:block;height:100%;background:linear-gradient(90deg,#C9D69A,#8FA860)}
+.mr-xp{height:8px;margin-top:7px}
+.mr-level small{display:block;font-size:11.5px;color:rgba(244,236,225,.6);margin-top:5px}
+.mr-two{display:flex;gap:9px;margin-bottom:10px}
+.mr-wide{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:13px;border-radius:20px;background:#2A201A;box-shadow:0 3px 0 #17110E;
+  text-align:left;font-size:15px;font-weight:600;line-height:1.2}
+.mr-wtxt{min-width:0}
+.mr-wtxt small{display:block;margin-top:3px;font-size:11.5px;font-weight:400;color:rgba(244,236,225,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr-tic{flex:0 0 auto;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;color:#1B1512}
+.mr-tic svg{width:22px;height:22px;display:block;stroke-width:2.2}
+.mr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.mr-tile{position:relative;height:94px;border-radius:20px;background:#231A15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  font-size:13.5px;font-weight:500;color:var(--text)}
+.mr-tile u{position:absolute;right:12px;top:10px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;
+  background:#E1251B;color:#fff;font-size:11.5px;font-weight:700;text-decoration:none}
+.mr-note{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:13px 14px;border-radius:16px;
+  background:#2A201A;box-shadow:0 3px 0 #17110E;font-size:14px;color:rgba(244,236,225,.8);text-align:left}
+.mr-note b{flex:0 0 auto;color:#FF7A45;font-weight:600}
+.mr-level:active,.mr-wide:active,.mr-tile:active,.mr-note:active{transform:translateY(2px)}
+
+/* --- B1 the trail (phone TODAY) --- */
+.tr-top{position:sticky;top:0;z-index:20;height:104px;margin-bottom:-104px;padding-top:8px;pointer-events:none}
+.tr-top>*{pointer-events:auto}
+.tr-hud{width:100%;height:50px;display:flex;align-items:center;gap:8px;padding:0 12px 0 14px;border-radius:25px;text-align:left;
+  background:#1A120F;color:#F4ECE1;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.tr-flame{width:22px;height:28px;flex:0 0 auto;display:block}
+.tr-sn{font-size:25px;font-weight:700;line-height:1}
+.tr-sl{font-size:9.5px;line-height:1.15;font-weight:500;letter-spacing:.7px;text-transform:uppercase;opacity:.65}
+.tr-shs{display:flex;gap:3px;margin-left:4px;flex:0 0 auto}
+.tr-shd{width:15px;height:16px;display:block}
+.tr-sp{flex:1}
+.tr-lv{min-width:0;display:flex;flex-direction:column;align-items:flex-end}
+.tr-lv small{max-width:132px;font-size:9.5px;font-weight:500;letter-spacing:.7px;text-transform:uppercase;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-lv .tr-xp{width:58px;margin-top:4px}
+.tr-signs{display:flex;gap:6px;margin-top:8px;padding:0 2px 4px;overflow-x:auto;touch-action:pan-x pan-y;scrollbar-width:none}
+.tr-signs::-webkit-scrollbar{display:none}
+.tr-sign{flex:0 0 auto;height:30px;padding:0 12px;border-radius:15px;display:flex;align-items:center;gap:5px;
+  background:rgba(247,238,221,.94);color:#2A1F1A;font-size:12.5px;font-weight:600;box-shadow:0 3px 0 #B9A68A}
+@media (max-width:360px){.tr-shs{display:none}}
+.tr-scene{position:relative;margin:0 -12px;padding:104px 0 24px;min-height:560px;overflow:hidden}
+.tr-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#1E1512}
+.tr-skyd{position:absolute;left:0;right:0;top:0;height:520px;background:linear-gradient(180deg,#F9D08F,#EDA062 60%,#CF7248)}
+.tr-sun{position:absolute;left:18%;top:150px;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:#FFF1CC;box-shadow:0 0 0 26px rgba(255,241,204,.28)}
+.tr-art{position:absolute;left:0;top:0;width:100%;height:520px;display:block}
+.tr-band{position:absolute;left:0;right:0;bottom:0}
+.tr-cap{position:absolute;left:0;top:-39px;width:100%;height:40px;display:block}
+.tr-pine{position:absolute;display:block;overflow:visible}
+.tr-path{position:absolute;inset:0;z-index:1;pointer-events:none}
+.tr-path svg{position:absolute;left:0;top:0;overflow:visible}
+.tr-pb{fill:none;stroke:rgba(0,0,0,.2);stroke-width:15;stroke-linecap:round}
+.tr-pr{fill:none;stroke:#FBEBD3;stroke-opacity:.85;stroke-width:5;stroke-dasharray:1 12;stroke-linecap:round}
+.tr-pd{fill:none;stroke:#FFC857;stroke-width:6;stroke-linecap:round}
+.tr-rows{position:relative;z-index:2}
+.tr-row{position:relative;display:flex;align-items:center;min-height:72px;padding:6px 10px 6px calc(var(--x) + var(--w) / 2 + 12px)}
+.tr-row.l{justify-content:flex-end;padding:6px calc(100% - var(--x) + var(--w) / 2 + 12px) 6px 10px}
+.tr-row.dn{min-height:64px}
+.tr-row.mo{min-height:50px}
+.tr-row.cp{min-height:88px}
+.tr-row.st{min-height:56px}
+.tr-row.sm{min-height:210px;align-items:flex-start;padding:30px 10px 0 calc(50% + 34px)}
+.tr-row.sel{min-height:0;padding:16px 12px 16px calc(var(--x) + var(--w) / 2 + 14px)}
+.tr-peak{position:absolute;left:50%;top:63px;width:2px;height:2px;margin-left:-1px}
+.tr-n{position:absolute;left:calc(var(--x) - var(--w) / 2);top:calc(50% - var(--w) / 2);width:var(--w);height:var(--w);z-index:1;padding:0;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:700;line-height:1}
+.tr-n small{display:block;font-size:9px;font-weight:600;opacity:.75;margin-top:1px}
+.tr-n i{position:absolute;right:-1px;top:-1px;width:14px;height:14px;border-radius:50%;border:2.5px solid #2A1F1A}
+.tr-n .tr-gl{display:block}
+button.tr-n:active{transform:translateY(2px)}
+.tr-n.tr-up{background:linear-gradient(180deg,#F7EEDD,#E3D3BA);color:#5B4838;font-size:16px;box-shadow:0 5px 0 #A8947A,0 10px 14px rgba(0,0,0,.3)}
+.tr-n.tr-up.far{font-size:14px}
+.tr-n.tr-up .tr-gl{width:20px;height:20px;color:#E1251B}
+.tr-n.tr-up.part{box-shadow:0 5px 0 #A8947A,inset 0 0 0 3px #F2A93B,0 10px 14px rgba(0,0,0,.3)}
+.tr-n.tr-up.run{box-shadow:0 5px 0 #A8947A,0 0 0 4px #FF6A3D,0 10px 14px rgba(0,0,0,.3)}
+.tr-n.tr-done{background:linear-gradient(180deg,#FFE08A,#F2A93B);color:#5A3A08;box-shadow:0 5px 0 #9A6418,0 10px 14px rgba(0,0,0,.35)}
+.tr-n.tr-done .tr-gl{width:26px;height:26px}
+.tr-n.tr-tiny{background:linear-gradient(180deg,#FFE08A,#F2A93B);box-shadow:0 3px 0 #9A6418}
+.tr-n.tr-cur{background:linear-gradient(180deg,#FF7A45,#E1251B);color:#fff;
+  box-shadow:0 7px 0 #8E130D,0 0 0 8px rgba(255,122,69,.28),0 0 0 16px rgba(255,122,69,.14),0 16px 24px rgba(0,0,0,.4)}
+.tr-n.tr-cur .tr-gl{width:34px;height:34px}
+.tr-n.tr-cur::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid rgba(255,122,69,.55);pointer-events:none;animation:tr-pulse 2.2s ease-out infinite}
+.tr-n.tr-cur.run{box-shadow:0 7px 0 #8E130D,0 0 0 5px #FFE08A,0 0 0 14px rgba(255,122,69,.22),0 16px 24px rgba(0,0,0,.4)}
+@keyframes tr-pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+.tr-n.tr-camp{background:radial-gradient(#93614A,#6E4334);box-shadow:0 0 0 3px rgba(255,200,87,.55),0 8px 16px rgba(0,0,0,.3)}
+.tr-n.tr-camp.hit{background:radial-gradient(#FFD979,#E0962F);box-shadow:0 0 0 3px #FFC857,0 0 18px rgba(255,200,87,.5),0 8px 16px rgba(0,0,0,.3)}
+.tr-tent{width:38px;height:38px;display:block}
+.tr-n.tr-post{background:#3A2A22;color:#F7EEDD;box-shadow:0 4px 0 #17110E}
+.tr-n.tr-post svg{width:20px;height:20px;display:block}
+.tr-lab{display:block;min-width:0;max-width:100%;padding:6px 10px;border-radius:12px;background:rgba(26,18,15,.84);color:#F4ECE1;
+  font-size:13px;font-weight:500;line-height:1.25;text-align:left}
+.tr-row.l .tr-lab{text-align:right}
+.tr-lab b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-lab span{display:block;font-size:11px;font-weight:400;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-lab .late{display:inline;color:#FF8A7A;opacity:1}
+.tr-lab.dn{opacity:.88}
+.tr-lab.st{font-size:12px;opacity:.85}
+.tr-lab.cur b{font-weight:600}
+.tr-lab.cur span{color:#FFB08A;opacity:1}
+.tr-lab.cp{border:1.5px solid rgba(255,200,87,.55)}
+.tr-lab.cp b{color:#FFC857;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.tr-lab.cp span{white-space:normal}
+.tr-lab.cp.hit{border-color:#FFC857;background:rgba(58,38,12,.92)}
+.tr-lab.sum b{font-size:15px;font-weight:600}
+.tr-lab.sum.gold{background:linear-gradient(180deg,#FFE08A,#F2A93B);color:#3A2408}
+.tr-card{position:relative;flex:1;min-width:0;padding:11px 14px 14px;border-radius:18px;background:#F7EEDD;color:#2A1F1A;text-align:left;
+  box-shadow:0 6px 0 #B9A68A,0 14px 24px rgba(0,0,0,.35)}
+.tr-card::before{content:"";position:absolute;left:-9px;top:calc(50% - 10px);border:10px solid transparent;border-right-color:#F7EEDD;border-left:0}
+.tr-card em{display:block;font-style:normal;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:#B2541F;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-card h4{margin:2px 0 3px;font-size:16px;line-height:1.2;font-weight:600;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tr-card p{margin:0 0 10px;font-size:12px;color:#6B5645}
+.tr-card p .late{color:#C2412D;font-weight:600}
+.tr-acts{display:flex;align-items:center;gap:8px}
+.tr-go{flex:1;min-width:0;height:42px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:14px;white-space:nowrap;
+  background:linear-gradient(180deg,#FF7A45,#E1251B);color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 0 #8E130D}
+.tr-go .tr-gl{width:16px;height:16px}
+.tr-go:active{transform:translateY(2px);box-shadow:0 2px 0 #8E130D}
+.tr-go.on{background:#2A1F1A;color:#FFB08A;box-shadow:0 4px 0 #0E0A08,inset 0 0 0 2px #FF6A3D}
+.tr-go.undo{background:#E3D3BA;color:#5A3A08;box-shadow:0 4px 0 #A8947A}
+.tr-ok{position:relative;flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:18px;
+  background:linear-gradient(180deg,#FFE08A,#F2A93B);color:#5A3A08;box-shadow:0 4px 0 #9A6418}
+.tr-ok .tr-gl{width:20px;height:20px}
+.tr-ok:active{transform:translateY(2px);box-shadow:0 2px 0 #9A6418}
+.tr-xpt{position:absolute;top:-10px;right:-12px;padding:1px 5px;border-radius:8px;background:#2A1F1A;color:#D9E3A8;font-size:10px;font-weight:700;white-space:nowrap}
+.tr-x{flex:0 0 auto;width:34px;height:34px;border-radius:50%;color:#8A7461;font-size:16px}
+.tr-x.arm{width:auto;padding:0 11px;border-radius:17px;background:#E1251B;color:#fff;font-size:12px;font-weight:600}
+.tr-links{display:flex;gap:14px;margin-top:9px}
+.tr-link{padding:2px 0;font-size:12.5px;font-weight:600;color:#B2541F;text-decoration:underline;text-underline-offset:2px}
+.tr-link.on{color:#2A1F1A}
+.tr-panels{position:relative;z-index:2;margin:0 12px 12px;padding:10px 12px;border-radius:18px;background:#2A201A;box-shadow:0 3px 0 #17110E}
+.tr-note{font-size:12.5px;line-height:1.5;white-space:pre-wrap;color:var(--text)}
+.tr-emptyc{position:relative;margin:10px 24px;padding:14px 16px;border-radius:18px;background:#F7EEDD;color:#2A1F1A;font-size:14px;font-weight:500;
+  line-height:1.4;text-align:center;box-shadow:0 5px 0 #B9A68A}
+.tr-pop{animation:tr-pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tr-pop{0%{transform:scale(.5)}55%{transform:scale(1.3)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.tr-n.tr-cur::after,.tr-pop{animation:none}}
+.tr-base{padding-top:18px}
+.tr-baseh{display:flex;align-items:center;gap:8px;margin:0 4px 12px;font-size:20px;font-weight:700;color:#F4ECE1}
+.tr-baseh .tr-tent{width:26px;height:26px}
+.tr-week .g-week{margin-top:0;padding-top:2px;border-top:0}
 </style>
 </head>
 <body>
@@ -1168,7 +1487,12 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
 <div id="toast"></div>
 <div id="sheetroot"></div>
 <!-- game layer: the flame gradient lives here once, so an overlay can draw the flame while the hero is not on screen -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gfg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF3D1F"/><stop offset=".55" stop-color="#FF8A2F"/><stop offset="1" stop-color="#FFD76A"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gfg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF3D1F"/><stop offset=".55" stop-color="#FF8A2F"/><stop offset="1" stop-color="#FFD76A"/></linearGradient>
+  <!-- Trail UI (2026-12-14): shared pine tree, sky and hill gradients for the trail scene and the page heads -->
+  <symbol id="tr-pine" viewBox="-16 -32 32 52"><path d="M0 -30 L9 -14 L5 -14 L12 -2 L7 -2 L15 12 L-15 12 L-7 -2 L-12 -2 L-5 -14 L-9 -14Z"/><rect x="-2" y="12" width="4" height="7"/></symbol>
+  <linearGradient id="tr-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F9D08F"/><stop offset=".6" stop-color="#EDA062"/><stop offset="1" stop-color="#CF7248"/></linearGradient>
+  <linearGradient id="tr-hillg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E4334"/><stop offset="1" stop-color="#4A3129"/></linearGradient>
+</defs></svg>
 <!-- game layer: iOS has no navigator.vibrate; toggling a switch input ticks the haptic engine (iOS 17.4+). Clicks stop here. -->
 <div id="ghapwrap" aria-hidden="true" onclick="event.stopPropagation()"><label class="g-hap" id="ghap"><input type="checkbox" switch tabindex="-1"></label></div>
 
@@ -1265,6 +1589,7 @@ let S = {
   calView: localStorage.getItem('calView') || 'month',
   calTasks: localStorage.getItem('calTasks') === '1',   // CAL tab: overlay tasks/plan/done/worked (default off = calendar only)
   gcalEvents: [], gcalRange: null, gcalLive: false, gcalLoading: false,
+  trailSel: null, addOpen: false,   // Trail UI (2026-12-14): the stop whose card is open · the phone add bar is open
 };
 
 // "today" = the CREDIT DAY (resets 6 AM, not midnight) so score/streak/done don't roll over overnight
@@ -1287,6 +1612,18 @@ const G_SHIELD = 'M12 1l9 3.5v7c0 6-4 10.5-9 13-5-2.5-9-7-9-13v-7z';
 const G_ICON = {streak: '🔥', tasks: '✓', focus: '⏱', perfect: '★', hits: '🎯'};
 const G_COLS = ['#FFD76A', '#FF8A2F', '#FF4D42', '#4ADE80', '#C9D69A', '#F2D08B', '#ffffff'];
 const G_XPCOLS = ['#C9D69A', '#8FA860', '#E9F0C9', '#ffffff', '#F2D08B'];
+/* Trail UI (2026-12-14): shared glyphs (round play / stop on task rows and the trail, the nav icons) */
+const TR_PLAY_SVG = '<svg class="tr-gl" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.7L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg>';
+const TR_STOP_SVG = '<svg class="tr-gl" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+const TR_CHECK_SVG = '<svg class="tr-gl" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const TR_TENT_SVG = '<svg class="tr-tent" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 34 L20 6 L36 34Z" fill="#F7EEDD"/><path d="M20 6 L27 34 L13 34Z" fill="#5A3529"/><path d="M20 6 V2" stroke="#F7EEDD" stroke-width="2" stroke-linecap="round"/></svg>';
+const NV_ICONS = {
+  today: '<path d="M3 19l6-10 4 6 2-3 6 7z"/>',
+  tasks: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  more: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+};
 const FX = {
   px: null, py: null, cv: null, cx: null, parts: [], raf: 0, q: [], cur: null,
   calm(){ try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } },
@@ -2246,7 +2583,17 @@ function addTask(){
     priority: parsed.priority || 'med', deadline_type: parsed.deadline_type || null,
     bucket: parsed.bucket, calY: now.getFullYear(), calM: now.getMonth(),
   };
+  S.addOpen = false;   // phone: the add bar closes behind the new-task sheet
   render();
+}
+/* phone "+" in the bottom nav: show / hide the add bar without a full render. The focus() call stays inside the
+   tap handler on purpose: iOS only raises the keyboard for a focus that happens during the user's own gesture. */
+function toggleAdd(){
+  S.addOpen = !S.addOpen;
+  const bar = document.getElementById('addbar'), inp = document.getElementById('addinput');
+  if (bar) bar.classList.toggle('hidden', !S.addOpen || !!S.sheet);
+  document.querySelectorAll('.nv-plus').forEach(b => b.classList.toggle('open', S.addOpen));
+  if (inp) { if (S.addOpen) inp.focus(); else inp.blur(); }
 }
 async function saveSheet(){
   const sh = S.sheet;
@@ -2543,13 +2890,16 @@ async function saveReflection(){
 }
 
 /* ================= rendering ================= */
-const VIEWS = [['today','TODAY'],['tasks','TASKS'],['brief','BRIEF'],['cal','CAL'],['quests','QUESTS'],['explore','EXPLORE'],['chat','CHAT'],['reflect','REFLECT'],['coffee','COFFEE'],['time','TIME'],['log','LOG'],['trends','TRENDS'],['money','MONEY'],['jobs','JOBS'],['cards','CARDS'],['settings','SETTINGS']];
+const VIEWS = [['today','TODAY'],['tasks','TASKS'],['brief','BRIEF'],['cal','CAL'],['quests','QUESTS'],['explore','EXPLORE'],['chat','CHAT'],['reflect','REFLECT'],['coffee','COFFEE'],['time','TIME'],['log','LOG'],['trends','TRENDS'],['money','MONEY'],['jobs','JOBS'],['cards','CARDS'],['settings','SETTINGS'],['more','MORE']];
+/* Trail UI (2026-12-14): the phone shows four places in a floating bottom nav; every other tab opens from MORE.
+   The desktop sidebar keeps the full list (navDeskHTML leaves 'more' out). */
+const NAV_MAIN = ['today', 'tasks', 'cal', 'more'];
 if (!VIEWS.some(v => v[0] === S.view)) S.view = 'today';   // a remembered tab that no longer exists (YC, removed 2026-12-01) opens TODAY
 function setView(v){ S.view = v; S.editing = null; localStorage.setItem('view', v); render(); ensureViewData(v); }
 function jumpTo(id){
   const el = document.getElementById(id); if (!el) return;
   const main = document.getElementById('main');
-  const top = el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 44;   // 44 = sticky pill bar
+  const top = el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - (isDesk() ? 44 : 104);   // 44 = old sticky pill bar · 104 = the Trail HUD + signs block on the phone
   main.scrollTo({top: Math.max(0, top), behavior: 'smooth'});
   document.querySelectorAll('.jump button').forEach(b => b.classList.toggle('on', b.getAttribute('onclick').includes(`'${id}'`)));
 }
@@ -2566,8 +2916,7 @@ function render(){
   S.tasks.forEach(t => { if (t.parent_id) (S._kids[t.parent_id] = S._kids[t.parent_id] || []).push(t); });
   const desk = isDesk();
   document.body.classList.toggle('desk', desk);
-  document.getElementById('nav').innerHTML = desk ? navDeskHTML() : VIEWS.map(([v, l]) =>
-    `<button class="${S.view === v ? 'on' : ''}" onclick="setView('${v}')">${l}</button>`).join('');
+  document.getElementById('nav').innerHTML = desk ? navDeskHTML() : navPhoneHTML();
   document.getElementById('ptitle').innerHTML = desk ? deskTitleHTML() : '';
   const ai = document.getElementById('addinput');
   if (ai) ai.placeholder = desk ? 'Add a task — press / from anywhere' : 'Add task ...';
@@ -2586,27 +2935,34 @@ function render(){
   const sameView = (render._lastView === S.view);
   const savedScroll = sameView ? main.scrollTop : 0;
   const savedCols = sameView ? [...main.querySelectorAll('.dash-col, .dash-r')].map(e => e.scrollTop) : [];   // TODAY laptop columns scroll on their own
+  // Trail UI (2026-12-14): on the phone every view but TODAY (own HUD) and CHAT (full height) opens under a page head.
+  // The body is built first, then the head goes in front of it, so the post-render steps below still find their elements.
+  const hd = (title, sub, opts) => desk ? '' : pageHeadHTML(title, sub, opts);
+  const back = v => hd(titleCase((Object.fromEntries(VIEWS))[v] || v), '', {back: true});
   if (S.view === 'today')   main.innerHTML = rToday();
-  if (S.view === 'tasks')   main.innerHTML = rTasks();
-  if (S.view === 'brief')   { main.innerHTML = rBrief(); if (S.bionic) main.querySelectorAll('.md').forEach(bionicify); markBriefRead(); }
-  if (S.view === 'reflect') { main.innerHTML = rReflect(); updateScorePreview(); }
-  if (S.view === 'coffee')  main.innerHTML = rCoffee();
-  if (S.view === 'log')     main.innerHTML = rLog();
-  if (S.view === 'time')    main.innerHTML = rTime();
-  if (S.view === 'trends')  main.innerHTML = rTrends();
-  if (S.view === 'money')   main.innerHTML = rMoney();
-  if (S.view === 'jobs')    main.innerHTML = rJobs();
-  if (S.view === 'cal')     main.innerHTML = rCal();
-  if (S.view === 'cards')   main.innerHTML = rCards();
-  if (S.view === 'quests')  main.innerHTML = rQuests();
-  if (S.view === 'explore') main.innerHTML = rExplore();
-  if (S.view === 'chat')    { main.innerHTML = rChat(); const cl = document.getElementById('chatlog'); if (cl) cl.scrollTop = cl.scrollHeight; }
-  if (S.view === 'settings') main.innerHTML = rSettings();
+  if (S.view === 'tasks')   { const b = rTasks(); main.innerHTML = hd('Tasks', rTasks._n != null ? `${rTasks._n} open` : '') + b; }
+  if (S.view === 'brief')   { const b = rBrief(); main.innerHTML = back('brief') + b; if (S.bionic) main.querySelectorAll('.md').forEach(bionicify); markBriefRead(); }
+  if (S.view === 'reflect') { const b = rReflect(); main.innerHTML = back('reflect') + b; updateScorePreview(); }
+  if (S.view === 'coffee')  { const b = rCoffee(); main.innerHTML = back('coffee') + b; }
+  if (S.view === 'log')     { const b = rLog(); main.innerHTML = back('log') + b; }
+  if (S.view === 'time')    { const b = rTime(); main.innerHTML = back('time') + b; }
+  if (S.view === 'trends')  { const b = rTrends(); main.innerHTML = back('trends') + b; }
+  if (S.view === 'money')   { const b = rMoney(); main.innerHTML = back('money') + b; }
+  if (S.view === 'jobs')    { const b = rJobs(); main.innerHTML = back('jobs') + b; }
+  if (S.view === 'cal')     { const b = rCal(); main.innerHTML = (desk ? '' : calPageHeadHTML()) + b; }
+  if (S.view === 'cards')   { const b = rCards(); main.innerHTML = back('cards') + b; }
+  if (S.view === 'quests')  { const b = rQuests(); main.innerHTML = back('quests') + b; }
+  if (S.view === 'explore') { const b = rExplore(); main.innerHTML = back('explore') + b; }
+  if (S.view === 'chat')    { main.innerHTML = (desk ? '' : `<div class="pg-slim"><button type="button" class="pg-back" onclick="setView('more')">‹ More</button></div>`) + rChat(); const cl = document.getElementById('chatlog'); if (cl) cl.scrollTop = cl.scrollHeight; }
+  if (S.view === 'settings') { const b = rSettings(); main.innerHTML = back('settings') + b; }
+  if (S.view === 'more')    { const b = rMore(); main.innerHTML = hd('More', 'Everything else lives here') + b; }
   render._lastView = S.view;
   deskLayout(main);
   if (sameView) main.scrollTop = savedScroll;
+  else main.scrollTop = 0;   // a new tab opens at its top (the Trail then places itself in trailAfterRender); it used to inherit the last tab's offset
   if (sameView && savedCols.length) [...main.querySelectorAll('.dash-col, .dash-r')].forEach((e, i) => { if (savedCols[i]) e.scrollTop = savedCols[i]; });
-  document.getElementById('addbar').classList.toggle('hidden', !(S.view === 'today' || S.view === 'tasks') || !!S.sheet);
+  // desktop: the command bar on TODAY / TASKS as before · phone: the "+" in the nav opens it on any view (S.addOpen)
+  document.getElementById('addbar').classList.toggle('hidden', desk ? (!(S.view === 'today' || S.view === 'tasks') || !!S.sheet) : (!S.addOpen || !!S.sheet));
   // New-task sheet: every chip tap re-renders the sheet, which used to reset its
   // scroll to the top AND wipe a half-typed title. Carry both across the rebuild.
   const oldTitle = document.getElementById('sh-title');
@@ -2624,7 +2980,8 @@ function render(){
     if (S._gsKey !== key) { gw.scrollTop = +gw.dataset.h6 || 0; S._gsKey = key; S._gsPos = gw.scrollTop; }
     else gw.scrollTop = S._gsPos ?? (+gw.dataset.h6 || 0);
   } else { S._gsKey = null; }
-  if (!sameView) document.querySelector('nav button.on')?.scrollIntoView({block: 'nearest', inline: 'center'});
+  if (!sameView && desk) document.querySelector('nav button.on')?.scrollIntoView({block: 'nearest', inline: 'center'});
+  trailAfterRender(!sameView);   // phone TODAY: draw the path, place the scroll (no-op when the trail is not on screen)
   gameAfterRender();
 }
 
@@ -2670,14 +3027,14 @@ function render(){
       mainEl.style.opacity = String(Math.max(0.4, 1 - Math.abs(dx) / 600));
     }
   }, {passive: true});
-  function slideTo(ni, dir, fromX){
+  function slideTo(nv, dir, fromX){   // nv = the view to open (Trail UI: a name, not an index into VIEWS)
     const w = Math.min(window.innerWidth, 640);
     // finish sliding the current page out in the direction of travel
     mainEl.style.transition = 'transform .13s ease-in, opacity .13s ease-in';
     mainEl.style.transform = `translateX(${-dir * w}px)`;
     mainEl.style.opacity = '0';
     setTimeout(() => {
-      setView(VIEWS[ni][0]);
+      setView(nv);
       // place the new page just off-screen on the other side, then slide it in
       mainEl.style.transition = 'none';
       mainEl.style.transform = `translateX(${dir * w * 0.55}px)`;
@@ -2734,10 +3091,21 @@ function render(){
       }, 130);
       return;
     }
-    const i = VIEWS.findIndex(v => v[0] === S.view);
+    // Trail UI (2026-12-14): the phone walks the four nav places (today, tasks, cal, more); a tab opened from
+    // MORE goes back to MORE on a rightward swipe. The desktop still walks VIEWS, without 'more'.
+    if (!isDesk()) {
+      const i = NAV_MAIN.indexOf(S.view);
+      if (i < 0) { if (dx > 0) slideTo('more', -1); else snapBack(); return; }
+      const ni = i + (dx < 0 ? 1 : -1);
+      if (ni < 0 || ni >= NAV_MAIN.length) { snapBack(); return; }
+      slideTo(NAV_MAIN[ni], dx < 0 ? 1 : -1);
+      return;
+    }
+    const DV = VIEWS.filter(v => v[0] !== 'more');
+    const i = DV.findIndex(v => v[0] === S.view);
     const ni = i + (dx < 0 ? 1 : -1);
-    if (ni < 0 || ni >= VIEWS.length) { snapBack(); return; }
-    slideTo(ni, dx < 0 ? 1 : -1);
+    if (i < 0 || ni < 0 || ni >= DV.length) { snapBack(); return; }
+    slideTo(DV[ni][0], dx < 0 ? 1 : -1);
   };
   document.addEventListener('pointerup', endSwipe);
   document.addEventListener('pointercancel', endSwipe); // gesture stolen mid-drag still commits if it traveled far enough
@@ -2776,7 +3144,8 @@ function chipsHTML(){
   return `<div class="chips">` + all.map(f => {
     const on = S.filt === f;
     const bg = f === 'ALL' ? 'var(--text)' : ENERGY[f].hex;
-    return `<button class="${on ? 'on' : ''}" style="${on ? 'background:' + bg + ';border-color:' + bg : ''}" onclick="setFilt('${f}')">${f}</button>`;
+    // Trail UI (2026-12-14): sentence-case label + an energy dot (the filter value itself stays upper case)
+    return `<button class="${on ? 'on' : ''}" style="${on ? 'background:' + bg + ';border-color:' + bg : ''}" onclick="setFilt('${f}')">${f === 'ALL' || on ? '' : `<i class="tr-edot" style="background:${ENERGY[f].hex}"></i>`}${titleCase(f)}</button>`;
   }).join('') + `</div>`;
 }
 function applyFilt(list){ return S.filt === 'ALL' ? list : list.filter(t => t.energy === S.filt); }
@@ -2796,7 +3165,7 @@ function taskRowHTML(t){
     t.job_id && t.status !== 'done' ? `<span style="color:${kitColor(t.job_id)};cursor:pointer;font-weight:600" onclick="event.stopPropagation();S.kitOpen = S.kitOpen || new Set();S.kitOpen.has('${t.id}') ? S.kitOpen.delete('${t.id}') : S.kitOpen.add('${t.id}');render()">🧰 ${kitLabel(t.job_id)}</span>` : '',
     // ℹ why: tasks the AI pulled from email/calendar carry their source in notes — expose it inline
     t.notes ? `<span style="color:var(--dim);cursor:pointer" onclick="event.stopPropagation();S.noteOpen = S.noteOpen || new Set();S.noteOpen.has('${t.id}') ? S.noteOpen.delete('${t.id}') : S.noteOpen.add('${t.id}');render()">ℹ ${(S.noteOpen && S.noteOpen.has(t.id)) ? 'hide' : 'why'}</span>` : '',
-    t.energy ? `<span style="color:${en.color}">${t.energy}</span>` : '',
+    t.energy ? `<span style="color:${en.color}">${titleCase(t.energy)}</span>` : '',
     // ✕ not doing (2026-09-22): the third outcome. Deletes the open row; email-sourced tasks feed the triage's ignore list.
     t.est_minutes ? `<span>${t.est_minutes}m</span>` : '',
     dueTag(t),
@@ -2810,8 +3179,8 @@ function taskRowHTML(t){
   const isGoal = !!((S._kids || {})[t.id] || []).length;
   const running = S.focusOpen && S.focusOpen.task_id === t.id;
   const startBtn = (t.status === 'done' || isGoal) ? ''
-    : running ? `<button class="tstart on" onclick="event.stopPropagation();clockOut()" title="Clock out">⏹</button>`
-    : `<button class="tstart" onclick="event.stopPropagation();startTask('${t.id}')" title="Start task">▶</button>`;
+    : running ? `<button class="tstart on" onclick="event.stopPropagation();clockOut()" title="Clock out">${TR_STOP_SVG}</button>`
+    : `<button class="tstart" onclick="event.stopPropagation();startTask('${t.id}')" title="Start task">${TR_PLAY_SVG}</button>`;
   const cancelBtn = (t.status === 'done' || isGoal) ? ''
     : S._cancelArm === t.id ? `<button class="tcancel arm" onclick="event.stopPropagation();dismissTask('${t.id}')" title="Tap again to drop">sure?</button>`
     : `<button class="tcancel" onclick="event.stopPropagation();armCancel('${t.id}')" title="Not doing this">✕</button>`;
@@ -2827,9 +3196,9 @@ function taskRowHTML(t){
       ${editor}
     </div>
     ${cancelBtn}${startBtn}
-    ${S.editMode && t.parent_id ? `<button class="tstart" style="color:var(--dim)" onclick="event.stopPropagation();S.editing = S.editing === '${t.id}' ? null : '${t.id}'; render()" title="Edit subtask">✎</button>` : ''}
-    ${S.editMode && !t.parent_id ? `<button class="tstart" onclick="event.stopPropagation();toggleBucket('${t.id}')" title="${t.bucket === 'backlog' ? 'Move to active' : 'Move to backlog'}">${t.bucket === 'backlog' ? '📤' : '📥'}</button>` : ''}
-    ${S.editMode ? `<button class="tstart" style="color:var(--accent)" onclick="event.stopPropagation();deleteTask('${t.id}')" title="Delete task">✕</button>` : ''}
+    ${S.editMode && t.parent_id ? `<button class="tstart alt" style="color:var(--dim)" onclick="event.stopPropagation();S.editing = S.editing === '${t.id}' ? null : '${t.id}'; render()" title="Edit subtask">✎</button>` : ''}
+    ${S.editMode && !t.parent_id ? `<button class="tstart alt" onclick="event.stopPropagation();toggleBucket('${t.id}')" title="${t.bucket === 'backlog' ? 'Move to active' : 'Move to backlog'}">${t.bucket === 'backlog' ? '📤' : '📥'}</button>` : ''}
+    ${S.editMode ? `<button class="tstart alt" style="color:var(--accent)" onclick="event.stopPropagation();deleteTask('${t.id}')" title="Delete task">✕</button>` : ''}
   </div>`;
 }
 /* --- 3-layer: goal row (L2) with nested children (L3) --- */
@@ -2850,13 +3219,23 @@ function goalRowHTML(g){
     g.deadline_type === 'hard' ? `<span class="hard">HARD</span>` : '',
   ].filter(Boolean).join('');
   const editor = S.editing === g.id ? editorHTML(g) : '';
+  // Trail UI (2026-12-14): a mini trail of the children in chunk order (2 to 12 of them): gold = done, red = next, grey = later
+  let mini = '';
+  if (kids.length >= 2 && kids.length <= 12) {
+    const nextI = kids.findIndex(k => k.status !== 'done');
+    mini = `<div class="tr-mini" aria-hidden="true">` + kids.map((k, i) => {
+      const dot = `<i class="${k.status === 'done' ? '' : i === nextI ? 'n' : 'o'}"></i>`;
+      const line = i ? `<u class="${k.status === 'done' && kids[i - 1].status === 'done' ? '' : 'o'}"></u>` : '';
+      return line + dot;
+    }).join('') + `</div>`;
+  }
   return `<details class="goal" ${open ? 'open' : ''} ontoggle="tgGoal('${g.id}', this.open)">
     <summary class="trow" style="--rail:${en.color || 'var(--line)'}">
       <span class="gprog ${done === kids.length ? 'alldone' : ''}">${done}/${kids.length}</span>
-      <div class="tbody"><div class="tname">🎯 ${esc(g.title)}</div><div class="tmeta">${meta}</div>${editor}</div>
-      ${S.editMode ? `<button class="tstart" style="color:var(--dim)" title="Edit goal"
+      <div class="tbody"><div class="tname">🎯 ${esc(g.title)}</div><div class="tmeta">${meta}</div>${mini}${editor}</div>
+      ${S.editMode ? `<button class="tstart alt" style="color:var(--dim)" title="Edit goal"
         onclick="event.preventDefault();event.stopPropagation();S.editing = S.editing === '${g.id}' ? null : '${g.id}'; render()">✎</button>
-        <button class="tstart" title="${g.bucket === 'backlog' ? 'Move to active' : 'Move to backlog'}"
+        <button class="tstart alt" title="${g.bucket === 'backlog' ? 'Move to active' : 'Move to backlog'}"
         onclick="event.preventDefault();event.stopPropagation();toggleBucket('${g.id}')">${g.bucket === 'backlog' ? '📤' : '📥'}</button>` : ''}
     </summary>
     <div class="gkids">${shown.map(taskRowHTML).join('') || '<div class="empty" style="padding:8px">no subtasks match the filter</div>'}</div>
@@ -3201,7 +3580,7 @@ function rToday(){
     (a.due || '9999').localeCompare(b.due || '9999') ||
     (PRIO[b.priority] || 2) - (PRIO[a.priority] || 2));
   // plan items as startable task rows (skip ones already in the deck above)
-  const planSection = (() => {
+  const planRows = (() => {   // Trail UI: the row list on its own, so the phone trail can use it too
     const deckIds = new Set(todays.map(t => t.id));
     const seen = new Set(); const rows = [];
     planItems().forEach(p => {
@@ -3211,28 +3590,287 @@ function rToday(){
         && x.status !== 'done' && !(kids[x.id] || []).length);
       if (t && !deckIds.has(t.id)) rows.push(t);
     });
-    return rows.length ? `<div class="pname">FROM TODAY'S PLAN</div>` + rows.map(taskRowHTML).join('') : '';
+    return rows;
   })();
+  const planSection = planRows.length ? `<div class="pname">FROM TODAY'S PLAN</div>` + planRows.map(taskRowHTML).join('') : '';
   const hero = gameHeroHTML();   // game layer: '' when lifeos_game has not loaded (then TODAY is exactly the old layout)
   if (isDesk()) return todayDeskHTML({shCard, meter, bar, evCard, sorted, planSection, open, today, jobCard, needCard, hero});
-  // phone: sticky jump pills (2026-11-01) — one tap to Jobs / Score / Body / Tasks instead of scrolling the stack
+  // phone (Trail UI, 2026-12-14): today's tasks are stops on a trail up a hill (stops are NOT filtered by S.filt);
+  // every other card the old phone TODAY showed sits in base camp below, in the same order
   const body = bodyCardHTML();
-  const pills = [['sec-jobs', 'Jobs', !!jobCard], ['sec-needs', 'Inbox', !!needCard], ['sec-score', 'Score', !!(hero || meter)], ['sec-body', 'Body', !!body], ['sec-tasks', 'Tasks', true]]
-    .filter(p => p[2]).map(([id, l]) => `<button onclick="jumpTo('${id}')">${l}</button>`).join('');
-  const top = hero
-    ? `<div id="sec-score" class="jsec">${hero}</div>` + shCard + goalConfirmsHTML() + jobCard + needCard
-    : jobCard + needCard + goalConfirmsHTML() + shCard +
-      (meter ? `<div id="sec-score" class="jsec">${meter}</div>` : '');
-  return `<div class="jump">${pills}</div>` +
-    top +
-    (body ? `<div id="sec-body" class="jsec">${body}</div>` : '') +
-    capacityWarnHTML() + planBlocksHTML() + replanCardHTML() + creditsCardHTML() + gameTrophiesCardHTML() + caffeineCardHTML() + sleepNightsCardHTML() + waitingOnHTML() + evCard +
-    (bar ? `<div class="card"><h2>Today's energy</h2>${bar}</div>` : '') +
-    `<div id="sec-tasks" class="jsec"></div>` +
-    chipsHTML() +
-    (sorted.length ? sorted.map(taskRowHTML).join('') : `<div class="empty">Nothing on deck — add a task below or check TASKS.</div>`) +
-    planSection;
+  const cands = todays.filter(t => placeOk(t) && !jobIds.has(t.id)).concat(planRows);
+  return `<div class="tr-top">` + trailHudHTML() + trailSignsHTML({jobs: !!jobCard, inbox: !!needCard, body: !!body}) + `</div>` +
+    trailSceneHTML(cands, shn) + trailBaseCampHTML({meter: hero ? '' : meter, jobCard, needCard, body, evCard, bar});
 }
+/* ================= Trail UI (2026-12-14): the phone TODAY is a trail up a hill =================
+   Stops are today's tasks, climbed from the bottom: done stops are gold and behind you, the current stop
+   (startHereNow) is the big red one with the "You are here" card, camp = 70, summit = 100.
+   RULE: nothing here computes score, streak, XP, level or credits. It draws S.scoreNow, S.game and S.credits as the
+   server returned them; display arithmetic only (70 - score, percent widths, counts of stops on screen).
+   Every action on a stop calls the existing handlers (startTask, clockOut, cycleTask, armCancel, dismissTask). */
+const TRAIL = {cur: null, done: null};
+const TRAIL_X = [50, 30, 18, 32, 56, 70, 58, 38];   // node centre, % of the row width, indexed from the bottom stop
+function trailHudHTML(){
+  const G = S.game;
+  const streak = `<svg class="tr-flame" viewBox="0 0 64 80" aria-hidden="true">${G_FLAME}</svg><b class="tr-sn">${(+trailStreak() || 0).toLocaleString()}</b><small class="tr-sl">day<br>streak</small>`;
+  if (!G) return `<button type="button" class="tr-hud" onclick="openGameSheet()" aria-label="Streak">${streak}<span class="tr-sp"></span></button>`;
+  const sh = Math.max(0, +G.shields || 0), hollow = Math.max(0, (+G.shields_max || 0) - sh);
+  const pips = gameShieldSVG(true, 'tr-shd').repeat(sh) + gameShieldSVG(false, 'tr-shd').repeat(hollow);
+  const lsize = +G.level_size || 1, lxp = +G.level_xp || 0, lv = esc(String(G.level ?? ''));
+  return `<button type="button" class="tr-hud" onclick="openGameSheet()" aria-label="Streak, level and trophies">${streak}<span class="tr-shs">${pips}</span><span class="tr-sp"></span>
+    <span class="tr-lv"><small>Level ${lv}${G.rank ? ' · ' + esc(G.rank) : ''}</small><span class="tr-xp"><i style="width:${gamePct(lxp / lsize * 100).toFixed(1)}%"></i></span></span><span class="tr-hex">${lv}</span></button>`;
+}
+function trailSignsHTML(has){
+  const sign = (id, label) => `<button type="button" class="tr-sign" onclick="jumpTo('${id}')">${label}</button>`;
+  return `<div class="tr-signs noswipe">${has.jobs ? sign('sec-jobs', '🎯 Jobs') : ''}${has.inbox ? sign('sec-needs', '📬 Inbox') : ''}${has.body ? sign('sec-body', '💤 Body') : ''}${sign('sec-camp', '⛺ Camp')}</div>`;
+}
+function trailPick(id){ S.trailSel = id; render(); }
+function trailToggle(set, id){
+  if (!['noteOpen', 'prepOpen', 'kitOpen'].includes(set)) return;
+  S[set] = S[set] || new Set();
+  if (S[set].has(id)) S[set].delete(id); else S[set].add(id);
+  render();
+}
+/* due words for a stop: "due today", "overdue 2 days" (red), "due 12-18" */
+function trailDue(t){
+  if (!t.due || t.status === 'done') return '';
+  const today = todayISO();
+  if (t.due < today) {
+    const n = Math.max(1, Math.round((new Date(today + 'T12:00') - new Date(t.due + 'T12:00')) / 86400000));
+    return `<span class="late">overdue ${n} day${n === 1 ? '' : 's'}</span>`;
+  }
+  return t.due === today ? 'due today' : 'due ' + esc(t.due.slice(5));
+}
+/* the hill behind the stops: sky, sun, the mountain (peak = summit stop), then bands of hills with pines */
+function trailBgHTML(perfect){
+  const art = `<div class="tr-skyd"></div><div class="tr-sun"></div>
+    <svg class="tr-art" viewBox="0 0 375 520" preserveAspectRatio="none">
+      <path d="M-10 364 L70 282 L110 306 L187.5 168 L260 288 L298 262 L390 356 L390 520 L-10 520Z" fill="#A15F45"/>
+      <path d="M187.5 168 L260 288 L298 262 L390 356 L390 520 L203 520Z" fill="#8C4F3A"/>
+      <path d="M187.5 168 L209.5 205 L196.5 198 L187.5 212 L175.5 197 L164.5 207Z" fill="#FBEBD3"/>
+      <g fill="#7A4535"><use href="#tr-pine" x="296" y="318" width="20" height="32"/><use href="#tr-pine" x="316" y="312" width="26" height="42"/><use href="#tr-pine" x="22" y="330" width="24" height="39"/><use href="#tr-pine" x="4" y="340" width="18" height="29"/></g>
+      <path d="M187.5 170 V136" stroke="#2A1F1A" stroke-width="3" stroke-linecap="round"/>
+      <path d="M188.5 137 L211.5 145 L188.5 154Z" fill="${perfect ? '#FFC857' : '#E1251B'}"/>
+    </svg>`;
+  const cols = ['#6E4334', '#5C392D', '#4A3129', '#3E2A24', '#33241F', '#2B1F1B', '#231915'];
+  const pineCols = ['#5A3529', '#4A2E25', '#3A2620', '#30201B', '#281C18', '#211713', '#1A1310'];
+  const caps = ['M0 40 L0 22 C70 2 140 20 205 10 C270 0 330 22 375 8 L375 40Z', 'M0 40 L0 10 C80 26 160 2 230 14 C300 26 340 6 375 16 L375 40Z'];
+  let bands = '';
+  for (let i = 0; i < 16; i++) {
+    const col = cols[i] || (i % 2 ? '#1F1613' : '#251A16');
+    const pc = pineCols[i] || (i % 2 ? '#150F0C' : '#18110E');
+    const top = 400 + i * 185 + (i % 2 ? -12 : 12);
+    const trees = [[(i * 29 + 3) % 14 + 1, 24 + (i * 7) % 20], [91 - (i * 23 + 5) % 14, 28 + (i * 11) % 22], i % 3 === 0 ? [(i * 17 + 9) % 10 + 12, 18 + (i * 5) % 12] : null]
+      .filter(Boolean).map(([x, w]) => { const h = Math.round(w * 52 / 32);
+        return `<svg class="tr-pine" style="left:${x}%;top:${10 - h}px;width:${w}px;height:${h}px;fill:${pc}"><use href="#tr-pine" width="100%" height="100%"/></svg>`; }).join('');
+    bands += `<div class="tr-band" style="top:${top}px;background:${col}"><svg class="tr-cap" viewBox="0 0 375 40" preserveAspectRatio="none"><path d="${caps[i % 2]}" fill="${col}"/></svg>${trees}</div>`;
+  }
+  return `<div class="tr-bg" aria-hidden="true">${art}${bands}</div>`;
+}
+function trailSceneHTML(cands, shn){
+  const today = todayISO(), r = S.scoreNow || {}, frozen = frozenToday();
+  const seen = new Set(), list = [];
+  (cands || []).forEach(t => { if (t && !seen.has(t.id)) { seen.add(t.id); list.push(t); } });
+  const cur = shn && shn.t && shn.t.status !== 'done' ? shn.t : null;
+  const done = list.filter(t => t.status === 'done').sort((a, b) => (a.completed_at || '').localeCompare(b.completed_at || ''));
+  const shownDone = done.slice(-3), earlier = done.length - shownDone.length;
+  const open = list.filter(t => t.status !== 'done' && (!cur || t.id !== cur.id));
+  const sc = (!frozen && r.score != null) ? Math.round(r.score) : null;
+  const hit = !frozen && sc != null && !!r.hit;
+  const perfect = !frozen && r.score != null && +r.score >= 100;
+  const path = !frozen && !hit && sc != null && (r.picks || []).length > 0 && r.projected != null && r.projected >= 70;
+  // the server's fastest path to 70 first (server order, titles matched case-insensitively), only while it can still be reached
+  const picks = [];
+  if (path) (r.picks || []).forEach(title => {
+    const k = String(title || '').toLowerCase(), i = open.findIndex(t => (t.title || '').toLowerCase() === k);
+    if (i >= 0) picks.push(open.splice(i, 1)[0]);
+  });
+  // the rest: today's plan block start, then due date, then priority
+  const blocks = (S.planBlocks || []).filter(b => b.date === today && b.kind === 'task');
+  const startOf = t => { const b = blocks.find(x => x.task_id === t.id) || blocks.find(x => (x.title || '').toLowerCase() === (t.title || '').toLowerCase()); return b ? b.start_min : Infinity; };
+  open.sort((a, b) => (startOf(a) - startOf(b)) || (a.due || '9999').localeCompare(b.due || '9999') || (PRIO[b.priority] || 2) - (PRIO[a.priority] || 2));
+  const need = sc != null ? Math.max(0, 70 - sc) : null;
+  const camp = {kind: 'camp', hit,
+    title: hit ? 'Camp 70 reached' : 'Camp 70',
+    sub: frozen ? 'Vacation mode · streak frozen' : hit ? 'streak is safe' : need == null ? '' : path ? `${need} to go · streak is safe here` : `${need} to go · needs most of the plan`};
+  // stops from the bottom (where the day starts) to the top (summit)
+  const st = [{kind: 'start'}];
+  if (earlier > 0) st.push({kind: 'more', n: earlier});
+  shownDone.forEach(t => st.push({kind: 'done', t}));
+  const empty = !done.length && !cur && !picks.length && !open.length;
+  if (empty) st.push({kind: 'empty'});
+  if (hit) st.push(camp);
+  if (cur) st.push({kind: 'cur', t: cur});
+  picks.forEach(t => st.push({kind: 'up', t}));
+  if (!hit && path) st.push(camp);
+  open.forEach(t => st.push({kind: 'up', t}));
+  if (!hit && !path) st.push(camp);
+  st.push({kind: 'summit'});
+  let ups = 0;
+  st.forEach(s => { if (s.kind === 'up') s.far = ups++ >= 2; });
+  const ids = st.filter(s => s.t).map(s => s.t.id);
+  const selId = (S.trailSel && ids.includes(S.trailSel)) ? S.trailSel : (cur ? cur.id : null);
+  const runId = S.focusOpen && S.focusOpen.task_id;
+  const W = {start: 40, more: 30, done: 54, camp: 64, cur: 78};
+  const node = (s, w) => {
+    const t = s.t;
+    if (s.kind === 'start') return `<div class="tr-n tr-post" data-tr="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 5h7l-2 3 2 3h-7z" fill="currentColor"/></svg></div>`;
+    if (s.kind === 'more') return `<div class="tr-n tr-tiny" data-tr="done"></div>`;
+    if (s.kind === 'camp') return `<button type="button" class="tr-n tr-camp${s.hit ? ' hit' : ''}" data-tr="camp" onclick="openGameSheet()" aria-label="Camp 70">${TR_TENT_SVG}</button>`;
+    const run = runId === t.id, pick = `onclick="trailPick('${t.id}')"`;
+    if (s.kind === 'done') return `<button type="button" class="tr-n tr-done" data-tr="done" data-id="${t.id}" ${pick} aria-label="Done: ${esc(t.title)}">${TR_CHECK_SVG}</button>`;
+    if (s.kind === 'cur') return `<button type="button" class="tr-n tr-cur${run ? ' run' : ''}" data-tr="cur" ${pick} aria-label="You are here: ${esc(t.title)}">${run ? TR_STOP_SVG : TR_PLAY_SVG}</button>`;
+    const en = ENERGY[t.energy] || {};
+    const inner = run ? TR_STOP_SVG : t.est_minutes ? `${t.est_minutes}<small>min</small>` : '<small>go</small>';
+    return `<button type="button" class="tr-n tr-up${s.far ? ' far' : ''}${run ? ' run' : ''}${isPartialToday(t) ? ' part' : ''}" data-tr="up" ${pick} aria-label="${esc(t.title)}">${inner}${en.hex ? `<i style="background:${en.hex}"></i>` : ''}</button>`;
+  };
+  const label = s => {
+    const t = s.t;
+    if (s.kind === 'start') return `<span class="tr-lab st">Day start</span>`;
+    if (s.kind === 'more') return `<span class="tr-lab dn">+${s.n} earlier win${s.n === 1 ? '' : 's'}</span>`;
+    if (s.kind === 'camp') return `<div class="tr-lab cp${s.hit ? ' hit' : ''}"><b>${s.title}</b>${s.sub ? `<span>${s.sub}</span>` : ''}</div>`;
+    const pick = `onclick="trailPick('${t.id}')"`;
+    if (s.kind === 'done') return `<button type="button" class="tr-lab dn" ${pick}><b>${esc(t.title)}</b></button>`;
+    const sub = s.kind === 'cur' ? 'You are here' : [t.energy ? titleCase(t.energy) : '', trailDue(t)].filter(Boolean).join(' · ');
+    return `<button type="button" class="tr-lab${s.kind === 'cur' ? ' cur' : ''}" ${pick}><b>${esc(t.title)}</b>${sub ? `<span>${sub}</span>` : ''}</button>`;
+  };
+  const rows = st.map((s, i) => {
+    const x = TRAIL_X[i % TRAIL_X.length];
+    if (s.kind === 'summit') return `<div class="tr-row sm"><span class="tr-peak" data-tr="peak"></span><div class="tr-lab sum${perfect ? ' gold' : ''}"><b>${perfect ? 'Summit reached' : 'Summit · 100'}</b><span>perfect day</span></div></div>`;
+    if (s.kind === 'empty') return `<div class="tr-emptyc">Nothing on the trail. Add a task with +, or check Tasks.</div>`;
+    const w = s.kind === 'up' ? (s.far ? 44 : 50) : W[s.kind];
+    const kcls = {start: 'st', more: 'mo', done: 'dn', camp: 'cp', cur: 'cu', up: 'up'}[s.kind];
+    if (s.t && s.t.id === selId) {
+      return `<div class="tr-row sel ${kcls}" data-id="${s.t.id}" style="--x:${14 + w / 2}px;--w:${w}px">${node(s, w)}${trailCardHTML(s, shn)}</div>${trailPanelsHTML(s.t)}`;
+    }
+    return `<div class="tr-row ${kcls}${x > 50 ? ' l' : ''}" style="--x:${x}%;--w:${w}px">${node(s, w)}${label(s)}</div>`;
+  }).reverse().join('');
+  return `<div class="tr-scene" data-cur="${cur ? cur.id : ''}">${trailBgHTML(perfect)}
+    <div class="tr-path" aria-hidden="true"><svg><path class="tr-pb"/><path class="tr-pr"/><path class="tr-pd"/></svg></div>
+    <div class="tr-rows">${rows}</div></div>`;
+}
+/* the card on the open stop: what it is, why it is next, and its buttons (all existing handlers) */
+function trailCardHTML(s, shn){
+  const t = s.t, id = t.id;
+  const eyebrow = s.kind === 'cur' ? 'You are here' + (shn && shn.why ? ' · ' + esc(shn.why) : '') : s.kind === 'done' ? 'Done today' : 'Jump ahead';
+  const place = t.place_context === 'at_work' ? 'at work' : t.place_context === 'weekday' ? 'Mon–Fri' : t.place_context === 'weekend' ? 'weekend' : '';
+  const partial = isPartialToday(t);
+  const meta = [t.est_minutes ? t.est_minutes + ' min' : '', t.energy ? titleCase(t.energy) : '', t.project ? esc(t.project) : '', trailDue(t), place,
+    t.deadline_type === 'hard' ? 'hard deadline' : '', t.priority === 'high' ? 'high priority' : '', partial ? 'partly done' : ''].filter(Boolean).join(' · ');
+  let acts;
+  if (s.kind === 'done') acts = `<button type="button" class="tr-go undo" onclick="event.stopPropagation();cycleTask('${id}')">Undo</button>`;
+  else {
+    const fo = S.focusOpen, run = !!(fo && fo.task_id === id);
+    const mins = run ? Math.max(0, Math.floor((Date.now() - new Date(fo.started_at).getTime()) / 60000)) : 0;   // same arithmetic as the credits-card timer
+    const go = run
+      ? `<button type="button" class="tr-go on" onclick="event.stopPropagation();clockOut()">${TR_STOP_SVG}Stop · ${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}</button>`
+      : `<button type="button" class="tr-go" onclick="event.stopPropagation();startTask('${id}')">${TR_PLAY_SVG}Start</button>`;
+    const R = (S.game && S.game.rates) || {};
+    const xp = (!partial && R.task != null) ? `<span class="tr-xpt">+${esc(String(R.task))} XP</span>` : '';
+    const ok = `<button type="button" class="tr-ok" onclick="event.stopPropagation();S.trailSel=null;cycleTask('${id}')" title="${partial ? 'Partly done: tap to reset' : 'Done'}" aria-label="${partial ? 'Reset partly done' : 'Done'}">${partial ? '◐' : TR_CHECK_SVG}${xp}</button>`;
+    const x = S._cancelArm === id
+      ? `<button type="button" class="tr-x arm" onclick="event.stopPropagation();dismissTask('${id}')" title="Tap again to drop">sure?</button>`
+      : `<button type="button" class="tr-x" onclick="event.stopPropagation();armCancel('${id}')" title="Not doing this" aria-label="Not doing this">✕</button>`;
+    acts = go + ok + x;
+  }
+  const tog = (set, l) => `<button type="button" class="tr-link${S[set] && S[set].has(id) ? ' on' : ''}" onclick="event.stopPropagation();trailToggle('${set}','${id}')">${l}</button>`;
+  const links = [t.notes ? tog('noteOpen', 'why') : '', t.prepared_at ? tog('prepOpen', 'prepped') : '', t.job_id && t.status !== 'done' ? tog('kitOpen', 'kit') : ''].join('');
+  return `<div class="tr-card"><em>${eyebrow}</em><h4>${esc(t.title)}</h4>${meta ? `<p>${meta}</p>` : ''}<div class="tr-acts">${acts}</div>${links ? `<div class="tr-links">${links}</div>` : ''}</div>`;
+}
+/* the open stop's why / prepped / kit panels, full width under its row, in the normal dark style */
+function trailPanelsHTML(t){
+  const id = t.id; let h = '';
+  if (t.notes && S.noteOpen && S.noteOpen.has(id)) h += `<div class="tr-note">${esc(t.notes)}
+    <div style="margin-top:8px;white-space:normal"><button class="btn" style="font-size:12px;padding:6px 12px" onclick="event.stopPropagation();askAboutTask('${id}')">💬 Ask the chat about this</button></div></div>`;
+  if (t.prepared_at && S.prepOpen && S.prepOpen.has(id)) h += prepPanelHTML(t);
+  if (t.job_id && t.status !== 'done' && S.kitOpen && S.kitOpen.has(id)) h += applyKitHTML(t);
+  return h ? `<div class="tr-panels">${h}</div>` : '';
+}
+/* the week strip and the two pills the hero card draws at its bottom: same data, same classes, no tweens */
+function trailWeekHTML(){
+  const G = S.game; if (!G) return '';
+  const r = S.scoreNow || {}, frozen = frozenToday();
+  const sc = (!frozen && r.score != null) ? Math.round(r.score) : null;
+  const hit = sc != null && !!r.hit;
+  const days = (G.week || []).map(d => {
+    const L = new Date(d.date + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'narrow'});
+    let cls = '', ic = '';
+    switch (d.state) {
+      case 'perfect': cls = 'g-perfect'; ic = '★'; break;
+      case 'hit': ic = '🔥'; break;
+      case 'shield': cls = 'g-shield'; ic = '🛡'; break;
+      case 'miss': cls = 'g-miss'; ic = '✕'; break;
+      case 'rest': cls = 'g-rest'; ic = '❄'; break;
+      case 'today': {
+        const live = (r.date === d.date && sc != null) ? sc : (d.score != null ? Math.round(d.score) : null);
+        return `<div class="g-day g-today${(r.date === d.date ? r.hit : false) ? ' g-won' : ''}"><i>${live == null ? '·' : live}</i>${L}</div>`;
+      }
+      default: cls = 'g-none'; ic = '·';
+    }
+    return `<div class="g-day ${cls}"><i>${ic}</i>${L}</div>`;
+  }).join('');
+  const c = S.credits, xpToday = +G.xp_today || 0;
+  const loot = `<div class="g-loot">${c ? `<span class="g-pill g-cr${c.balance <= 0 ? ' g-neg' : ''}">⚡ <b>${c.balance}</b> min banked</span>` : ''}<span class="g-pill g-xp">+<b>${xpToday.toLocaleString()}</b> XP today</span></div>`;
+  return `<div class="card tr-week${hit ? ' g-hit' : ''}"><h2>This week</h2>${days ? `<div class="g-week">${days}</div>` : ''}${loot}</div>`;
+}
+/* base camp: every card the old phone TODAY showed besides the hero, START HERE, the chips and the task rows */
+function trailBaseCampHTML(p){
+  return `<div id="sec-camp" class="jsec tr-base"><h2 class="tr-baseh">${TR_TENT_SVG}Base camp</h2>` +
+    trailWeekHTML() + (p.meter || '') +
+    goalConfirmsHTML() + p.jobCard + p.needCard +
+    (p.body ? `<div id="sec-body" class="jsec">${p.body}</div>` : '') +
+    capacityWarnHTML() + planBlocksHTML() + replanCardHTML() + creditsCardHTML() + gameTrophiesCardHTML() + caffeineCardHTML() + sleepNightsCardHTML() + waitingOnHTML() + p.evCard +
+    (p.bar ? `<div class="card"><h2>Today&#39;s energy</h2>${p.bar}</div>` : '') + `</div>`;
+}
+/* the path: one smooth line through every node centre, bottom to top (vertical tangents at each stop) */
+function trailDraw(){
+  const sc = document.querySelector('#main .tr-scene'); if (!sc) return;
+  const svg = sc.querySelector('.tr-path svg'); if (!svg) return;
+  const W = sc.offsetWidth, H = sc.offsetHeight; if (!W || !H) return;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  const sr = sc.getBoundingClientRect();
+  const pts = [...sc.querySelectorAll('[data-tr]')].map(el => { const b = el.getBoundingClientRect();
+    return {x: b.left - sr.left + b.width / 2, y: b.top - sr.top + b.height / 2, k: el.dataset.tr}; }).sort((a, b) => b.y - a.y);
+  const f = v => v.toFixed(1);
+  const dOf = p => p.length < 2 ? '' : `M${f(p[0].x)},${f(p[0].y)}` + p.slice(1).map((q, i) => { const a = p[i], ym = f((a.y + q.y) / 2);
+    return ` C${f(a.x)},${ym} ${f(q.x)},${ym} ${f(q.x)},${f(q.y)}`; }).join('');
+  let k = pts.findIndex(p => p.k === 'cur');
+  if (k < 0) for (let i = pts.length - 1; i >= 0; i--) if (pts[i].k === 'done') { k = i; break; }
+  const full = dOf(pts), walked = k > 0 ? dOf(pts.slice(0, k + 1)) : '';
+  const ps = svg.querySelectorAll('path');
+  if (ps.length < 3) return;
+  ps[0].setAttribute('d', full); ps[1].setAttribute('d', full); ps[2].setAttribute('d', walked);
+}
+/* end of render(): draw the path, then place the scroll — the open card a little below the middle when TODAY opens, a smooth
+   move to the next stop when the current one was just finished; same-view renders keep their scroll */
+function trailAfterRender(opened){
+  const sc = document.querySelector('#main .tr-scene');
+  if (!sc) { TRAIL.cur = null; TRAIL.done = null; return; }
+  trailDraw();
+  const main = document.getElementById('main');
+  const curId = sc.dataset.cur || null;
+  const doneNow = new Set([...sc.querySelectorAll('.tr-done[data-id]')].map(e => e.dataset.id));
+  if (!opened && TRAIL.done && FX.on()) doneNow.forEach(id => { if (!TRAIL.done.has(id)) sc.querySelectorAll('.tr-done[data-id="' + id + '"]').forEach(e => e.classList.add('tr-pop')); });
+  const centre = (row, smooth) => {
+    if (!row) return;
+    const mr = main.getBoundingClientRect(), rr = row.getBoundingClientRect();
+    const top = Math.max(0, rr.top - mr.top + main.scrollTop + rr.height / 2 - main.clientHeight * 0.58);
+    if (smooth && !FX.calm()) main.scrollTo({top, behavior: 'smooth'}); else main.scrollTop = top;
+  };
+  const curRow = () => { const n = sc.querySelector('.tr-n.tr-cur'); return n && n.closest('.tr-row'); };
+  if (opened) {
+    const ups = sc.querySelectorAll('.tr-n.tr-up');
+    centre(sc.querySelector('.tr-row.sel') || (ups.length ? ups[ups.length - 1].closest('.tr-row') : null) || sc.querySelector('.tr-row.st'), false);
+  } else if (TRAIL.cur && curId && curId !== TRAIL.cur && doneNow.has(TRAIL.cur)) {
+    centre(curRow(), true);
+  }
+  TRAIL.cur = curId; TRAIL.done = doneNow;
+}
+window.addEventListener('resize', () => trailDraw(), {passive: true});
+try {   // Fredoka arriving late re-wraps the card text, which moves the nodes: redraw the path when it lands
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => trailDraw());
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => trailDraw());
+} catch (e) {}
 /* ✨ Prepped for you — one card that lists everything the overnight worker prepped,
    with the findings inline (tap to expand) and one-tap Done. Faster than
    opening each task's editor. */
@@ -4346,7 +4984,7 @@ function navDeskHTML(){
   const lab = Object.fromEntries(VIEWS);
   const placed = new Set(NAV_GROUPS.flatMap(g => g[1]));
   const groups = NAV_GROUPS.map(g => [g[0], g[1].filter(v => lab[v])]);
-  VIEWS.forEach(([v]) => { if (!placed.has(v)) groups[2][1].push(v); });   // any future tab lands in "Life"
+  VIEWS.forEach(([v]) => { if (!placed.has(v) && v !== 'more') groups[2][1].push(v); });   // any future tab lands in "Life" (MORE is the phone's page, not a sidebar item)
   const today = todayISO();
   const badge = {
     today: S.tasks.filter(t => t.bucket === 'active' && t.status !== 'done' && t.due && t.due <= today && !((S._kids || {})[t.id] || []).length).length,
@@ -4367,6 +5005,59 @@ function deskTitleHTML(){
   let sh = S.brief && S.brief.start_here_task;
   if (sh && S.tasks.some(t => t.status === 'done' && (t.title || '').trim().toLowerCase() === sh.trim().toLowerCase())) sh = null;   // brief's pick already done → don't contradict the live START HERE card
   return `<div class="greet">${hi}.</div><div class="gdate">${esc(date)}</div>`;
+}
+/* ================= Trail UI (2026-12-14): phone shell — bottom nav, page heads, MORE =================
+   Phone only (the desktop keeps its sidebar and header). Nothing here computes score, streak, XP or level:
+   it draws S.game / S.todayLog as loaded, like render() does for the old streak chip. */
+function navPhoneHTML(){
+  const cur = NAV_MAIN.includes(S.view) ? S.view : 'more';   // brief, quests, ... were opened from MORE
+  const it = (v, l) => `<button type="button" class="nv-it${cur === v ? ' on' : ''}" onclick="setView('${v}')"><svg class="nv-ic" viewBox="0 0 24 24" aria-hidden="true">${NV_ICONS[v]}</svg><span>${l}</span></button>`;
+  return `<div class="nv-pill">${it('today', 'Trail')}${it('tasks', 'Tasks')}<button type="button" class="nv-plus${S.addOpen ? ' open' : ''}" onclick="toggleAdd()" aria-label="Add a task"><svg class="nv-ic" viewBox="0 0 24 24" aria-hidden="true">${NV_ICONS.plus}</svg></button>${it('cal', 'Calendar')}${it('more', 'More')}</div>`;
+}
+/* the streak the old header chip shows: lifeos_game first, else the daily_log fallback (same expression as render()) */
+function trailStreak(){ return S.game ? (S.game.streak ?? 0) : (S.todayLog?.streak_count ?? S.prevLog?.streak_count ?? 0); }
+const PG_HILLS = `<svg class="pg-hills" viewBox="0 0 375 130" preserveAspectRatio="none" aria-hidden="true">
+  <rect width="375" height="130" fill="url(#tr-hillg)"/>
+  <path d="M-10 62 C60 34 120 56 190 38 C260 22 320 50 390 30 L390 130 L-10 130Z" fill="#33241F"/>
+  <g fill="#281C18"><use href="#tr-pine" x="304" y="20" width="22" height="36"/><use href="#tr-pine" x="326" y="14" width="30" height="48"/><use href="#tr-pine" x="250" y="26" width="16" height="26"/></g>
+  <path d="M-10 96 C80 70 160 90 230 76 C300 64 340 82 390 72 L390 130 L-10 130Z" fill="#151210"/></svg>`;
+function pageHeadHTML(title, sub, opts){
+  opts = opts || {};
+  const right = opts.right != null ? opts.right
+    : `<button type="button" class="pg-pill" onclick="openGameSheet()" aria-label="Streak and level"><svg viewBox="0 0 64 80" aria-hidden="true">${G_FLAME}</svg><b>${(+trailStreak() || 0).toLocaleString()}</b></button>`;
+  return `<div class="pg-head${opts.cls ? ' ' + opts.cls : ''}">${PG_HILLS}<div class="pg-row"><div class="pg-txt">
+    ${opts.back ? `<button type="button" class="pg-back" onclick="setView('more')">‹ More</button>` : ''}
+    <h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</div></div>`;
+}
+function calPageHeadHTML(){
+  const {label, onToday} = calHeadInfo();
+  const chev = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const right = `<div class="pg-arrows">${onToday ? '' : `<button type="button" class="pg-today" onclick="calToday()">Today</button>`}<button type="button" class="pg-ib" onclick="navCal(-1)" aria-label="Back">${chev('M15 6l-6 6 6 6')}</button><button type="button" class="pg-ib" onclick="navCal(1)" aria-label="Forward">${chev('M9 6l6 6-6 6')}</button></div>`;
+  return pageHeadHTML(label, '', {right, cls: 'pg-cal'});
+}
+/* MORE: level card, Brief + Reflect, a tile for every other tab, the notifications row */
+const MORE_TILES = [['quests', '#D98A5F'], ['explore', '#C9D69A'], ['chat', '#E9D8B4'], ['coffee', '#B98250'], ['time', '#D8C9A3'], ['log', '#8FA860'],
+  ['trends', '#FFC857'], ['money', '#C9D69A'], ['jobs', '#D98A5F'], ['cards', '#E9D8B4'], ['settings', '#A69B8D']];
+function rMore(){
+  const G = S.game, lab = Object.fromEntries(VIEWS);
+  let level = '';
+  if (G) {
+    const lsize = +G.level_size || 1, lxp = +G.level_xp || 0, sh = Math.max(0, +G.shields || 0);
+    const n = (Array.isArray(G.trophies) ? G.trophies : []).reduce((s, f) => s + (f.earned || []).length, 0);   // same count as the trophies card
+    level = `<button type="button" class="mr-level" onclick="openGameSheet()"><div class="tr-hex mr-hex">${esc(String(G.level ?? ''))}</div>
+      <div class="mr-lvtxt"><div class="mr-lvtop"><b>Level ${esc(String(G.level ?? ''))}${G.rank ? ' · ' + esc(G.rank) : ''}</b><em>${n.toLocaleString()} troph${n === 1 ? 'y' : 'ies'} ›</em></div>
+        <div class="tr-xp mr-xp"><i style="width:${gamePct(lxp / lsize * 100).toFixed(1)}%"></i></div>
+        <small>${lxp.toLocaleString()} / ${lsize.toLocaleString()} XP · ${sh} shield${sh === 1 ? '' : 's'} banked</small></div></button>`;
+  }
+  const L = S.todayLog;
+  const reflected = !!(L && (L.score != null || L.notes_tomorrow || L.notes_new || L.notes_check));
+  const wide = (v, col, sub) => `<button type="button" class="mr-wide" onclick="setView('${v}')"><span class="mr-tic" style="background:${col}">${navIcon(v)}</span><span class="mr-wtxt">${titleCase(lab[v])}<small>${sub}</small></span></button>`;
+  const two = `<div class="mr-two">${wide('brief', '#FFC857', S.brief ? 'today&#39;s is ready' : 'not written yet')}${wide('reflect', '#C9B58E', reflected ? 'done' : 'not done yet')}</div>`;
+  const badge = {cards: (S.cards || []).length, quests: (S.questDeck || []).length, explore: (S.exStats && S.exStats.due_back) || 0};   // the same numbers the sidebar shows
+  const tiles = MORE_TILES.filter(([v]) => lab[v]).map(([v, col]) => `<button type="button" class="mr-tile" onclick="setView('${v}')"><span class="mr-tic" style="background:${col}">${navIcon(v)}</span>${titleCase(lab[v])}${badge[v] ? `<u>${badge[v]}</u>` : ''}</button>`).join('');
+  const push = (pushSupported() && Notification.permission !== 'granted')
+    ? `<button type="button" class="mr-note" onclick="enablePush()"><span>🔔 Notifications are off</span><b>Turn on</b></button>` : '';
+  return level + two + `<div class="mr-grid">${tiles}</div>` + push;
 }
 /* per-view layout: card-only analytics tabs tile into columns; reading/list tabs get a centered column */
 const MASONRY_VIEWS = new Set(['trends', 'coffee', 'money', 'time', 'settings', 'jobs', 'log']);
@@ -4690,20 +5381,24 @@ function rTasks(){
     (kids[t.id] || []).some(k => k.energy === S.filt && k.status !== 'done'));
   const groups = {};
   list.forEach(t => { const p = t.project || '(no project)'; (groups[p] = groups[p] || []).push(t); });
-  const bl = `<button class="btn" style="${S.showBacklog ? 'border-color:var(--accent);color:var(--accent)' : ''}"
-    onclick="S.showBacklog=!S.showBacklog;render()">${S.showBacklog ? 'BACKLOG' : 'ACTIVE'} ▾</button>`;
-  const ea = `<button class="btn" onclick="S.expandAll=!S.expandAll;S.openGroups.clear();render()">${S.expandAll ? 'COLLAPSE' : 'EXPAND ALL'}</button>`;
-  const em = `<button class="btn" style="${S.editMode ? 'border-color:var(--accent);color:var(--accent)' : ''}"
-    onclick="S.editMode=!S.editMode;S.editing=null;render()">✎ ${S.editMode ? 'EDITING' : 'EDIT'}</button>`;
+  // Trail UI (2026-12-14): search field + three icon buttons with sentence-case labels (same handlers as before)
+  const ib = (on, onclick, icon, label, title) => `<button type="button" class="pg-tb${on ? ' on' : ''}" onclick="${onclick}" title="${title}"><svg viewBox="0 0 24 24">${icon}</svg><span>${label}</span></button>`;
+  const bl = ib(S.showBacklog, 'S.showBacklog=!S.showBacklog;render()', '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+    S.showBacklog ? 'Backlog' : 'Active', 'Switch between active and backlog');
+  const ea = ib(S.expandAll, 'S.expandAll=!S.expandAll;S.openGroups.clear();render()', S.expandAll ? '<path d="M7 14l5-5 5 5"/>' : '<path d="M7 10l5 5 5-5"/>',
+    S.expandAll ? 'Collapse' : 'Expand', S.expandAll ? 'Collapse all' : 'Expand all');
+  const em = ib(S.editMode, 'S.editMode=!S.editMode;S.editing=null;render()', '<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
+    S.editMode ? 'Editing' : 'Edit', 'Edit mode');
   window._gn = Object.keys(groups);
-  return `<div style="display:flex;gap:8px;margin-bottom:10px">
-      <input id="q-search" placeholder="search…" value="${esc(S.search)}" style="flex:1" oninput="S.search=this.value;render();const q=document.getElementById('q-search');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}">${bl}${ea}${em}</div>` +
+  rTasks._n = list.length;   // the phone page head says "N open"
+  return `<div class="pg-tasktop">
+      <label class="pg-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q-search" placeholder="Search tasks" value="${esc(S.search)}" oninput="S.search=this.value;render();const q=document.getElementById('q-search');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}"></label>${bl}${ea}${em}</div>` +
     chipsHTML() +
     (window._gn.length ? window._gn.map((p, i) => {
       const ts = groups[p];
       const open = S.expandAll || S.openGroups.has(p) || !!S.search;
       return `<details class="bsec" ${open ? 'open' : ''} ontoggle="tgGroup(${i}, this.open)">
-        <summary>${esc(p)} (${ts.length})</summary>
+        <summary><span class="pg-fold">${esc(p)}</span><em class="pg-foldn">${ts.length} open</em></summary>
         <div class="ginner">${ts.map(t => ((S._kids || {})[t.id] || []).length ? goalRowHTML(t) : taskRowHTML(t)).join('')}</div></details>`;
     }).join('')
       : `<div class="empty">${S.showBacklog ? 'Backlog empty.' : 'No open tasks.'}</div>`);
@@ -5046,7 +5741,7 @@ function rBrief(){
   const parts = md.split(/\n(?=## )/);
   const head = parts.length && !parts[0].startsWith('## ') ? parts.shift() : '';
   const hot = /^(START HERE|REALITY CHECK|TODAY'S DEADLINES)/i;
-  const calSec = `<details class="bsec"><summary>TODAY'S CALENDAR</summary><div style="padding:6px 8px">${briefDayCal()}</div></details>`;
+  const calSec = `<details class="bsec"><summary>Today&#39;s calendar</summary><div style="padding:6px 8px">${briefDayCal()}</div></details>`;
   const secs = parts.map(sec => {
     const m = sec.match(/^## (.+)/);
     const title = m ? m[1].trim() : 'SECTION';
@@ -6081,12 +6776,11 @@ function calMaps(){
   });
   return {byDay, evByDay, doneBy, workBy};
 }
-function rCal(){
+/* the calendar's title (day / week range / month) and whether it already shows today: rCal's header on the desktop,
+   the page head on the phone (Trail UI, 2026-12-14) */
+function calHeadInfo(){
   if (S.calY == null) { const n = new Date(); S.calY = n.getFullYear(); S.calM = n.getMonth(); }
   if (!S.calSel) S.calSel = calTodayISO();
-  const m = calMaps();
-  // calendar-only mode (default): just Google/work events. CAL + TASKS re-adds due tasks, done ✓ and clocked-in spans.
-  const {byDay, evByDay, doneBy, workBy} = S.calTasks ? m : {byDay: {}, evByDay: m.evByDay, doneBy: {}, workBy: m.workBy};
   const sel = fromISO(S.calSel);
   let label;
   if (S.calView === 'month') label = new Date(S.calY, S.calM, 1).toLocaleString('en-US', {month: 'long', year: 'numeric'});
@@ -6099,15 +6793,25 @@ function rCal(){
   const onToday = S.calView === 'month'
     ? (S.calY === new Date().getFullYear() && S.calM === new Date().getMonth())
     : S.calSel === calTodayISO();
-  const header = `<div class="cal-h" style="margin-bottom:10px">
+  return {label, onToday};
+}
+function rCal(){
+  if (S.calY == null) { const n = new Date(); S.calY = n.getFullYear(); S.calM = n.getMonth(); }
+  if (!S.calSel) S.calSel = calTodayISO();
+  const m = calMaps();
+  // calendar-only mode (default): just Google/work events. CAL + TASKS re-adds due tasks, done ✓ and clocked-in spans.
+  const {byDay, evByDay, doneBy, workBy} = S.calTasks ? m : {byDay: {}, evByDay: m.evByDay, doneBy: {}, workBy: m.workBy};
+  const {label, onToday} = calHeadInfo();
+  // Trail UI (2026-12-14): on the phone the page head carries the label, the arrows and "today" (calPageHeadHTML)
+  const header = (isDesk() ? `<div class="cal-h" style="margin-bottom:10px">
     <button onclick="navCal(-1)">‹</button>
     <span class="mono" style="font-size:15px;font-weight:800;letter-spacing:.5px">${label}</span>
     <span style="display:flex;gap:6px;align-items:center">
       ${onToday ? '' : `<button class="btn primary" style="padding:4px 12px;font-size:10px" onclick="calToday()">today</button>`}
-      <button onclick="navCal(1)">›</button></span></div>
-  <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
+      <button onclick="navCal(1)">›</button></span></div>` : '') + `
+  <div class="pg-calbar" style="display:flex;gap:8px;margin-bottom:12px;align-items:center">
     <div class="seg" style="flex:1">${['day','week','month'].map(v =>
-      `<button class="${S.calView === v ? 'on' : ''}" onclick="setCalView('${v}')">${v.toUpperCase()}</button>`).join('')}</div>
+      `<button class="${S.calView === v ? 'on' : ''}" onclick="setCalView('${v}')">${({day: 'Day', week: 'Week', month: 'Month'})[v]}</button>`).join('')}</div>
     <button class="schip ${S.calTasks ? 'on' : ''}" title="toggle tasks / plan / done / worked overlays" onclick="toggleCalTasks()">${S.calTasks ? '+ tasks' : 'cal only'}</button>
     ${GCAL_CLIENT_ID ? (gcalConnected()
       ? `<button class="schip" style="color:${/^(ok|connected)$/.test(S.settings?.gcal_status || 'ok') ? 'var(--done)' : 'var(--accent-hi)'}" title="${esc(S.settings?.gcal_status || '')} · tap: sync now · hold: disconnect" onclick="gcalSyncNow()" oncontextmenu="event.preventDefault();gcalDisconnect()">● ${S._gcalSyncing ? 'syncing…' : (/^(ok|connected)$/.test(S.settings?.gcal_status || 'ok') ? 'Google ' : 'Google ⚠ ') + gcalAgo()}</button><button class="schip" onclick="openEv(null)">+ event</button>`
@@ -6672,7 +7376,7 @@ function rMoney(){
     <a href="#" onclick="lockMoney();return false">🔒 lock now</a>
   </div>`;
   if (!S.moneyView) S.moneyView = localStorage.getItem('moneyView') || 'overview';
-  const seg = `<div class="seg" style="display:flex;margin-bottom:10px">${[['overview','OVERVIEW'],['spending','SPENDING'],['stocks','STOCKS']].map(([v, l]) =>
+  const seg = `<div class="seg" style="display:flex;margin-bottom:10px">${[['overview','Overview'],['spending','Spending'],['stocks','Stocks']].map(([v, l]) =>
     `<button class="${S.moneyView === v ? 'on' : ''}" style="flex:1" onclick="S.moneyView='${v}';localStorage.setItem('moneyView','${v}');render()">${l}</button>`).join('')}</div>`;
   const body = S.moneyView === 'spending' ? moneySpendingHTML()
              : S.moneyView === 'stocks' ? moneyStocksHTML()
@@ -7222,7 +7926,7 @@ function rJobs(){
     </div>`;
   }
   if (!S.jobsView) S.jobsView = localStorage.getItem('jobsView') || 'pipeline';
-  const seg = `<div class="seg" style="display:flex;margin-bottom:10px">${[['pipeline','PIPELINE'],['stats','STATS']].map(([v, l]) =>
+  const seg = `<div class="seg" style="display:flex;margin-bottom:10px">${[['pipeline','Pipeline'],['stats','Stats']].map(([v, l]) =>
     `<button class="${S.jobsView === v ? 'on' : ''}" style="flex:1" onclick="S.jobsView='${v}';localStorage.setItem('jobsView','${v}');render()">${l}</button>`).join('')}</div>`;
   // every open job action, fully expanded — the TODAY strip only expands overdue/today/tomorrow
   const kids = S._kids || {};
