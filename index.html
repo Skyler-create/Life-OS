@@ -214,6 +214,15 @@ th{color:var(--dim);font-weight:400;text-transform:uppercase;font-size:10px}
 .msg.bot ul,.msg.bot ol{margin:0 0 6px;padding-left:18px}
 .msg.bot code{font-family:var(--mono);background:var(--card2);padding:1px 4px;border-radius:4px;font-size:12px}
 #chatrow{display:flex;gap:6px}
+.chatctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.chatctl.on{background:rgba(225,37,27,.10);border-color:rgba(225,37,27,.35);flex-wrap:nowrap}
+.chatbig{min-height:44px;padding:0 14px;font-size:13px;flex:0 0 auto}
+.chatchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;align-items:center}
+.chatchips::-webkit-scrollbar{display:none}
+.chatchips .schip{flex:0 0 auto;min-height:34px;white-space:nowrap}
+.chatlbl{font-size:10px;letter-spacing:1px;flex:0 0 auto;margin-right:2px}
+.chatacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chatacts .btn{min-height:38px;font-size:12.5px;padding:0 12px}
 .typing{color:var(--dim);font-family:var(--mono);font-size:12px;align-self:flex-start;padding:6px 2px}
 
 /* brief accordion */
@@ -1599,6 +1608,39 @@ const todayISO = () => { const d = new Date(); d.setHours(d.getHours() - 6); ret
 const calTodayISO = () => new Date().toLocaleDateString('sv-SE');
 const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast = (m, ms) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), ms || 2200); };
+/* In-app confirm (2026-12-16): window.confirm() is unreliable in the installed PWA (blocked or
+   silently false), which made Delete / Clear / switch-timer buttons feel dead. askConfirm() shows our own
+   sheet on its own root (render() never wipes it) and resolves true/false. */
+function askConfirm(msg, opts){
+  opts = opts || {};
+  return new Promise(res => {
+    let root = document.getElementById('askroot');
+    if (!root) { root = document.createElement('div'); root.id = 'askroot'; document.body.appendChild(root); }
+    const done = v => { root.innerHTML = ''; document.removeEventListener('keydown', onKey, true); res(v); };
+    const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); done(false); } else if (e.key === 'Enter') { e.preventDefault(); done(true); } };
+    const danger = opts.danger !== undefined ? opts.danger : /delete|remove|disconnect|archive|clear|stop/i.test(msg);
+    root.innerHTML = `<div class="overlay" style="z-index:10000"><div class="sheet" style="max-width:420px;margin:0 auto">
+      <div style="font-size:15px;line-height:1.45;margin:4px 2px 16px;white-space:pre-wrap">${esc(msg)}</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="btn" data-a="0" style="min-height:44px;padding:0 18px">${esc(opts.cancel || 'Cancel')}</button>
+        <button type="button" class="btn primary" data-a="1" style="min-height:44px;padding:0 18px${danger ? ';background:#B3261E;border-color:#B3261E' : ''}">${esc(opts.ok || (danger ? 'Yes, do it' : 'OK'))}</button>
+      </div></div></div>`;
+    root.querySelector('.overlay').addEventListener('click', e => { if (e.target === e.currentTarget) done(false); });
+    root.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', () => done(b.dataset.a === '1')));
+    document.addEventListener('keydown', onKey, true);
+    setTimeout(() => { const b = root.querySelector('button[data-a="0"]'); if (b) b.focus(); }, 30);
+  });
+}
+/* Undo toast: a bottom pill with an Undo button for 6 s (used after one-tap "done"). */
+function undoToast(msg, fn, ms){
+  let el = document.getElementById('undotoast');
+  if (!el) { el = document.createElement('div'); el.id = 'undotoast'; document.body.appendChild(el); }
+  clearTimeout(el._t);
+  el.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:9999;display:flex;gap:12px;align-items:center;background:#2A201A;color:#fff;border-radius:18px;padding:10px 12px 10px 16px;box-shadow:0 10px 24px rgba(0,0,0,.45);font-size:13.5px;max-width:92vw';
+  el.innerHTML = `<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(msg)}</span><button type="button" class="btn" style="flex:0 0 auto;min-height:36px;padding:0 14px">Undo</button>`;
+  el.querySelector('button').onclick = () => { clearTimeout(el._t); el.remove(); fn(); };
+  el._t = setTimeout(() => el.remove(), ms || 6000);
+}
 
 /* ================= game layer (2026-12-14) =================
    TODAY opens on a hero "run" card (streak, level + XP, today's score as a track with a gate at 70, the week,
@@ -2511,8 +2553,11 @@ async function cycleTask(id){
   if (t.status === 'done')            patch = {status:'in_progress', completed_at:null, partial_date:todayISO()};
   else if (isPartialToday(t))         patch = {status:'not_started', completed_at:null, partial_date:null};
   else                                patch = {status:'done', completed_at:new Date().toISOString(), partial_date:null};
+  const prev = {status: t.status, completed_at: t.completed_at || null, partial_date: t.partial_date || null};
   Object.assign(t, patch);
   PENDING_TASK[id] = {patch, at: Date.now(), doneAt: null};
+  // foolproof (2026-12-16): one tap marks done, so give a 6 s Undo that restores the exact prior state
+  if (patch.status === 'done') undoToast('✓ ' + (t.title || 'done'), () => undoDone(id, prev));
   // Full optimistic re-render (scroll is preserved): the START HERE card
   // advances to the next task IMMEDIATELY, the list row checks off, the
   // energy bar / goal cards / chips all update in the same frame. (The old
@@ -2527,6 +2572,16 @@ async function cycleTask(id){
   // reconcile the cheap server-derived bits (credits +5, weekly-goal chip
   // from the goal_logs trigger) without the heavy full loadAll
   refreshLight();
+}
+
+async function undoDone(id, prev){
+  const t = S.tasks.find(x => x.id === id); if (!t) return;
+  Object.assign(t, prev); PENDING_TASK[id] = {patch: prev, at: Date.now(), doneAt: null}; render();
+  S.lastWrite = Date.now();
+  const {error} = await db.from('tasks').update(prev).eq('id', id);
+  if (error) { delete PENDING_TASK[id]; toast('Undo failed: ' + error.message); loadAll(); return; }
+  if (PENDING_TASK[id]) PENDING_TASK[id].doneAt = Date.now();
+  toast('Undone'); refreshLight();
 }
 
 /* light reconcile after a write: credits + today's goal logs only (fast). */
@@ -2762,7 +2817,7 @@ async function saveEdit(id){
 }
 async function deleteTask(id){
   const nKids = ((S._kids || {})[id] || []).length;
-  if (!confirm(nKids ? `Delete this goal AND its ${nKids} subtasks?` : 'Delete this task?')) return;
+  if (!await askConfirm(nKids ? `Delete this goal AND its ${nKids} subtasks?` : 'Delete this task?')) return;
   await db.from('tasks').delete().eq('id', id);
   S.editing = null; loadAll();
 }
@@ -3127,7 +3182,7 @@ function bionicify(root){
   });
 }
 async function regenBrief(btn){
-  if (!confirm('Trigger a fresh brief? Takes ~2 min to land, then refresh.')) return;
+  if (!await askConfirm('Trigger a fresh brief? Takes ~2 min to land, then refresh.')) return;
   if (btn) btn.disabled = true;
   try {
     const {data: {session}} = await db.auth.getSession();
@@ -4182,7 +4237,7 @@ async function clockIn(energy, label){
   toast('Clocked in — ' + energy + (label ? ' · ' + label : '') + (energy === 'LIGHT' ? ' · feeds stay open' : '') + (third ? ' · ⅓ rate this week' : ''));
 }
 /* one-tap clock-in on today's START HERE task — unlocks the 10 free credits */
-function startStartHere(){
+function startStartHere(opts){
   const sh = (S.credits?.start_here || S.brief?.start_here_task || '').trim().toLowerCase();
   const t = S.tasks.find(x => (x.title || '').trim().toLowerCase() === sh && x.status !== 'done');
   if (!t) {
@@ -4190,7 +4245,7 @@ function startStartHere(){
     toast(done ? 'START HERE is already done ✓ — free credits unlocked' : 'START HERE task not found — check TASKS');
     return;
   }
-  startTask(t.id);
+  return startTask(t.id, opts);
 }
 
 /* ================= TIME — what actually happened, from the clock ================= */
@@ -4286,19 +4341,19 @@ function rTime(){
     ${stats}${heat}${projects}<div class="card"><h2>Session log</h2>${log}</div>`;
 }
 /* task clock-in: ▶ on a task row — same timer, tethered to the task */
-async function startTask(id){
+async function startTask(id, opts){
   const t = S.tasks.find(x => x.id === id); if (!t) return;
   if (S._clockBusy) return;
   if (S.focusOpen) {
     if (S.focusOpen.task_id === id) { setView('today'); return; }
-    if (!confirm('Already clocked in — close that session and start this task?')) return;
+    if (!await askConfirm('Already clocked in — close that session and start this task?')) return;
     await clockOut({noFlush: true});
   }
   const energy = CREDIT_RATE[t.energy] ? t.energy : 'LIGHT';
   const wasStatus = t.status;
   if (!t.status || t.status === 'not_started') t.status = 'in_progress';
   toast('▶ ' + t.title);
-  setView('today');   // land on TODAY immediately; the timer chip appears when the insert returns
+  if (!(opts && opts.stay)) setView('today');   // land on TODAY immediately; the timer chip appears when the insert returns
   S.lastWrite = Date.now(); S._clockBusy = true;
   // NOTE: supabase-js query builders are thenables with ONLY .then() — no .finally()/.catch().
   // Calling .finally() here threw a TypeError after _clockBusy was set, so the insert never fired and
@@ -4396,7 +4451,7 @@ window.addEventListener('load', () => {
   setTimeout(() => flushPhoneDns({enabled: true, blocked: true, reason: 'broke'}), 1500);
 });
 async function spendCredits(m){
-  if (!confirm(`Spend ${m} credits for ${m} minutes of scroll time?`)) return;
+  if (!await askConfirm(`Spend ${m} credits for ${m} minutes of scroll time?`)) return;
   S.lastWrite = Date.now();
   const until = new Date(Date.now() + m * 60000).toISOString();
   const {error} = await db.from('credit_spends').insert({minutes: m, until});
@@ -6154,7 +6209,7 @@ async function createExperiment(){
   loadAll();
 }
 async function stopExperiment(id){
-  if (!confirm('Stop this experiment? (Flipped settings restore to baseline.)')) return;
+  if (!await askConfirm('Stop this experiment? (Flipped settings restore to baseline.)')) return;
   S.lastWrite = Date.now();
   const {data, error} = await db.rpc('lifeos_experiment_stop', {p_id: id});
   toast(error ? '⚠ ' + error.message : 'stopped');
@@ -6297,7 +6352,7 @@ async function gcalFinishAuth(){
 }
 window.addEventListener('load', () => setTimeout(gcalFinishAuth, 300));
 async function gcalDisconnect(){
-  if (!confirm('Disconnect Google Calendar? The CAL tab keeps the last synced events.')) return;
+  if (!await askConfirm('Disconnect Google Calendar? The CAL tab keeps the last synced events.')) return;
   const {data, error} = await db.functions.invoke('gcal-sync', {body: {action: 'disconnect'}});
   if (error || !data?.ok) { toast('Disconnect failed: ' + (error?.message || data?.error || '')); return; }
   toast('Google disconnected'); loadAll();
@@ -6649,7 +6704,7 @@ async function saveEv(){
 }
 async function delEv(){
   const sh = S.evSheet;
-  if (!confirm('Delete this event from Google Calendar?')) return;
+  if (!await askConfirm('Delete this event from Google Calendar?')) return;
   const ok = await gcalQueue({action: 'delete', cal_id: sh.calId || 'primary', gid: sh.gid, ref_kind: 'event', ref_id: sh.rowId || null});
   if (!ok) return;
   S.lastWrite = Date.now();
@@ -7128,26 +7183,120 @@ async function suspendCard(){
   S.cards.shift(); S.showBack = false; render(); toast('Suspended');
 }
 
-/* --- CHAT (embedded, via Supabase edge function -> Claude API) --- */
+/* --- CHAT (embedded, via Supabase edge function -> Claude API) ---
+   2026-12-16 redo: a control strip on top (live timer with a big Clock out, or clock-in buttons),
+   quick-ask chips, a "Go to" row for jumping around lifeOS, and tappable action buttons inside replies.
+   The chat model never touches the timer itself: it emits [[clockout]] / [[clockin:DEEP]] /
+   [[start:<task title>]] / [[open:<view>]] and the app turns those into buttons that run the SAME
+   handlers as TODAY (clockOut, clockIn, startTask, setView), so DNS unlock and credits behave identically.
+   Typed "clock out" / "stop timer" / "clock in deep" run locally: instant, no API call. */
+const CHAT_GO = [['today','Today'],['tasks','Tasks'],['brief','Brief'],['cal','Calendar'],['jobs','Jobs'],['time','Time'],['trends','Trends'],['money','Money'],['reflect','Reflect']];
+const CHAT_ASK = ["What's next?", "I'm gassed", "What's today's plan?", 'What did I get done today?', 'Replan my day'];
+function chatTimerMins(){ return S.focusOpen ? Math.max(0, Math.floor((Date.now() - new Date(S.focusOpen.started_at).getTime()) / 60000)) : 0; }
+function chatControls(){
+  const fo = S.focusOpen;
+  if (fo) {
+    const t = fo.task_id ? (S.tasks || []).find(x => x.id === fo.task_id) : null;
+    const m = chatTimerMins(), what = t ? t.title : (fo.label || 'general session');
+    return `<div class="chatctl on"><div style="min-width:0;flex:1"><div class="mono dim" style="font-size:10px;letter-spacing:1px">CLOCKED IN · ${esc(fo.energy || '')} · ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}</div>
+      <div style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(what)}</div></div>
+      <button type="button" class="btn primary chatbig" onclick="chatAct('clockout')">⏹ Clock out</button></div>`;
+  }
+  return `<div class="chatctl"><span class="mono dim" style="font-size:10px;letter-spacing:1px;flex:0 0 100%">NOT CLOCKED IN</span>
+    <button type="button" class="btn chatbig" onclick="chatAct('starthere')">⭐ START HERE</button>
+    ${['DEEP','FOCUS','LIGHT'].map(e => `<button type="button" class="btn chatbig" onclick="chatAct('clockin','${e}')">${e}</button>`).join('')}</div>`;
+}
+/* [[...]] action tokens in a bot reply → buttons. Only known actions, known views and real open tasks render. */
+function chatActions(text){
+  const btns = []; const seen = new Set();
+  const body = (text || '').replace(/\[\[(clockout|clockin|start|open):?([^\]]*)\]\]/gi, (_, kind, arg) => {
+    kind = kind.toLowerCase(); arg = (arg || '').trim();
+    let html = '';
+    if (kind === 'clockout') html = S.focusOpen ? `<button type="button" class="btn primary" onclick="chatAct('clockout')">⏹ Clock out</button>` : '';
+    else if (kind === 'clockin' && /^(DEEP|FOCUS|LIGHT)$/i.test(arg)) html = `<button type="button" class="btn" onclick="chatAct('clockin','${arg.toUpperCase()}')">▶ Clock in ${arg.toUpperCase()}</button>`;
+    else if (kind === 'start') {
+      const t = (S.tasks || []).find(x => x.status !== 'done' && (x.title || '').trim().toLowerCase() === arg.toLowerCase());
+      if (t) html = `<button type="button" class="btn" onclick="chatAct('start','${t.id}')">▶ ${esc(t.title.length > 40 ? t.title.slice(0, 38) + '…' : t.title)}</button>`;
+    } else if (kind === 'open') {
+      const v = VIEWS.find(x => x[0] === arg.toLowerCase());
+      if (v) html = `<button type="button" class="btn" onclick="setView('${v[0]}')">Open ${v[1].charAt(0) + v[1].slice(1).toLowerCase()} ›</button>`;
+    }
+    if (html && !seen.has(html)) { seen.add(html); btns.push(html); }
+    return '';
+  });
+  return {body, btns};
+}
 function rChat(){
-  const msgs = S.chat.map(m => m.role === 'user'
-    ? `<div class="msg user">${esc(m.content)}</div>`
-    : `<div class="msg bot">${marked.parse(m.content || '')}</div>`).join('');
+  const msgs = S.chat.map(m => {
+    if (m.role === 'user') return `<div class="msg user">${esc(m.content)}</div>`;
+    const {body, btns} = chatActions(m.content);
+    return `<div class="msg bot">${marked.parse(body || '')}${btns.length ? `<div class="chatacts">${btns.join('')}</div>` : ''}</div>`;
+  }).join('');
+  const empty = `<div class="empty" style="text-align:left">Ask anything, or tap a chip below. You can type <b>done with X</b>, <b>add task: …</b>, <b>clock out</b>, <b>clock in deep</b>, or <b>open jobs</b>.</div>`;
   return `
-  <div class="card">
+  <div class="card chatcard">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <h2 style="margin:0">LifeOS chat</h2>
       <span style="display:flex;gap:6px">
         <a class="btn" style="padding:4px 10px;font-size:11px;text-decoration:none" href="${CLAUDE_URL}" target="_blank" rel="noopener">Claude ↗</a>
-        <button class="btn" style="padding:4px 10px;font-size:11px" onclick="clearChat()">Clear</button>
+        <button type="button" class="btn" style="padding:4px 10px;font-size:11px" onclick="clearChat()">Clear</button>
       </span>
     </div>
-    <div id="chatlog">${msgs || '<div class="empty">Talk to your system. "done with X" · "whats next" · "im gassed" · "add task: ..."</div>'}${S.sending ? '<div class="typing">thinking…</div>' : ''}</div>
+    ${chatControls()}
+    <div class="chiprow chatchips noswipe"><span class="mono dim chatlbl">GO TO</span>${CHAT_GO.map(([v, l]) => `<button type="button" class="schip" onclick="setView('${v}')">${l}</button>`).join('')}</div>
+    <div id="chatlog">${msgs || empty}${S.sending ? '<div class="typing">thinking…</div>' : ''}</div>
+    <div class="chiprow chatchips noswipe">${CHAT_ASK.map((q, i) => `<button type="button" class="schip" ${S.sending ? 'disabled' : ''} onclick="chatQuick(${i})">${esc(q)}</button>`).join('')}</div>
     <div id="chatrow">
       <input id="chatinput" placeholder="what's next?" enterkeyhint="send" ${S.sending ? 'disabled' : ''} value="${esc(S.chatDraft || '')}" oninput="S.chatDraft=this.value">
-      <button class="btn primary" onclick="sendChat()" ${S.sending ? 'disabled' : ''}>Send</button>
+      <button type="button" class="btn primary" onclick="sendChat()" ${S.sending ? 'disabled' : ''}>Send</button>
     </div>
   </div>`;
+}
+function chatQuick(i){ if (S.sending) return; S._chatForce = CHAT_ASK[i]; sendChat(); }
+function chatSay(text){
+  S.chat.push({role: 'assistant', content: text}); S.chat = S.chat.slice(-40);
+  try { localStorage.setItem('chatHistory', JSON.stringify(S.chat)); } catch (_) {}
+  if (S.view === 'chat') { render(); const cl = document.getElementById('chatlog'); if (cl) cl.scrollTop = cl.scrollHeight; }
+}
+/* every chat action runs the same handler as TODAY, then comes back to CHAT */
+async function chatAct(kind, arg){
+  if (kind === 'clockout') {
+    if (!S.focusOpen) { chatSay('You are not clocked in.'); return; }
+    const fo = S.focusOpen, t = fo.task_id ? (S.tasks || []).find(x => x.id === fo.task_id) : null;
+    const m = chatTimerMins();
+    await clockOut();
+    if (S.view !== 'chat') setView('chat');
+    chatSay(`⏹ Clocked out of **${t ? t.title : (fo.label || fo.energy + ' session')}** after ${m} min.`);
+  } else if (kind === 'clockin') {
+    if (S.focusOpen && !await askConfirm('Already clocked in. Close that session and start a new ' + arg + ' one?', {ok: 'Switch'})) return;
+    if (S.focusOpen) await clockOut({noFlush: true});
+    await clockIn(arg, null);
+    chatSay(S.focusOpen ? `▶ Clocked in · ${arg}` : 'Clock-in did not go through. Try the button on Today.');
+  } else if (kind === 'start') {
+    await startTask(arg, {stay: true});
+    if (S.view !== 'chat') setView('chat');
+    const t = (S.tasks || []).find(x => x.id === arg);
+    if (S.focusOpen && S.focusOpen.task_id === arg) chatSay(`▶ Clocked in on **${t ? t.title : 'task'}**`);
+  } else if (kind === 'starthere') {
+    await startStartHere({stay: true});
+    if (S.view !== 'chat') setView('chat');
+    if (S.focusOpen) { const t = (S.tasks || []).find(x => x.id === S.focusOpen.task_id); chatSay(`▶ Clocked in on START HERE: **${t ? t.title : ''}**`); }
+  }
+}
+/* typed commands handled on the device: no API round trip, no chance of the model "pretending" */
+function chatLocal(text){
+  const s = text.toLowerCase().replace(/[.!?]+$/, '').trim();
+  if (/^(clock(ed)?[\s-]?out|stop( the)?( timer| clock| session)?|end( the)? (timer|session)|i'?m done clocking)$/.test(s)) { chatAct('clockout'); return true; }
+  let m = s.match(/^(clock[\s-]?in|start)( on)? (deep|focus|light)$/);
+  if (m) { chatAct('clockin', m[3].toUpperCase()); return true; }
+  if (/^(clock[\s-]?in|start)( on)? start[\s-]?here$/.test(s)) { chatAct('starthere'); return true; }
+  m = s.match(/^(open|go to|show( me)?) (the )?(\w+)( tab| page)?$/);
+  if (m) {
+    const alias = {calendar: 'cal', plan: 'brief', job: 'jobs', score: 'trends', finances: 'money', settings: 'settings', home: 'today'};
+    const v = VIEWS.find(x => x[0] === (alias[m[4]] || m[4]));
+    if (v) { setView(v[0]); return true; }
+  }
+  return false;
 }
 /* "Ask the chat about this" (2026-10-15): from a task's ℹ why panel → jump to CHAT with the task
    (title, meta, notes = the why, prep note, id) as the first message, so follow-ups have context. */
@@ -7160,8 +7309,8 @@ function askAboutTask(id){
   S._chatForce = q; S.view = 'chat'; render();
   sendChat();
 }
-function clearChat(){
-  if (S.chat.length && !confirm('Clear conversation?')) return;
+async function clearChat(){
+  if (S.chat.length && !await askConfirm('Clear conversation?')) return;
   S.chat = []; localStorage.removeItem('chatHistory'); render();
 }
 async function sendChat(){
@@ -7171,6 +7320,7 @@ async function sendChat(){
   if (!text || S.sending) return;
   S.chatDraft = '';
   S.chat.push({role: 'user', content: text});
+  if (chatLocal(text)) { try { localStorage.setItem('chatHistory', JSON.stringify(S.chat)); } catch (_) {} if (S.view === 'chat') render(); return; }
   S.sending = true; render();
   try {
     const {data: {session}} = await db.auth.getSession();
@@ -7838,7 +7988,7 @@ async function addWatch(){
   loadAll();
 }
 async function delTicker(tk, role){
-  if (!confirm('Remove ' + tk + '?')) return;
+  if (!await askConfirm('Remove ' + tk + '?')) return;
   S.lastWrite = Date.now();
   await db.from(role === 'holding' ? 'holdings' : 'watch_tickers').delete().eq('ticker', tk);
   loadAll();
@@ -7902,7 +8052,7 @@ async function addPerson(){
   loadAll();
 }
 async function delPerson(id){
-  if (!confirm('Remove this date?')) return;
+  if (!await askConfirm('Remove this date?')) return;
   S.lastWrite = Date.now();
   await db.from('people').delete().eq('id', id);
   loadAll();
@@ -8087,7 +8237,7 @@ async function jobMove(id, next){
 }
 
 async function jobArchive(id){
-  if (!confirm('Archive this posting?')) return;
+  if (!await askConfirm('Archive this posting?')) return;
   S.lastWrite = Date.now();
   const { error } = await db.from('job_postings')
     .update({status: 'archived', status_changed_at: new Date().toISOString()}).eq('id', id);
@@ -8181,7 +8331,7 @@ async function addProject(){
 async function deleteProject(idx){
   const name = distinctProjects()[idx]; if (!name) return;
   const open = S.tasks.filter(t => t.project === name && t.status !== 'done').length;
-  if (!confirm(open
+  if (!await askConfirm(open
     ? `Delete "${name}"? Its ${open} open task${open === 1 ? '' : 's'} move to Inbox.`
     : `Delete "${name}"?`)) return;
   S.lastWrite = Date.now();
@@ -8233,11 +8383,11 @@ async function mtDelete(id){
   const t = (S.tasks || []).find(x => x.id === id); if (!t) return;
   const kids = (S.tasks || []).filter(x => x.parent_id === id);
   if (kids.length) {
-    if (!confirm(`Delete goal "${t.title}" + its ${kids.length} chunk${kids.length === 1 ? '' : 's'}?`)) return;
+    if (!await askConfirm(`Delete goal "${t.title}" + its ${kids.length} chunk${kids.length === 1 ? '' : 's'}?`)) return;
     S.lastWrite = Date.now();
     const {error: ce} = await db.from('tasks').delete().eq('parent_id', id);   // children first
     if (ce) { toast('Delete failed: ' + ce.message); return; }
-  } else if (!confirm(`Delete "${t.title}"?`)) return;
+  } else if (!await askConfirm(`Delete "${t.title}"?`)) return;
   S.lastWrite = Date.now();
   const {error} = await db.from('tasks').delete().eq('id', id);
   if (error) { toast('Delete failed: ' + error.message); return; }
