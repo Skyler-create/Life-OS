@@ -1451,6 +1451,93 @@ button.tr-n:active{transform:translateY(2px)}
 .tr-baseh{display:flex;align-items:center;gap:8px;margin:0 4px 12px;font-size:20px;font-weight:700;color:#F4ECE1}
 .tr-baseh .tr-tent{width:26px;height:26px}
 .tr-week .g-week{margin-top:0;padding-top:2px;border-top:0}
+/* ===== Basecamp — desktop look (2026-12-17) =====
+   The laptop layout joins the phone's Trail world: a dusk mountain panorama behind the page head, a wooden
+   sidebar with the streak/level up top and colored icon tiles, a faint topo-map floor, and the day strip drawn as
+   a trail with a "you are here" marker. Everything is scoped to body.desk (≥1024px), so the phone is untouched.
+   New classes: bc- (basecamp). Data and behaviour are unchanged. */
+@media (min-width:1024px){
+  body.desk{background:#151210;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400'%3E%3Cpath d='M0 22C93 22 189 40 352 31S546 22 640 22M0 58C103 58 184 33 305 45S553 58 640 58M0 90C125 90 234 106 303 98S528 90 640 90M0 118C127 118 230 97 303 107S566 118 640 118M0 150C116 150 198 119 334 134S573 150 640 150M0 196C127 196 253 227 340 211S568 196 640 196M0 226C93 226 259 243 313 234S549 226 640 226M0 252C119 252 226 276 319 264S565 252 640 252M0 290C109 290 247 269 331 279S524 290 640 290M0 330C94 330 195 358 332 344S554 330 640 330M0 366C116 366 185 342 342 354S576 366 640 366' fill='none' stroke='%23F4ECE1' stroke-opacity='.035' stroke-width='1.4'/%3E%3C/svg%3E"),var(--grain)}
+  body.desk #app header,body.desk main#main{position:relative;z-index:1}
+  body.desk #streakChip{display:none}
+  body.desk #pushBtn{opacity:.55}
+  body.desk #pushBtn.on{opacity:.9}
+
+  /* panorama behind the page head */
+  .bc-scene{position:absolute;left:0;right:0;top:0;height:210px;z-index:0;pointer-events:none;overflow:hidden;
+    -webkit-mask-image:linear-gradient(#000 62%,transparent 92%);mask-image:linear-gradient(#000 62%,transparent 92%)}
+  .bc-scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .bc-sun{animation:bc-sun 9s ease-in-out infinite alternate;transform-origin:center;transform-box:fill-box}
+  @keyframes bc-sun{from{opacity:.75}to{opacity:1}}
+  #app header{padding:34px 40px 46px}
+  #ptitle .greet{font-family:'Fredoka',sans-serif;font-size:36px;font-weight:700;letter-spacing:-.5px;color:#FFF4E2;
+    text-shadow:0 2px 0 rgba(21,18,16,.45),0 8px 26px rgba(21,18,16,.5)}
+  #ptitle .gdate{font-family:'Fredoka',sans-serif;font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;color:rgba(255,236,210,.82);margin-top:4px}
+  main#main{padding-left:40px;padding-right:40px}
+
+  /* sidebar: a wooden trail sign */
+  nav{background:#1A120F;border-right:0;box-shadow:inset -1px 0 0 rgba(255,236,210,.05),6px 0 24px rgba(0,0,0,.25);padding:18px 14px 16px;gap:3px}
+  .bc-brand{display:flex;align-items:center;gap:8px;padding:2px 8px 14px;font-family:'Fredoka',sans-serif;font-size:22px;font-weight:700;color:#F4ECE1;letter-spacing:-.2px}
+  .bc-brand svg{width:30px;height:22px;flex:0 0 auto}
+  .bc-brand em{font-style:normal;color:#FF7A45}
+  nav .bc-player{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin:0 0 4px;border-radius:20px;background:#2A201A;
+    box-shadow:0 4px 0 #0E0A08;text-align:left;color:#F4ECE1;transition:transform .12s}
+  nav .bc-player:hover{transform:translateY(-1px);background:#30251E}
+  nav .bc-player:active{transform:translateY(3px);box-shadow:0 1px 0 #0E0A08}
+  nav .bc-player::before{content:none!important}
+  .bc-flame{width:30px;height:38px;flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(255,110,40,.55))}
+  .bc-st{flex:1;min-width:0;line-height:1}
+  .bc-st b{display:block;font-size:30px;font-weight:700;letter-spacing:-1px;
+    background:linear-gradient(180deg,#FFF3D6,#FFB020 70%,#FF7A2F);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .bc-xp{display:block;height:7px;margin-top:7px;border-radius:4px;background:#120D0B;overflow:hidden}
+  .bc-xp i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#C9D69A,#8FA860)}
+  .bc-hex{flex:0 0 auto;width:40px;height:45px;display:grid;place-items:center;font-weight:700;font-size:16px;color:#151210;
+    clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#D9E3A8,#8FA860)}
+  nav .ngrp{font-family:'Fredoka',sans-serif;font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;color:rgba(244,236,225,.38);opacity:1;padding:16px 10px 5px}
+  nav button:not(.bc-player){gap:11px;padding:6px 10px 6px 6px;border-radius:15px;font-size:15px;font-weight:500;color:rgba(244,236,225,.74);
+    transition:background .15s,color .15s,box-shadow .15s,transform .1s}
+  nav button:not(.bc-player):hover{background:#261C17;color:#F4ECE1}
+  nav button:not(.bc-player):active{transform:translateY(2px)}
+  .bc-ic{flex:0 0 auto;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--tc);color:#1B1512;
+    box-shadow:0 2px 0 rgba(0,0,0,.4),inset 0 -2px 0 rgba(0,0,0,.12);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+  nav button .bc-ic svg{width:17px;height:17px;opacity:1;stroke-width:2.1}
+  nav button:hover .bc-ic{transform:rotate(-8deg) scale(1.08)}
+  nav button.on:not(.bc-player){background:#F4ECE1;color:#1B1512;font-weight:600;box-shadow:0 3px 0 #A8947A}
+  nav button.on:not(.bc-player)::before{content:none;display:none}
+  nav button.on svg{color:inherit}
+  nav button .nb{font-family:'Fredoka',sans-serif;font-size:12px;font-weight:600;padding:1px 8px;background:#FF6A3D;color:#fff;box-shadow:0 2px 0 #8E130D}
+  nav button.on .nb{background:#1B1512;color:#F4ECE1;box-shadow:none}
+  nav .nfoot{font-family:'Fredoka',sans-serif;font-size:12px;color:rgba(244,236,225,.4);opacity:1}
+  nav .nfoot kbd{font-family:'Fredoka',sans-serif;font-size:11px;border:0;background:#2A201A;box-shadow:0 2px 0 #0E0A08;padding:1px 6px;border-radius:6px}
+
+  /* cards: chunkier, warmer */
+  main.desk .card{border-radius:22px;box-shadow:0 4px 0 #100B09,0 14px 30px -18px rgba(0,0,0,.7)}
+  main.desk .card h2{font-size:16px;color:#F4ECE1}
+  .hero-card{background:var(--grain),radial-gradient(520px 200px at 0% 0%,rgba(255,122,69,.13),transparent 70%),#2A201A!important;border:0}
+  .hero-card .htext{border-left:2px dashed rgba(244,236,225,.12)}
+  .hero-card .hnext{font-size:19px}
+
+  /* day strip: the day as a trail */
+  .ds-lane{height:36px;border-radius:18px;background:#1C1512;box-shadow:inset 0 2px 0 rgba(0,0,0,.35)}
+  .ds-lane::after{content:'';position:absolute;left:14px;right:14px;top:50%;border-top:2px dashed rgba(244,236,225,.07);pointer-events:none}
+  .ds-lane::before{font-family:'Fredoka',sans-serif;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:rgba(244,236,225,.55)}
+  .ds-b{top:4px;bottom:4px;border-radius:9px;border-left:0;padding:0 9px;line-height:28px;font-size:12px;font-weight:600;color:#1B1512;
+    background:var(--c);box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 -2px 0 rgba(0,0,0,.14)}
+  .ds-b.tent{border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 18%,#1C1512);color:#F4ECE1;opacity:1;line-height:24px;box-shadow:none}
+  .ds-b:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .ds-past{border-radius:18px 0 0 18px;background:repeating-linear-gradient(135deg,rgba(21,18,16,.38) 0 5px,rgba(21,18,16,.26) 5px 10px)}
+  .ds-now{width:3px;margin-left:-1.5px;background:#FF7A45;box-shadow:0 0 0 2px rgba(21,18,16,.6)}
+  .ds-now::before{top:-9px;left:-6.5px;width:16px;height:16px;background:#F4ECE1;border:3.5px solid #FF6A3D;box-sizing:border-box;box-shadow:0 2px 0 rgba(0,0,0,.45)}
+  .ds-hours span{font-family:'Fredoka',sans-serif;font-size:11.5px;color:rgba(244,236,225,.5)}
+  .ds-tick{background:rgba(244,236,225,.04)}
+  .ds-empty{font-family:'Fredoka',sans-serif;font-size:12.5px;line-height:36px}
+
+  /* command bar: a chunky pill, no glass */
+  #addbar .inner{background:#2A201A;border:0;border-radius:22px;padding:8px;backdrop-filter:none;-webkit-backdrop-filter:none;
+    box-shadow:0 4px 0 #0E0A08,0 22px 50px -16px rgba(0,0,0,.85)}
+  #addrow input{font-family:'Fredoka',sans-serif;font-size:16px}
+}
+@media (min-width:1024px) and (prefers-reduced-motion: reduce){.bc-sun{animation:none}.bc-ic,nav .bc-player{transition:none}}
 </style>
 </head>
 <body>
@@ -2917,6 +3004,7 @@ function render(){
   const desk = isDesk();
   document.body.classList.toggle('desk', desk);
   document.getElementById('nav').innerHTML = desk ? navDeskHTML() : navPhoneHTML();
+  bcSceneEnsure(desk);   // Basecamp: the desktop page head sits on a mountain panorama
   document.getElementById('ptitle').innerHTML = desk ? deskTitleHTML() : '';
   const ai = document.getElementById('addinput');
   if (ai) ai.placeholder = desk ? 'Add a task — press / from anywhere' : 'Add task ...';
@@ -4980,6 +5068,37 @@ const NAV_ICON = {
 };
 const navIcon = v => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${NAV_ICON[v] || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
 const titleCase = s => s.charAt(0) + s.slice(1).toLowerCase();
+/* ===== Basecamp (2026-12-17): desktop sidebar head, icon tile colors, the panorama behind the page head ===== */
+const BC_TILE = {today: '#FFB347', brief: '#F7E0A8', tasks: '#C9D69A', cal: '#E79B74', quests: '#D98A5F', explore: '#A8C7B5', reflect: '#C7B8E0',
+  trends: '#FFC857', time: '#D8C9A3', log: '#8FA860', coffee: '#C99A6B', money: '#C9D69A', jobs: '#E9A27A', cards: '#E9D8B4', chat: '#A8C7B5', settings: '#A69B8D'};
+function bcBrandHTML(){
+  const brand = `<div class="bc-brand"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="M1 21L10 6l5 7 4-5 10 13z" fill="#FF7A45"/><path d="M10 6l2.6 4.3-2.6-1-2.4 1.2z" fill="#F4ECE1"/></svg><span>life<em>OS</em></span></div>`;
+  const G = S.game;
+  if (!G) return brand;
+  const lsize = +G.level_size || 1, lxp = +G.level_xp || 0;
+  return brand + `<button type="button" class="bc-player" onclick="openGameSheet()" aria-label="Streak and level">
+    <svg class="bc-flame" viewBox="0 0 64 80" aria-hidden="true">${G_FLAME}</svg>
+    <span class="bc-st"><b>${(+trailStreak() || 0).toLocaleString()}</b><span class="bc-xp"><i style="width:${gamePct(lxp / lsize * 100).toFixed(1)}%"></i></span></span>
+    <span class="bc-hex">${esc(String(G.level ?? ''))}</span></button>`;
+}
+const BC_SCENE = `<div class="bc-scene" aria-hidden="true"><svg viewBox="0 0 1600 210" preserveAspectRatio="xMidYMin slice">
+  <defs><linearGradient id="bc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#341E15"/><stop offset=".55" stop-color="#8C4C30"/><stop offset=".8" stop-color="#C46E42"/></linearGradient>
+  <radialGradient id="bc-sunr"><stop offset="0" stop-color="#FFE0A0" stop-opacity=".95"/><stop offset=".3" stop-color="#FFB347" stop-opacity=".5"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1600" height="210" fill="url(#bc-sky)"/>
+  <circle class="bc-sun" cx="1080" cy="100" r="130" fill="url(#bc-sunr)"/><circle cx="1080" cy="100" r="28" fill="#FFE3A6"/>
+  <path d="M0 116 L140 96 L260 110 L380 88 L520 104 L640 92 L760 58 L860 92 L960 40 L1060 86 L1140 70 L1270 100 L1380 52 L1480 84 L1600 64 L1600 210 L0 210Z" fill="#7A4632"/>
+  <path d="M760 58 L778 70 L766 71 L784 84 L760 76 L740 84 L750 70Z M960 40 L982 56 L968 57 L990 74 L960 64 L936 72 L948 56Z M1380 52 L1400 66 L1388 67 L1408 82 L1380 73 L1358 80 L1370 66Z" fill="#F4E3C3" opacity=".7"/>
+  <path d="M-10 132 C120 112 250 126 380 118 C520 108 620 128 760 120 C900 112 1000 98 1140 108 C1280 118 1400 100 1610 110 L1610 210 L-10 210Z" fill="#4E3027"/>
+  <g fill="#3A231C"><use href="#tr-pine" x="660" y="94" width="20" height="32"/><use href="#tr-pine" x="682" y="88" width="26" height="42"/><use href="#tr-pine" x="1020" y="78" width="24" height="40"/><use href="#tr-pine" x="1046" y="86" width="18" height="30"/><use href="#tr-pine" x="1440" y="76" width="28" height="44"/><use href="#tr-pine" x="1470" y="86" width="20" height="34"/></g>
+  <path d="M560 128 C660 114 740 122 840 114 C940 106 1030 114 1150 100" fill="none" stroke="#FFC857" stroke-opacity=".75" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 12"/>
+  <path d="M-10 146 C160 128 320 138 480 134 C660 128 780 142 960 138 C1120 134 1280 140 1420 132 C1500 128 1560 130 1610 128 L1610 210 L-10 210Z" fill="#2A1C17"/>
+  <g transform="translate(1152 99)"><path d="M0 0 V-28" stroke="#F4ECE1" stroke-width="3" stroke-linecap="round"/><path d="M1.5 -28 L19 -22.5 L1.5 -16Z" fill="#FF6A3D"/></g>
+</svg></div>`;
+function bcSceneEnsure(desk){
+  const app = document.getElementById('app'), el = document.querySelector('#app > .bc-scene');
+  if (desk && !el) app.insertAdjacentHTML('afterbegin', BC_SCENE);
+  else if (!desk && el) el.remove();
+}
 function navDeskHTML(){
   const lab = Object.fromEntries(VIEWS);
   const placed = new Set(NAV_GROUPS.flatMap(g => g[1]));
@@ -4992,8 +5111,8 @@ function navDeskHTML(){
     quests: (S.questDeck || []).length,
     explore: (S.exStats && S.exStats.due_back) || 0,
   };
-  const btn = v => `<button class="${S.view === v ? 'on' : ''}" onclick="setView('${v}')">${navIcon(v)}<span>${titleCase(lab[v])}</span>${badge[v] ? `<span class="nb">${badge[v]}</span>` : ''}</button>`;
-  return `<div class="nbrand">LifeOS<span class="dot">.</span></div>` +
+  const btn = v => `<button class="${S.view === v ? 'on' : ''}" onclick="setView('${v}')"><span class="bc-ic" style="--tc:${BC_TILE[v] || '#A69B8D'}">${navIcon(v)}</span><span>${titleCase(lab[v])}</span>${badge[v] ? `<span class="nb">${badge[v]}</span>` : ''}</button>`;
+  return bcBrandHTML() +
     groups.map(([name, vs]) => (name ? `<div class="ngrp">${name}</div>` : '<div class="ngrp"></div>') + vs.map(btn).join('')).join('') +
     `<div class="nfoot"><kbd>/</kbd> add task · <kbd>esc</kbd> leave field</div>`;
 }
@@ -5086,7 +5205,7 @@ function dayStripHTML(today){
   };
   const evs = allEvents().filter(e => e.date === today && e.start_time).map(e => {
     let s = toMin(e.start_time), en = e.end_time ? toMin(e.end_time) : s + 60; if (en <= s) en += 1440;
-    return blk(s, en, e.title || '', '#FF4D42', e.gid != null ? `onclick="openEv(${e._i})"` : '');
+    return blk(s, en, e.title || '', '#E79B74', e.gid != null ? `onclick="openEv(${e._i})"` : '');
   }).join('');
   const pls = (S.planBlocks || []).filter(b => b.date === today).map(b =>
     blk(b.start_min, b.end_min, b.title || '', b.kind === 'call' ? '#C4B5FD' : ((ENERGY[b.energy] || {}).hex || '#A69B8D'), '', b.locked ? '' : 'tent')).join('');
@@ -5101,8 +5220,8 @@ function dayStripHTML(today){
   return `<div class="card"><h2>Day</h2>
     <div class="ds">
       <div class="ds-hours">${ticks.join('')}</div>${tickLines}
-      <div class="ds-lane" data-l="CAL">${evs || '<span class="ds-empty">no timed events</span>'}</div>
-      <div class="ds-lane" data-l="PLAN">${pls || '<span class="ds-empty">nothing packed</span>'}</div>
+      <div class="ds-lane" data-l="Cal">${evs || '<span class="ds-empty">no timed events</span>'}</div>
+      <div class="ds-lane" data-l="Plan">${pls || '<span class="ds-empty">nothing packed</span>'}</div>
       ${inRange ? `<div class="ds-past" style="width:calc((100% - 48px) * ${(np / 100).toFixed(4)})"></div><div class="ds-now" style="left:calc(48px + (100% - 48px) * ${(np / 100).toFixed(4)})"></div>` : ''}
     </div></div>`;
 }
