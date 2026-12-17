@@ -2255,7 +2255,7 @@ async function loadPass(){
     db.rpc('lifeos_money_charts'),                                                                    // money v2: net-worth history, portfolio history, window returns, freshness, months
     db.from('job_postings').select('*').neq('status','archived').neq('status','new').order('status_changed_at', {ascending:false}).limit(200),
     db.from('focus_sessions').select('id,task_id,energy,label,started_at,ended_at').gte('started_at', new Date(Date.now() - 60 * 864e5).toISOString()).order('started_at').limit(2000),
-    db.from('job_postings').select('*').eq('status','new').order('rank_score', {ascending:false}).limit(60),
+    db.from('job_postings').select('*').eq('status','new').is('rank_out', null).order('rank_score', {ascending:false}).limit(60),
     db.from('job_materials').select('posting_id,status,track,error,updated_at,fit:tailored->>fit'),   // light: a row needs status + fit; the full kit loads when opened (loadKit), ~4 MB -> ~0.3 MB a load
     db.rpc('lifeos_caffeine_context'),
     db.rpc('lifeos_sleep_nights', {p_days: 30}),
@@ -3275,7 +3275,8 @@ function taskRowHTML(t){
   return `<div class="trow ${t.status === 'done' ? 'isdone' : ''}" id="t-${t.id}" style="--rail:${en.color || 'var(--line)'}">
     <button onclick="cycleTask('${t.id}')" style="flex:0 0 auto;display:flex;align-items:center;padding:10px 8px 10px 10px;margin:-10px -4px -10px -10px">${circle}</button>
     <div class="tbody" ${S.editMode ? `onclick="S.editing = S.editing === '${t.id}' ? null : '${t.id}'; render()"` : ''}>
-      <div class="tname">${esc(t.title)}</div>
+      <div class="tname">${t.job_rank && t.status !== 'done' ? `<span class="mono" title="job rank: #1 = apply first" style="color:var(--focus);font-weight:700;margin-right:4px">#${t.job_rank}</span>` : ''}${esc(t.title)}</div>
+      ${t.job_id && t.rank_note && t.status !== 'done' ? `<div class="dim" style="font-size:11px;margin-top:1px">${esc(t.rank_note)}</div>` : ''}
       <div class="tmeta">${meta}</div>
       ${(S.noteOpen && S.noteOpen.has(t.id) && !editor) ? `<div style="font-size:12px;line-height:1.5;white-space:pre-wrap;margin-top:6px;padding:8px;background:rgba(255,255,255,.04);border-radius:8px;color:var(--text)">${esc(t.notes)}
         <div style="margin-top:8px;white-space:normal"><button class="btn" style="font-size:11px;padding:4px 10px" onclick="event.stopPropagation();askAboutTask('${t.id}')">💬 Ask the chat about this</button></div></div>` : ''}
@@ -5500,6 +5501,8 @@ function rTasks(){
     (kids[t.id] || []).some(k => k.energy === S.filt && k.status !== 'done'));
   const groups = {};
   list.forEach(t => { const p = t.project || '(no project)'; (groups[p] = groups[p] || []).push(t); });
+  // 2026-12-17 job rank: ranked Apply tasks first, #1 on top (server: lifeos_jobs_rerank)
+  Object.values(groups).forEach(ts => { if (ts.some(t => t.job_rank)) ts.sort((a, b) => (a.job_rank || 1e9) - (b.job_rank || 1e9)); });
   // Trail UI (2026-12-14): search field + three icon buttons with sentence-case labels (same handlers as before)
   const ib = (on, onclick, icon, label, title) => `<button type="button" class="pg-tb${on ? ' on' : ''}" onclick="${onclick}" title="${title}"><svg viewBox="0 0 24 24">${icon}</svg><span>${label}</span></button>`;
   const bl = ib(S.showBacklog, 'S.showBacklog=!S.showBacklog;render()', '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
@@ -8129,7 +8132,8 @@ function jobRowHTML(j){
   return `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px">
     <div style="flex:1;min-width:0">
       <div style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${j.url ? `<a href="${esc(j.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(j.title)}</a>` : esc(j.title)}${j.company ? ` <span class="dim">@ ${esc(j.company)}</span>` : ''}</div>
-      <div class="dim" style="font-size:10px">${[j.company_tier ? 'tier ' + esc(j.company_tier) : '', j.source ? esc(j.source) : '', j.location ? esc(j.location) : ''].filter(Boolean).join(' · ')}</div>
+      <div class="dim" style="font-size:10px">${[j.company_tier ? 'tier ' + esc(j.company_tier) : '', j.location ? esc(j.location) : '', (j.status === 'new' || j.status === 'interested') && j.rank_note ? esc(j.rank_note) : (j.source ? esc(j.source) : '')].filter(Boolean).join(' · ')}</div>
+      ${(j.status === 'new' || j.status === 'interested') && j.rank_out ? `<div style="font-size:10px;color:var(--accent-hi)">⚠ ${esc(j.rank_out)}</div>` : ''}
     </div>
     ${fit} ${dl} ${kit}
     ${adv && j.status !== 'new' ? `<button class="btn" style="flex:0 0 auto;font-size:10px;padding:3px 8px" onclick="jobMove('${esc(j.id)}','${adv}')">→ ${adv}</button>` : ''}
@@ -8139,8 +8143,8 @@ function jobRowHTML(j){
 
 function jobsPipelineHTML(){
   const groups = [
-    ['INTERESTED (task + kit)', S.jobs.filter(j => j.status === 'interested')],
-    ['NEW · top picks by rank', S.jobs.filter(j => j.status === 'new').sort((a, b) => (b.rank_score || 0) - (a.rank_score || 0)).slice(0, S.jobsMore ? 60 : 15)],
+    ['INTERESTED (task + kit)', S.jobs.filter(j => j.status === 'interested').sort((a, b) => (!!a.rank_out - !!b.rank_out) || (b.rank_score || 0) - (a.rank_score || 0))],
+    ['NEW · top picks by rank', S.jobs.filter(j => j.status === 'new' && !j.rank_out).sort((a, b) => (b.rank_score || 0) - (a.rank_score || 0)).slice(0, S.jobsMore ? 60 : 15)],
     ['APPLIED',      S.jobs.filter(j => j.status === 'applied')],
     ['INTERVIEWING', S.jobs.filter(j => j.status === 'interviewing')],
     ['OFFER',        S.jobs.filter(j => j.status === 'offer')],
