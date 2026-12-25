@@ -80,9 +80,6 @@ nav button.on::before{content:"";display:inline-block;width:6px;height:6px;borde
   box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 26px rgba(0,0,0,.35)}
 .card h2{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:1.5px;color:var(--dim);
   text-transform:uppercase;margin-bottom:9px}
-.starthere{border-left:3px solid var(--accent);
-  background:linear-gradient(90deg,rgba(225,37,27,.10),transparent 45%),linear-gradient(180deg,#251F1A,#1C1714)}
-.starthere .task-name{font-size:16px;font-weight:600}
 
 /* energy bar */
 .ebar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#1A1512;margin:6px 0 4px;
@@ -650,7 +647,6 @@ header h1{font-size:20px;letter-spacing:1.2px}
   border-color:rgba(255,255,255,.07);padding:15px 14px 14px;
   box-shadow:0 1px 0 rgba(255,255,255,.055) inset,0 16px 36px -14px rgba(0,0,0,.65)}
 .card h2{font-size:10.5px;letter-spacing:1.8px;color:rgba(206,193,178,.72);margin-bottom:10px}
-.starthere{background:var(--grain),linear-gradient(90deg,rgba(225,37,27,.12),transparent 50%),linear-gradient(180deg,var(--card-a),var(--card-b))}
 
 /* hero numerals — big, tight, tabular */
 .hero{font-family:'Inter',-apple-system,sans-serif;font-weight:800;letter-spacing:-.045em;line-height:1;
@@ -765,7 +761,7 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
 
 /* ===== v6 — laptop layout (2026-10-16) =====
    Everything below is gated on ≥1024px. Phones never match, so the iPhone PWA is
-   untouched. JS side: isDesk() → sidebar nav, TODAY dashboard (todayDeskHTML),
+   untouched. JS side: isDesk() → sidebar nav, TODAY in two columns (rToday),
    per-view layout classes on <main> (deskLayout). */
 :root{--sb:244px}
 #ptitle{display:none}
@@ -842,13 +838,6 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
   main.desk.narrow > .qstack{max-width:440px}
 
   /* TODAY dashboard */
-  .dash{max-width:1640px;margin:0 auto}
-  .dash .card{margin-bottom:14px}
-  .dash-kpis{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
-  .dash-kpis > .card{margin:0}
-  .dash-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-  .dash-r{display:contents}
-  .dash-col{min-width:0}
   .kpi{position:relative;overflow:hidden;display:flex;flex-direction:column}
   .kpi::after{content:'';position:absolute;right:-40px;top:-60px;width:180px;height:180px;pointer-events:none;
     background:radial-gradient(closest-side,color-mix(in srgb,var(--kc,#A69B8D) 22%,transparent),transparent 70%)}
@@ -857,47 +846,17 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
   .kpi .kv small{font-size:.42em;font-weight:600;letter-spacing:0;color:var(--dim);margin-left:3px}
   .kpi .ks{position:relative;font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;color:var(--dim);margin-top:auto;padding-top:9px}
   .kpi .ks b{color:var(--kc);font-weight:700}
-  .ktrack{position:relative;display:flex;gap:2px;height:8px;margin-top:12px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.06)}
-  .ktrack i{display:block;height:100%;border-radius:5px}
   .sec-h{display:flex;align-items:baseline;gap:9px;margin:2px 2px 10px;font-family:var(--mono);font-size:10.5px;
     letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
   .sec-h b{font-family:'Inter',sans-serif;font-size:15px;font-weight:800;letter-spacing:-.02em;color:#fff}
   .sec-h .dim{margin-left:auto;letter-spacing:.06em}
 
   /* day strip */
-  .ds{position:relative;padding-left:48px;margin-top:2px}
-  .ds-hours{position:relative;height:16px;margin-bottom:4px}
-  .ds-hours span{position:absolute;transform:translateX(-50%);font-family:var(--mono);font-size:9.5px;color:rgba(231,225,218,.45);white-space:nowrap}
-  .ds-tick{position:absolute;top:20px;bottom:0;width:1px;background:rgba(255,255,255,.05);pointer-events:none}
-  .ds-lane{position:relative;height:32px;margin-bottom:6px;border-radius:9px;background:rgba(255,255,255,.025)}
-  .ds-lane:last-child{margin-bottom:0}
-  .ds-lane::before{content:attr(data-l);position:absolute;left:-48px;top:50%;transform:translateY(-50%);
-    font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--dim)}
-  .ds-b{position:absolute;top:3px;bottom:3px;min-width:4px;border-radius:7px;overflow:hidden;padding:0 7px;
-    background:linear-gradient(180deg,color-mix(in srgb,var(--c) 34%,transparent),color-mix(in srgb,var(--c) 16%,transparent));
-    border-left:3px solid var(--c);font-size:11px;line-height:26px;white-space:nowrap;text-overflow:ellipsis;color:#fff;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);z-index:1}
-  .ds-b.tent{border-left-style:dashed;opacity:.85}
-  .ds-b[onclick]{cursor:pointer}
-  .ds-b:hover{filter:brightness(1.2);z-index:2}
-  .ds-past{position:absolute;top:20px;bottom:0;left:48px;border-radius:9px 0 0 9px;pointer-events:none;z-index:2;
-    background:linear-gradient(90deg,rgba(22,18,16,.42),rgba(22,18,16,.30))}
-  .ds-now{position:absolute;top:17px;bottom:-3px;width:2px;margin-left:-1px;border-radius:2px;z-index:3;pointer-events:none;
-    background:#38BDF8;box-shadow:0 0 10px rgba(56,189,248,.85)}
-  .ds-now::before{content:'';position:absolute;top:-4px;left:-3px;width:8px;height:8px;border-radius:50%;
-    background:#E0F2FE;box-shadow:0 0 8px #38BDF8}
-  .kmeter-alt{display:none}
   main.desk.widecal .mo-cell{min-height:104px}
   main.desk.widecal .mo-chip{font-size:10px;padding:2px 4px}
-  .ds-empty{position:absolute;left:12px;top:0;line-height:32px;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
 }
 @media (min-width:1024px) and (max-width:1399px){
-  .dash-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .dash-kpis .kmeter{display:none}
-  .kmeter-alt{display:block}
   .kpi .kv{font-size:28px}
-  .dash-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
-  .dash-r{display:block;min-width:0}
 }
 
 /* ===== v7 — body scores ===== */
@@ -916,62 +875,7 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
 .bodyrings{position:relative;display:flex;gap:10px;align-items:center}
 .bodykpi{cursor:pointer}
 @media (min-width:1024px){
-  .dash-kpis{grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) repeat(3,minmax(0,1fr))}
   .bodykpi .ks{padding-top:6px}
-}
-@media (min-width:1024px) and (max-width:1399px){
-  .dash-kpis{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr))}
-}
-
-/* v7c: top row is just score meter + body at every laptop width */
-@media (min-width:1024px){
-  .dash-kpis{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important}
-  .dash-kpis .kmeter{display:block!important}
-  .kmeter-alt{display:none!important}
-}
-
-/* 2026-11-01: TODAY columns scroll independently on laptop — hero + day strip stay put, the deck
-   never gets pushed off-screen by the right-hand cards, and you stop scrolling the whole page. */
-@media (min-width:1024px){
-  main#main.desk[data-view="today"]{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
-  main#main.desk[data-view="today"] > .dash{display:flex;flex-direction:column;flex:1;min-height:0;width:100%}
-  main#main.desk[data-view="today"] .dash-grid{flex:1;min-height:0;align-items:stretch}
-  main#main.desk[data-view="today"] .dash-col{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:2px 6px 120px 2px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.14) transparent}
-  main#main.desk[data-view="today"] .dash-col::-webkit-scrollbar{width:6px}
-  main#main.desk[data-view="today"] .dash-col::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:3px}
-  main#main.desk[data-view="today"] .jump{display:none}
-}
-@media (min-width:1024px) and (max-width:1399px){
-  /* right pair stacks into one column here → the pair scrolls, not its halves */
-  main#main.desk[data-view="today"] .dash-r{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding-bottom:120px;scrollbar-width:thin}
-  main#main.desk[data-view="today"] .dash-r .dash-col{overflow:visible;padding-bottom:0}
-}
-/* 2026-11-01: phone jump pills — sticky inside the main scroller, above everything on TODAY */
-.jump{position:sticky;top:0;z-index:20;display:flex;gap:6px;padding:8px 0 8px;margin:0 -12px 6px;padding-left:12px;padding-right:12px;
-  background:linear-gradient(180deg,var(--bg) 70%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.jump button{flex:1;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);
-  padding:6px 0;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
-.jump button.on{color:var(--text);border-color:var(--accent-hi);box-shadow:0 0 0 2px rgba(225,37,27,.18)}
-.jsec{scroll-margin-top:48px}
-
-/* v7d: laptop hero strip */
-@media (min-width:1024px){
-  .hero-card{display:flex;align-items:center;gap:28px;padding:18px 22px;margin-bottom:14px;
-    background:var(--grain),radial-gradient(600px 220px at 0% 0%,rgba(225,37,27,.10),transparent 70%),linear-gradient(180deg,var(--card-a),var(--card-b))}
-  .hrings{display:flex;gap:22px;flex:0 0 auto}
-  .hring .ring .rl{font-size:9.5px}
-  .htext{flex:1;min-width:0;border-left:1px solid rgba(255,255,255,.07);padding-left:26px}
-  .hnext{font-size:17px;line-height:1.45;color:var(--text)}
-  .hnext b{color:#fff}
-  .hsub{font-family:var(--mono);font-size:11px;color:var(--warn);margin-top:6px}
-  .hbody{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-top:10px}
-  .hbody span{font-weight:700}
-}
-@media (min-width:1024px) and (max-width:1279px){
-  .hrings{gap:14px}
-  .hero-card{gap:18px}
-  .htext{padding-left:18px}
-  .hnext{font-size:15px}
 }
 
 /* ================= game layer (2026-12-14): hero run card, trophies, win effects. All new classes are g- prefixed.
@@ -1062,22 +966,12 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
   .g-lvmeta{width:auto;flex:1 1 auto}
 }
 /* trophies */
-.g-trophies{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
-.g-trophies::-webkit-scrollbar{display:none}
-.g-tro{flex:0 0 96px;text-align:center;border-radius:14px;padding:10px 6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
 .g-med{width:44px;height:44px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;color:#3a1a00;font-weight:900;
   background:radial-gradient(circle at 35% 30%,#FFF1C2,#F59E0B);box-shadow:0 0 14px rgba(245,158,11,.45),0 0 0 3px rgba(252,211,77,.25)}
-.g-tro b{display:block;font-size:12px;font-weight:800;line-height:1.25}
-.g-tro span{display:block;font-size:10px;color:var(--dim);font-family:var(--mono);margin-top:2px}
 .g-lock .g-med{background:#29221E;box-shadow:0 0 0 2px rgba(255,255,255,.08);filter:grayscale(1);opacity:.7;color:var(--dim)}
-.g-tro.g-lock b{color:var(--dim)}
 .g-bar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}
 .g-bar i{display:block;height:100%;background:#FCD34D}
-.g-all{font-family:var(--mono);font-size:11px;color:var(--dim);text-transform:none;letter-spacing:0}
 /* game sheet */
-.g-shtop{display:flex;align-items:center;gap:14px;margin-bottom:12px}
-.g-shtop .g-ttl2{font-size:18px;font-weight:800}
-.g-shtop .g-sub{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:2px}
 .g-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:6px 0 4px}
 .g-stats div{border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);padding:8px;text-align:center}
 .g-stats b{display:block;font-size:18px;font-weight:900}
@@ -1145,9 +1039,9 @@ nav button.on{box-shadow:0 4px 18px rgba(225,37,27,.4),inset 0 1px 0 rgba(255,25
 body{font-family:'Fredoka',-apple-system,'Segoe UI',Roboto,sans-serif}
 .hero,.tile .v,.ring .rv,#streakChip b,.bodytxt .bl,#ptitle .greet,.kpi .kv,.sec-h b{font-family:'Fredoka',-apple-system,'Segoe UI',Roboto,sans-serif}
 @media (min-width:1024px){nav button{font-family:'Fredoka',-apple-system,'Segoe UI',Roboto,sans-serif}}
-.card h2,.pname,.sheet h2,.sheet label,.chips button,.btn,.seg button,.tmeta,.jump button,.elegend,.elegend span,.editor label,.metric-grid label,
+.card h2,.pname,.sheet h2,.sheet label,.chips button,.btn,.seg button,.tmeta,.elegend,.elegend span,.editor label,.metric-grid label,
 details.bsec summary,.qwhen,.qchip,.exkind,.exverdict,.exgo,.exchoice button,.tile .l,.ring .rl,.meterhint .pill,.sec-h,#ptitle .gdate,nav .ngrp,
-.g-runhead,.g-slab,.g-lvtitle,.g-stats span,.g-srow span,.g-sess h4,.slt-sl,th,.wk-col-h .wd,.ds-lane::before{text-transform:none;letter-spacing:0}
+.g-runhead,.g-slab,.g-lvtitle,.g-stats span,.g-srow span,.g-sess h4,.slt-sl,th,.wk-col-h .wd{text-transform:none;letter-spacing:0}
 .card h2{font-size:15px;font-weight:600;color:rgba(244,236,225,.85);margin-bottom:10px}
 .pname{font-size:15px;font-weight:600;color:rgba(244,236,225,.85);margin:16px 4px 8px}
 .tmeta,.elegend span{font-size:12px}
@@ -1209,8 +1103,6 @@ details.bsec summary,.qwhen,.qchip,.exkind,.exverdict,.exgo,.exchoice button,.ti
 .gkids .trow{background:none;box-shadow:none;padding:8px 4px 8px 0;margin-bottom:2px}
 /* cards */
 .card{background:var(--grain),#2A201A;border:1px solid transparent;border-radius:20px;padding:15px 15px 14px;margin-bottom:14px;box-shadow:0 3px 0 #17110E}
-.starthere{background:var(--grain),linear-gradient(90deg,rgba(225,37,27,.14),transparent 50%),#2A201A;border-left:3px solid var(--accent)}
-@media (min-width:1024px){.card.hero-card{background:var(--grain),radial-gradient(600px 220px at 0% 0%,rgba(225,37,27,.10),transparent 70%),#2A201A}}
 .tile{background:rgba(0,0,0,.16);border:0;box-shadow:none}
 details.bsec{background:#231A15;border:0;border-radius:16px;box-shadow:none;margin-bottom:8px}
 details.bsec summary{font-family:inherit;font-size:15.5px;font-weight:600;padding:13px 14px;color:var(--text)}
@@ -1332,29 +1224,8 @@ body:not(.desk) .pg-calbar .seg{flex:1 1 100%!important}
 .mr-level:active,.mr-wide:active,.mr-tile:active,.mr-note:active{transform:translateY(2px)}
 
 /* --- B1 the trail (phone TODAY) --- */
-.tr-top{position:sticky;top:0;z-index:20;height:104px;margin-bottom:-104px;padding-top:8px;pointer-events:none}
-.tr-top>*{pointer-events:auto}
-.tr-hud{width:100%;height:50px;display:flex;align-items:center;gap:8px;padding:0 12px 0 14px;border-radius:25px;text-align:left;
-  background:#1A120F;color:#F4ECE1;box-shadow:0 6px 18px rgba(0,0,0,.3)}
-.tr-flame{width:22px;height:28px;flex:0 0 auto;display:block}
-.tr-sn{font-size:25px;font-weight:700;line-height:1}
-.tr-sl{font-size:9.5px;line-height:1.15;font-weight:500;letter-spacing:.7px;text-transform:uppercase;opacity:.65}
-.tr-shs{display:flex;gap:3px;margin-left:4px;flex:0 0 auto}
-.tr-shd{width:15px;height:16px;display:block}
-.tr-sp{flex:1}
-.tr-lv{min-width:0;display:flex;flex-direction:column;align-items:flex-end}
-.tr-lv small{max-width:132px;font-size:9.5px;font-weight:500;letter-spacing:.7px;text-transform:uppercase;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tr-lv .tr-xp{width:58px;margin-top:4px}
-.tr-signs{display:flex;gap:6px;margin-top:8px;padding:0 2px 4px;overflow-x:auto;touch-action:pan-x pan-y;scrollbar-width:none}
-.tr-signs::-webkit-scrollbar{display:none}
-.tr-sign{flex:0 0 auto;height:30px;padding:0 12px;border-radius:15px;display:flex;align-items:center;gap:5px;
-  background:rgba(247,238,221,.94);color:#2A1F1A;font-size:12.5px;font-weight:600;box-shadow:0 3px 0 #B9A68A}
-@media (max-width:360px){.tr-shs{display:none}}
 .tr-scene{position:relative;margin:0 -12px;padding:104px 0 24px;min-height:560px;overflow:hidden}
 .tr-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#1E1512}
-.tr-skyd{position:absolute;left:0;right:0;top:0;height:520px;background:linear-gradient(180deg,#F9D08F,#EDA062 60%,#CF7248)}
-.tr-sun{position:absolute;left:18%;top:150px;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:#FFF1CC;box-shadow:0 0 0 26px rgba(255,241,204,.28)}
-.tr-art{position:absolute;left:0;top:0;width:100%;height:520px;display:block}
 .tr-band{position:absolute;left:0;right:0;bottom:0}
 .tr-cap{position:absolute;left:0;top:-39px;width:100%;height:40px;display:block}
 .tr-pine{position:absolute;display:block;overflow:visible}
@@ -1365,14 +1236,8 @@ body:not(.desk) .pg-calbar .seg{flex:1 1 100%!important}
 .tr-pd{fill:none;stroke:#FFC857;stroke-width:6;stroke-linecap:round}
 .tr-rows{position:relative;z-index:2}
 .tr-row{position:relative;display:flex;align-items:center;min-height:72px;padding:6px 10px 6px calc(var(--x) + var(--w) / 2 + 12px)}
-.tr-row.l{justify-content:flex-end;padding:6px calc(100% - var(--x) + var(--w) / 2 + 12px) 6px 10px}
 .tr-row.dn{min-height:64px}
-.tr-row.mo{min-height:50px}
-.tr-row.cp{min-height:88px}
-.tr-row.st{min-height:56px}
-.tr-row.sm{min-height:210px;align-items:flex-start;padding:30px 10px 0 calc(50% + 34px)}
 .tr-row.sel{min-height:0;padding:16px 12px 16px calc(var(--x) + var(--w) / 2 + 14px)}
-.tr-peak{position:absolute;left:50%;top:63px;width:2px;height:2px;margin-left:-1px}
 .tr-n{position:absolute;left:calc(var(--x) - var(--w) / 2);top:calc(50% - var(--w) / 2);width:var(--w);height:var(--w);z-index:1;padding:0;border-radius:50%;
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:700;line-height:1}
 .tr-n small{display:block;font-size:9px;font-weight:600;opacity:.75;margin-top:1px}
@@ -1380,40 +1245,17 @@ body:not(.desk) .pg-calbar .seg{flex:1 1 100%!important}
 .tr-n .tr-gl{display:block}
 button.tr-n:active{transform:translateY(2px)}
 .tr-n.tr-up{background:linear-gradient(180deg,#F7EEDD,#E3D3BA);color:#5B4838;font-size:16px;box-shadow:0 5px 0 #A8947A,0 10px 14px rgba(0,0,0,.3)}
-.tr-n.tr-up.far{font-size:14px}
 .tr-n.tr-up .tr-gl{width:20px;height:20px;color:#E1251B}
 .tr-n.tr-up.part{box-shadow:0 5px 0 #A8947A,inset 0 0 0 3px #F2A93B,0 10px 14px rgba(0,0,0,.3)}
 .tr-n.tr-up.run{box-shadow:0 5px 0 #A8947A,0 0 0 4px #FF6A3D,0 10px 14px rgba(0,0,0,.3)}
 .tr-n.tr-done{background:linear-gradient(180deg,#FFE08A,#F2A93B);color:#5A3A08;box-shadow:0 5px 0 #9A6418,0 10px 14px rgba(0,0,0,.35)}
 .tr-n.tr-done .tr-gl{width:26px;height:26px}
-.tr-n.tr-tiny{background:linear-gradient(180deg,#FFE08A,#F2A93B);box-shadow:0 3px 0 #9A6418}
-.tr-n.tr-cur{background:linear-gradient(180deg,#FF7A45,#E1251B);color:#fff;
-  box-shadow:0 7px 0 #8E130D,0 0 0 8px rgba(255,122,69,.28),0 0 0 16px rgba(255,122,69,.14),0 16px 24px rgba(0,0,0,.4)}
-.tr-n.tr-cur .tr-gl{width:34px;height:34px}
-.tr-n.tr-cur::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid rgba(255,122,69,.55);pointer-events:none;animation:tr-pulse 2.2s ease-out infinite}
-.tr-n.tr-cur.run{box-shadow:0 7px 0 #8E130D,0 0 0 5px #FFE08A,0 0 0 14px rgba(255,122,69,.22),0 16px 24px rgba(0,0,0,.4)}
-@keyframes tr-pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.45);opacity:0}}
-.tr-n.tr-camp{background:radial-gradient(#93614A,#6E4334);box-shadow:0 0 0 3px rgba(255,200,87,.55),0 8px 16px rgba(0,0,0,.3)}
-.tr-n.tr-camp.hit{background:radial-gradient(#FFD979,#E0962F);box-shadow:0 0 0 3px #FFC857,0 0 18px rgba(255,200,87,.5),0 8px 16px rgba(0,0,0,.3)}
-.tr-tent{width:38px;height:38px;display:block}
-.tr-n.tr-post{background:#3A2A22;color:#F7EEDD;box-shadow:0 4px 0 #17110E}
-.tr-n.tr-post svg{width:20px;height:20px;display:block}
 .tr-lab{display:block;min-width:0;max-width:100%;padding:6px 10px;border-radius:12px;background:rgba(26,18,15,.84);color:#F4ECE1;
   font-size:13px;font-weight:500;line-height:1.25;text-align:left}
-.tr-row.l .tr-lab{text-align:right}
 .tr-lab b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr-lab span{display:block;font-size:11px;font-weight:400;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr-lab .late{display:inline;color:#FF8A7A;opacity:1}
 .tr-lab.dn{opacity:.88}
-.tr-lab.st{font-size:12px;opacity:.85}
-.tr-lab.cur b{font-weight:600}
-.tr-lab.cur span{color:#FFB08A;opacity:1}
-.tr-lab.cp{border:1.5px solid rgba(255,200,87,.55)}
-.tr-lab.cp b{color:#FFC857;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
-.tr-lab.cp span{white-space:normal}
-.tr-lab.cp.hit{border-color:#FFC857;background:rgba(58,38,12,.92)}
-.tr-lab.sum b{font-size:15px;font-weight:600}
-.tr-lab.sum.gold{background:linear-gradient(180deg,#FFE08A,#F2A93B);color:#3A2408}
 .tr-card{position:relative;flex:1;min-width:0;padding:11px 14px 14px;border-radius:18px;background:#F7EEDD;color:#2A1F1A;text-align:left;
   box-shadow:0 6px 0 #B9A68A,0 14px 24px rgba(0,0,0,.35)}
 .tr-card::before{content:"";position:absolute;left:-9px;top:calc(50% - 10px);border:10px solid transparent;border-right-color:#F7EEDD;border-left:0}
@@ -1442,15 +1284,9 @@ button.tr-n:active{transform:translateY(2px)}
 .tr-link.on{color:#2A1F1A}
 .tr-panels{position:relative;z-index:2;margin:0 12px 12px;padding:10px 12px;border-radius:18px;background:#2A201A;box-shadow:0 3px 0 #17110E}
 .tr-note{font-size:12.5px;line-height:1.5;white-space:pre-wrap;color:var(--text)}
-.tr-emptyc{position:relative;margin:10px 24px;padding:14px 16px;border-radius:18px;background:#F7EEDD;color:#2A1F1A;font-size:14px;font-weight:500;
-  line-height:1.4;text-align:center;box-shadow:0 5px 0 #B9A68A}
 .tr-pop{animation:tr-pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes tr-pop{0%{transform:scale(.5)}55%{transform:scale(1.3)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion: reduce){.tr-n.tr-cur::after,.tr-pop{animation:none}}
-.tr-base{padding-top:18px}
-.tr-baseh{display:flex;align-items:center;gap:8px;margin:0 4px 12px;font-size:20px;font-weight:700;color:#F4ECE1}
-.tr-baseh .tr-tent{width:26px;height:26px}
-.tr-week .g-week{margin-top:0;padding-top:2px;border-top:0}
+@media (prefers-reduced-motion: reduce){.tr-pop{animation:none}}
 /* ===== Basecamp — desktop look (2026-12-17) =====
    The laptop layout joins the phone's Trail world: a dusk mountain panorama behind the page head, a wooden
    sidebar with the streak/level up top and colored icon tiles, a faint topo-map floor, and the day strip drawn as
@@ -1513,24 +1349,8 @@ button.tr-n:active{transform:translateY(2px)}
   /* cards: chunkier, warmer */
   main.desk .card{border-radius:22px;box-shadow:0 4px 0 #100B09,0 14px 30px -18px rgba(0,0,0,.7)}
   main.desk .card h2{font-size:16px;color:#F4ECE1}
-  .hero-card{background:var(--grain),radial-gradient(520px 200px at 0% 0%,rgba(255,122,69,.13),transparent 70%),#2A201A!important;border:0}
-  .hero-card .htext{border-left:2px dashed rgba(244,236,225,.12)}
-  .hero-card .hnext{font-size:19px}
 
   /* day strip: the day as a trail */
-  .ds-lane{height:36px;border-radius:18px;background:#1C1512;box-shadow:inset 0 2px 0 rgba(0,0,0,.35)}
-  .ds-lane::after{content:'';position:absolute;left:14px;right:14px;top:50%;border-top:2px dashed rgba(244,236,225,.07);pointer-events:none}
-  .ds-lane::before{font-family:'Fredoka',sans-serif;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:rgba(244,236,225,.55)}
-  .ds-b{top:4px;bottom:4px;border-radius:9px;border-left:0;padding:0 9px;line-height:28px;font-size:12px;font-weight:600;color:#1B1512;
-    background:var(--c);box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 -2px 0 rgba(0,0,0,.14)}
-  .ds-b.tent{border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 18%,#1C1512);color:#F4ECE1;opacity:1;line-height:24px;box-shadow:none}
-  .ds-b:hover{filter:brightness(1.08);transform:translateY(-1px)}
-  .ds-past{border-radius:18px 0 0 18px;background:repeating-linear-gradient(135deg,rgba(21,18,16,.38) 0 5px,rgba(21,18,16,.26) 5px 10px)}
-  .ds-now{width:3px;margin-left:-1.5px;background:#FF7A45;box-shadow:0 0 0 2px rgba(21,18,16,.6)}
-  .ds-now::before{top:-9px;left:-6.5px;width:16px;height:16px;background:#F4ECE1;border:3.5px solid #FF6A3D;box-sizing:border-box;box-shadow:0 2px 0 rgba(0,0,0,.45)}
-  .ds-hours span{font-family:'Fredoka',sans-serif;font-size:11.5px;color:rgba(244,236,225,.5)}
-  .ds-tick{background:rgba(244,236,225,.04)}
-  .ds-empty{font-family:'Fredoka',sans-serif;font-size:12.5px;line-height:36px}
 
   /* command bar: a chunky pill, no glass */
   #addbar .inner{background:#2A201A;border:0;border-radius:22px;padding:8px;backdrop-filter:none;-webkit-backdrop-filter:none;
@@ -1538,6 +1358,151 @@ button.tr-n:active{transform:translateY(2px)}
   #addrow input{font-family:'Fredoka',sans-serif;font-size:16px}
 }
 @media (min-width:1024px) and (prefers-reduced-motion: reduce){.bc-sun{animation:none}.bc-ic,nav .bc-player{transition:none}}
+/* ===== TODAY remodel (2026-12-25): five blocks. Everything is scoped to main[data-view="today"]; classes td- ===== */
+main[data-view="today"] .td-top{position:relative;margin:0 -12px;padding:12px 12px 8px;overflow:hidden}
+main[data-view="today"] .td-stats{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:22px;background:#1A120F;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+main[data-view="today"] .td-stat{min-width:0;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:18px;color:#F4ECE1}
+main[data-view="today"] .td-stat:active{background:#2A201A}
+main[data-view="today"] .td-stat b{display:flex;align-items:baseline;font-size:20px;font-weight:700;line-height:1;white-space:nowrap}
+main[data-view="today"] .td-stat b small{font-size:12px;font-weight:500;opacity:.6;margin-left:1px}
+main[data-view="today"] .td-stat b svg{width:14px;height:18px;margin-right:4px;align-self:center}
+main[data-view="today"] .td-stat span{font-size:12px;line-height:1;color:rgba(244,236,225,.65)}
+main[data-view="today"] .td-stat.good b{color:#86EFAC}
+main[data-view="today"] .td-stat.warn b{color:#FFC857}
+main[data-view="today"] .td-stat.bad b{color:#FF8A7A}
+/* now */
+main[data-view="today"] .td-now{position:relative;margin:2px 0 18px}
+main[data-view="today"] .td-card{padding:13px 14px 14px;margin-bottom:16px}
+main[data-view="today"] .td-card::before{content:none}
+main[data-view="today"] .td-card.run{box-shadow:0 6px 0 #B9A68A,0 0 0 3px #FF6A3D,0 14px 24px rgba(0,0,0,.35)}
+main[data-view="today"] .td-card em{font-size:12px;letter-spacing:0;text-transform:none}
+main[data-view="today"] .tr-card em,main[data-view="today"] .tr-link:not(.on){color:#8F3F12}
+main[data-view="today"] .td-card em::first-letter{text-transform:uppercase}
+main[data-view="today"] .td-card h4{font-size:20px;margin:2px 0 4px}
+main[data-view="today"] .td-card p{font-size:13px;margin:0 0 12px}
+main[data-view="today"] .td-card h4:last-child{margin-bottom:0}
+main[data-view="today"] .td-card .tr-go{width:100%;height:50px;font-size:17px}
+main[data-view="today"] .td-clock{font-size:42px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+main[data-view="today"] .td-clock small{font-size:13px;font-weight:500;color:#6B5645;margin-left:8px}
+main[data-view="today"] .td-two,main[data-view="today"] .td-three{display:flex;gap:10px;margin-top:12px}
+main[data-view="today"] .td-two>*,main[data-view="today"] .td-three>*{flex:1 1 0;min-width:0}
+main[data-view="today"] .td-done,main[data-view="today"] .td-not{height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:600;white-space:nowrap}
+main[data-view="today"] .run .td-done{height:50px}
+main[data-view="today"] .td-done{background:linear-gradient(180deg,#FFE08A,#F2A93B);color:#5A3A08;box-shadow:0 4px 0 #9A6418}
+main[data-view="today"] .td-done .tr-gl{width:18px;height:18px}
+main[data-view="today"] .td-not{background:#E3D3BA;color:#5B4838;box-shadow:0 4px 0 #A8947A}
+main[data-view="today"] .td-not.arm,main[data-view="today"] .btn.arm{background:#E1251B!important;color:#fff;box-shadow:0 4px 0 #8E130D}
+main[data-view="today"] .td-done:active,main[data-view="today"] .td-not:active{transform:translateY(2px)}
+main[data-view="today"] .td-done:disabled{opacity:.55;transform:none;box-shadow:none;cursor:default}
+main[data-view="today"] .td-card #camLine,main[data-view="today"] .td-card #camLine .dim{color:#6B5645}
+main[data-view="today"] .td-card #camLine span[style*="color"]{filter:brightness(.55)}
+main[data-view="today"] .td-card #camLine a{padding:12px 0}
+main[data-view="today"] .td-now .tr-panels{margin:0 0 14px}
+main[data-view="today"] .td-line{display:flex;align-items:center;gap:10px;min-height:52px;margin-bottom:8px;padding:4px 4px 4px 14px;border-radius:16px;background:#2A201A;font-size:14px;line-height:1.3}
+main[data-view="today"] .td-line span{flex:1;min-width:0;overflow-wrap:anywhere}
+main[data-view="today"] .td-line.bad{color:#FF8A7A}
+main[data-view="today"] .td-line.warn{color:#FFC857}
+main[data-view="today"] .td-line .btn{flex:0 0 auto;min-height:44px;white-space:nowrap}
+main[data-view="today"] .td-line .btn:not(.primary){background:#3A2C24}
+main[data-view="today"] .td-energy{display:flex;gap:8px;margin-top:10px}
+main[data-view="today"] .td-energy button{flex:1;height:46px;border-radius:14px;background:#2A201A;color:var(--c);font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--c),0 3px 0 #17110E}
+main[data-view="today"] .td-ask{display:flex;align-items:center;gap:8px;margin-top:10px}
+main[data-view="today"] .td-ask b{font-size:13px}
+main[data-view="today"] .td-ask input{flex:1;min-width:0;height:46px;font-size:16px;padding:0 12px;color:var(--text)}
+main[data-view="today"] .td-ask .btn{flex:0 0 auto;height:46px;padding:0 14px}
+/* lists */
+main[data-view="today"] .td-sub{margin:12px 2px 6px;font-size:13px;font-weight:600;color:rgba(244,236,225,.65)}
+main[data-view="today"] .td-sub.bad{color:#FF8A7A}
+main[data-view="today"] .td-sub.warn{color:#FFC857}
+main[data-view="today"] .td-none,main[data-view="today"] .td-msg{padding:4px 2px;font-size:14px;color:rgba(244,236,225,.65)}
+main[data-view="today"] .td-more{display:block;width:100%;min-height:44px;margin-top:10px;font-size:14px}
+main[data-view="today"] .card .trow,main[data-view="today"] .td-mail{background:#33271F}
+main[data-view="today"] .td-cant .td-sub:first-of-type{margin-top:0}
+main[data-view="today"] .td-cant .card{background:#33271F;border-color:var(--done);border-radius:18px;box-shadow:0 3px 0 #17110E}
+main[data-view="today"] .td-cant .card .btn{min-height:44px;flex:1}
+main[data-view="today"] .td-mail{border-radius:18px;padding:4px 12px 14px;margin-bottom:9px;box-shadow:0 3px 0 #17110E}
+main[data-view="today"] .td-mt{display:block;width:100%;min-height:44px;padding:6px 0;text-align:left;font-size:15px;font-weight:500;line-height:1.3;color:var(--text);overflow-wrap:anywhere}
+main[data-view="today"] .td-mt small{display:block;margin-top:3px;font-size:12px;font-weight:400;color:rgba(244,236,225,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main[data-view="today"] .td-three{gap:8px;margin-top:4px}
+main[data-view="today"] .td-three .btn{min-height:44px;padding:0 6px;white-space:nowrap}
+main[data-view="today"] .td-cant .tmeta{gap:2px 10px}
+main[data-view="today"] .td-cant .tmeta>span:not([onclick]){background:none;padding:2px 0}
+main[data-view="today"] .td-cant .td-at{color:#F4ECE1;font-weight:600}
+main[data-view="today"] .tname,main[data-view="today"] .td-card p,main[data-view="today"] .td-card em,main[data-view="today"] .tr-card p{overflow-wrap:anywhere}
+main[data-view="today"] .tmeta>span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+main[data-view="today"] .tmeta>span[onclick]{position:relative}
+main[data-view="today"] .tmeta>span[style*="--dim"]{color:rgba(244,236,225,.75)!important}
+main[data-view="today"] .tmeta>span[onclick]::after{content:"";position:absolute;inset:-11px -4px}
+main[data-view="today"] .td-ev{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin-bottom:9px;padding:8px 12px;border-radius:18px;background:#33271F;box-shadow:0 3px 0 #17110E;text-align:left;font-size:15px;font-weight:500;line-height:1.3;color:var(--text)}
+main[data-view="today"] .td-ev b{flex:0 0 auto;min-width:44px;font-weight:600;font-size:13px;color:#FFC857}
+main[data-view="today"] .td-ev span{flex:1;min-width:0;overflow-wrap:anywhere}
+main[data-view="today"] .td-mores{display:flex;gap:8px}
+main[data-view="today"] .td-mores .td-more{flex:1 1 0;min-width:0}
+/* a task row inside a card: title beside the buttons, chips and open panels under them at full width */
+main[data-view="today"] .card .trow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:10px;row-gap:0;align-items:center}
+main[data-view="today"] .card .tbody{display:contents}
+main[data-view="today"] .card .trow>button{grid-row:1}
+main[data-view="today"] .card .tname{grid-area:1/2}
+main[data-view="today"] .card .tmeta{grid-area:2/2/3/-1;margin-top:4px}
+main[data-view="today"] .card .tbody>div:nth-child(n+3){grid-column:1/-1}
+/* day */
+main[data-view="today"] .td-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+main[data-view="today"] .td-head h2{flex:1;margin:0}
+main[data-view="today"] .td-load{margin-bottom:8px;font-size:13px;color:rgba(244,236,225,.65)}
+main[data-view="today"] .td-load.over{color:#FF8A7A;font-weight:600}
+main[data-view="today"] .td-load span{display:block;font-weight:400}
+main[data-view="today"] .td-day .td-ask{margin:0 0 12px}
+main[data-view="today"] .td-day .evrow{background:none;border:0;box-shadow:none;border-radius:0;margin:0;padding:7px 2px;font-size:14px;border-top:1px solid rgba(244,236,225,.07)}
+main[data-view="today"] .td-day .evrow .mono{flex:0 0 86px;font-size:13px}
+main[data-view="today"] .td-day .evrow span:last-child{min-width:0;overflow-wrap:anywhere}
+main[data-view="today"] .td-day .evrow[onclick]{cursor:pointer}
+main[data-view="today"] .evrow:focus-visible,main[data-view="today"] .td-ev:focus-visible{outline:2px solid #FFC857;outline-offset:2px}
+main[data-view="today"] .td-day .evrow.past{opacity:.5}
+main[data-view="today"] .ds{padding:0 0 12px 38px}
+main[data-view="today"] .ds-in{position:relative}
+main[data-view="today"] .ds-hours{position:relative;height:18px}
+main[data-view="today"] .ds-hours span{position:absolute;transform:translateX(-50%);font-size:11.5px;color:rgba(244,236,225,.55);white-space:nowrap}
+main[data-view="today"] .ds-lane{position:relative;height:20px;margin-bottom:5px;border-radius:10px;background:#1C1512;box-shadow:inset 0 2px 0 rgba(0,0,0,.35)}
+main[data-view="today"] .ds-lane::before{content:attr(data-l);position:absolute;left:-38px;top:50%;transform:translateY(-50%);font-size:12px;color:rgba(244,236,225,.55)}
+main[data-view="today"] .ds-b{position:absolute;top:3px;bottom:3px;min-width:4px;border-radius:5px;background:var(--c)}
+main[data-view="today"] .ds-b.tent{border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 22%,#1C1512)}
+main[data-view="today"] .ds-now{position:absolute;top:16px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:#FF7A45;box-shadow:0 0 0 2px rgba(21,18,16,.6)}
+/* phone */
+@media (max-width:1023px){
+  main[data-view="today"] .tr-scene{margin-bottom:18px;padding:16px 0 14px;min-height:0}
+  main[data-view="today"] .tr-rows{padding:0 12px}
+  main[data-view="today"] .tr-rows .td-sub{position:relative;width:max-content;max-width:100%;margin:10px 0 4px;padding:6px 10px;border-radius:12px;background:rgba(26,18,15,.84);color:#F4ECE1}
+  main[data-view="today"] .tr-rows h2{margin:0 4px 2px;font-size:17px;font-weight:600}
+  main[data-view="today"] .tr-row{margin:0 -12px}
+  main[data-view="today"] .tr-lab{min-height:44px;font-size:14.5px}
+  main[data-view="today"] .tr-lab b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+  main[data-view="today"] .tr-lab span{font-size:12px}
+  main[data-view="today"] .tr-panels{margin:0 0 12px}
+  main[data-view="today"] .tr-ok,main[data-view="today"] .tr-x{min-width:44px;height:44px}
+  main[data-view="today"] .tr-go{height:46px}
+  main[data-view="today"] .tr-link{min-width:44px;min-height:44px;padding:0 6px}
+  main[data-view="today"] .tr-links{margin:4px 0 -10px -6px;gap:10px}
+  main[data-view="today"] .trow{padding:10px}
+  main[data-view="today"] .tstart{width:44px;height:44px;margin-left:0}
+  main[data-view="today"] .tcancel{min-width:44px;height:44px;margin:0 -6px;border-radius:22px}
+  main[data-view="today"] .td-head .btn{min-height:44px;padding:0 14px}
+  main[data-view="today"] .td-day .evrow[onclick]{min-height:44px;align-items:center}
+}
+/* laptop: stats across, now + up next wide, can't miss + day beside them; the page scrolls as one */
+@media (min-width:1024px){
+  main[data-view="today"] .td-wrap{max-width:1320px;margin:0 auto}
+  main[data-view="today"] .td-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+  main[data-view="today"] .td-col{min-width:0}
+  main[data-view="today"] .td-stats{gap:8px;padding:8px;margin-bottom:18px;background:#2A201A;box-shadow:0 4px 0 #100B09}
+  main[data-view="today"] .td-stat{height:64px}
+  main[data-view="today"] .td-stat b{font-size:26px}
+  main[data-view="today"] .td-stat b small{font-size:14px}
+  main[data-view="today"] .td-stat span{font-size:13px}
+  main[data-view="today"] .td-stat:hover{background:#33271F}
+  main[data-view="today"] .td-card{padding:18px 20px 20px;border-radius:22px}
+  main[data-view="today"] .td-card h4{font-size:24px}
+}
+@media (min-width:1280px){main[data-view="today"] .td-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}}
 </style>
 </head>
 <body>
@@ -1703,7 +1668,6 @@ const G_XPCOLS = ['#C9D69A', '#8FA860', '#E9F0C9', '#ffffff', '#F2D08B'];
 const TR_PLAY_SVG = '<svg class="tr-gl" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.9l10.5-6.5a1 1 0 0 0 0-1.7L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg>';
 const TR_STOP_SVG = '<svg class="tr-gl" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
 const TR_CHECK_SVG = '<svg class="tr-gl" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const TR_TENT_SVG = '<svg class="tr-tent" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 34 L20 6 L36 34Z" fill="#F7EEDD"/><path d="M20 6 L27 34 L13 34Z" fill="#5A3529"/><path d="M20 6 V2" stroke="#F7EEDD" stroke-width="2" stroke-linecap="round"/></svg>';
 const NV_ICONS = {
   today: '<path d="M3 19l6-10 4 6 2-3 6 7z"/>',
   tasks: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/>',
@@ -1880,27 +1844,15 @@ function gameAfterRender(){
 }
 /* --- trophies --- */
 function gameTroTitle(f, tier){ return `${(+tier).toLocaleString()} ${esc(f.unit || '')}`; }
-function gameTrophiesCardHTML(){
-  const G = S.game; if (!G || !Array.isArray(G.trophies) || !G.trophies.length) return '';
-  const fams = G.trophies, n = fams.reduce((s, f) => s + (f.earned || []).length, 0);
-  const ratio = f => (+f.cur || 0) / Math.max(+f.next || 1, 1);
-  const locked = fams.filter(f => f.next != null).sort((a, b) => ratio(b) - ratio(a)).map(f =>
-    `<div class="g-tro g-lock"><div class="g-med">${G_ICON[f.id] || '★'}</div><b>${gameTroTitle(f, f.next)}</b><span>${Math.max(0, f.next - f.cur).toLocaleString()} to go</span><div class="g-bar"><i style="width:${gamePct(ratio(f) * 100).toFixed(1)}%"></i></div></div>`).join('');
-  const earned = fams.filter(f => (f.earned || []).length).map(f =>
-    `<div class="g-tro"><div class="g-med">${G_ICON[f.id] || '★'}</div><b>${gameTroTitle(f, Math.max(...f.earned))}</b><span>earned</span></div>`).join('');
-  return `<div class="card"><h2 style="display:flex;justify-content:space-between;align-items:center"><span>Trophies</span><button type="button" class="g-all" onclick="openGameSheet()">${n} earned · all ›</button></h2>
-    <div class="g-trophies noswipe">${locked}${earned}</div></div>`;
-}
 /* --- game sheet --- */
 function openGameSheet(){ S.gameSheet = true; render(); }
 function closeGameSheet(){ S.gameSheet = false; render(); }
 function gameSheetHTML(){
   const G = S.game;
   const close = `onclick="if(event.target===this){closeGameSheet()}"`;
-  if (!G) return `<div class="overlay" ${close}><div class="sheet"><h2>Level and trophies</h2><div class="dim">Loading.</div>
-    <button class="btn" style="width:100%;margin-top:14px" onclick="closeGameSheet()">Close</button></div></div>`;
+  if (!G) return `<div class="overlay" ${close}><div class="sheet"><h2>Score and streak</h2>${rMeter() || '<div class="dim">No score loaded.</div>'}${energyBarHTML()}
+    <button class="btn" style="width:100%;min-height:44px;margin-top:14px" onclick="closeGameSheet()">Close</button></div></div>`;
   const T = G.totals || {}, R = G.rates || {};
-  const lsize = +G.level_size || 1;
   const stat = (v, l) => `<div><b>${(+v || 0).toLocaleString()}</b><span>${l}</span></div>`;
   const rate = (l, v) => v != null ? `<div><span>${l}</span><b>+${v} XP</b></div>` : '';
   const fams = (G.trophies || []).map(f => {
@@ -1909,12 +1861,10 @@ function gameSheetHTML(){
     return `<div class="g-fam"><h4>${esc(f.name || f.id)} <span class="dim mono" style="font-weight:400;font-size:11px">· ${(+f.cur || 0).toLocaleString()} ${esc(f.unit || '')}</span></h4><div class="g-meds">${meds}${nxt}</div></div>`;
   }).join('');
   return `<div class="overlay" ${close}><div class="sheet">
-    <h2>Level and trophies</h2>
-    <div class="g-shtop"><div class="g-hex">${G.level}</div>
-      <div style="flex:1;min-width:0"><div class="g-ttl2">Level ${G.level} · ${esc(G.rank || '')}</div>
-        <div class="g-sub">${(+G.xp || 0).toLocaleString()} XP total${G.next_rank ? ` · next rank: ${esc(G.next_rank.name)} at level ${G.next_rank.level}` : ''}</div>
-        <div class="g-xpbar"><i style="width:${gamePct((+G.level_xp || 0) / lsize * 100).toFixed(1)}%"></i></div>
-        <div class="g-xpnum"><b>${(+G.level_xp || 0).toLocaleString()}</b> / ${lsize.toLocaleString()} XP</div></div></div>
+    <h2>Score, streak, level</h2>
+    ${gameHeroHTML()}
+    <div class="dim" style="font-size:13px;margin-bottom:12px">${(+G.xp || 0).toLocaleString()} XP total${G.next_rank ? ` · ${esc(G.next_rank.name)} at level ${G.next_rank.level}` : ''}</div>
+    ${energyBarHTML()}
     <label>Totals</label>
     <div class="g-stats">${stat(T.tasks, 'tasks done')}${stat(Math.floor((+T.focus_min || 0) / 60), 'focus hours')}${stat(T.hit_days, 'days at 70+')}${stat(T.perfect_days, 'perfect days')}${stat(G.best_streak, 'best streak')}</div>
     <label>How XP works</label>
@@ -2175,6 +2125,11 @@ function ensureViewData(v){
   if (!g || !S._loadedOnce || !LD.everFull) return;
   if (!LD.at[g] || LD.stale.has(g) || Date.now() - LD.at[g] > (g === 'jobs' ? 60e3 : 120e3)) loadAll({__groups: [g]});
 }
+/* which of the lists TODAY is built from failed on their last read: an empty list then says so instead of "nothing due" */
+function noteLoadErrors(w){
+  S._loadErr = S._loadErr || {};
+  [['tasks', w[0]], ['events', w[6]], ['plan', w[10]]].forEach(([k, r]) => { if (r && !r.skipped) S._loadErr[k] = !!r.error; });
+}
 async function loadPass(){
   // Never read while a write is in flight: the snapshot would predate the commit. Also keep the old
   // small grace period for a write that is about to be sent (S.lastWrite stamped, request not yet out).
@@ -2277,6 +2232,7 @@ async function loadPass(){
   Q2G.forEach((g, i) => { if (!has(g)) Q2[i] = SKIP; });
   LD.queries += Q.concat(Q2).filter(q => q !== SKIP).length;
   const W1 = await Promise.all(Q);
+  noteLoadErrors(W1);
   if (seq === loadAll._seq && !S._loadedOnce && hard && !W1.some(r => r && r.error && isServerHiccup(r.error))) {
     // cold start: paint TODAY from the critical wave right away; the full pass below re-applies everything
     const [t1, g1, gl1, b1, dl1, cd1, ev1, fz1, fs1, cr1, pb1, st1] = W1;
@@ -2484,7 +2440,7 @@ let rtChannel = null, rtTimer = null;
 function uiBusy(){
   const a = document.activeElement;   // typing anywhere in the app counts as busy — a rebuild would eat the keyboard
   const typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest && a.closest('#main,#sheetroot,#addbar');
-  return !!(typing || S.editing || S.sending || S.sheet || S.planEditMode || S.brewEdit || S.caffPick || S.bagEdit || S.pbSheet || S.evSheet || S.dropAsk || S.clockAsk || PDrag || S.qDrag || S.gameSheet);
+  return !!(typing || S.editing || S.sending || S.sheet || S.planEditMode || S.brewEdit || S.caffPick || S.bagEdit || S.pbSheet || S.evSheet || S.dropAsk || (S.clockAsk && document.getElementById('clockLabel')) || PDrag || S.qDrag || S.gameSheet || S.statSheet);
 }
 function uiScrolling(){ return Date.now() - Math.max(S._gsAt || 0, S._msAt || 0) < 1200; }
 /* background refresh that arrives while the user is busy: remember it, replay when free */
@@ -2981,14 +2937,25 @@ const VIEWS = [['today','TODAY'],['tasks','TASKS'],['brief','BRIEF'],['cal','CAL
 /* Trail UI (2026-12-14): the phone shows four places in a floating bottom nav; every other tab opens from MORE.
    The desktop sidebar keeps the full list (navDeskHTML leaves 'more' out). */
 const NAV_MAIN = ['today', 'tasks', 'cal', 'more'];
-if (!VIEWS.some(v => v[0] === S.view)) S.view = 'today';   // a remembered tab that no longer exists (YC, removed 2026-12-01) opens TODAY
-function setView(v){ S.view = v; S.editing = null; localStorage.setItem('view', v); render(); ensureViewData(v); }
+/* tabs out of the sidebar, the phone nav, MORE and the swipe order. Delete a name to bring its tab back; its data still loads. */
+const HIDDEN_TABS = ['quests', 'explore', 'cards'];
+const tabHidden = v => HIDDEN_TABS.includes(v);
+if (tabHidden(S.view) || !VIEWS.some(v => v[0] === S.view)) S.view = 'today';   // a remembered tab that no longer exists (YC, removed 2026-12-01) opens TODAY
+function setView(v){ if (tabHidden(v)) v = 'today'; S.view = v; S.editing = null; S.statSheet = null; localStorage.setItem('view', v); render(); ensureViewData(v); }
+/* how often each tab is opened, per day: {day: {tab: n}}. This device only, last 60 days, not shown anywhere yet */
+function countTabOpen(v){
+  try {
+    const all = JSON.parse(localStorage.getItem('tabOpens') || '{}') || {}, d = todayISO();
+    all[d] = all[d] || {}; all[d][v] = (all[d][v] || 0) + 1;
+    Object.keys(all).sort().slice(0, -60).forEach(k => { delete all[k]; });
+    localStorage.setItem('tabOpens', JSON.stringify(all));
+  } catch (e) {}
+}
 function jumpTo(id){
   const el = document.getElementById(id); if (!el) return;
   const main = document.getElementById('main');
-  const top = el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - (isDesk() ? 44 : 104);   // 44 = old sticky pill bar · 104 = the Trail HUD + signs block on the phone
+  const top = el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - (isDesk() ? 44 : 104);
   main.scrollTo({top: Math.max(0, top), behavior: 'smooth'});
-  document.querySelectorAll('.jump button').forEach(b => b.classList.toggle('on', b.getAttribute('onclick').includes(`'${id}'`)));
 }
 function setFilt(f){ S.filt = f; localStorage.setItem('filt', f); render(); }
 
@@ -3022,7 +2989,6 @@ function render(){
   // Switching tabs is a different view → falls through to a natural top reset.
   const sameView = (render._lastView === S.view);
   const savedScroll = sameView ? main.scrollTop : 0;
-  const savedCols = sameView ? [...main.querySelectorAll('.dash-col, .dash-r')].map(e => e.scrollTop) : [];   // TODAY laptop columns scroll on their own
   // Trail UI (2026-12-14): on the phone every view but TODAY (own HUD) and CHAT (full height) opens under a page head.
   // The body is built first, then the head goes in front of it, so the post-render steps below still find their elements.
   const hd = (title, sub, opts) => desk ? '' : pageHeadHTML(title, sub, opts);
@@ -3044,11 +3010,11 @@ function render(){
   if (S.view === 'chat')    { main.innerHTML = (desk ? '' : `<div class="pg-slim"><button type="button" class="pg-back" onclick="setView('more')">‹ More</button></div>`) + rChat(); const cl = document.getElementById('chatlog'); if (cl) cl.scrollTop = cl.scrollHeight; }
   if (S.view === 'settings') { const b = rSettings(); main.innerHTML = back('settings') + b; }
   if (S.view === 'more')    { const b = rMore(); main.innerHTML = hd('More', 'Everything else lives here') + b; }
+  if (!sameView) countTabOpen(S.view);
   render._lastView = S.view;
   deskLayout(main);
   if (sameView) main.scrollTop = savedScroll;
-  else main.scrollTop = 0;   // a new tab opens at its top (the Trail then places itself in trailAfterRender); it used to inherit the last tab's offset
-  if (sameView && savedCols.length) [...main.querySelectorAll('.dash-col, .dash-r')].forEach((e, i) => { if (savedCols[i]) e.scrollTop = savedCols[i]; });
+  else main.scrollTop = 0;   // a new tab opens at its top; it used to inherit the last tab's offset
   // desktop: the command bar on TODAY / TASKS as before · phone: the "+" in the nav opens it on any view (S.addOpen)
   document.getElementById('addbar').classList.toggle('hidden', desk ? (!(S.view === 'today' || S.view === 'tasks') || !!S.sheet) : (!S.addOpen || !!S.sheet));
   // New-task sheet: every chip tap re-renders the sheet, which used to reset its
@@ -3058,7 +3024,7 @@ function render(){
   const oldSheetEl = document.querySelector('#sheetroot .sheet');
   const sheetScroll = oldSheetEl ? oldSheetEl.scrollTop : 0;
   if (oldSheetEl && oldSheetEl.contains(document.activeElement)) { try { document.activeElement.blur(); window.scrollTo(0, 0); } catch (_e) {} }
-  document.getElementById('sheetroot').innerHTML = S.gameSheet ? gameSheetHTML() : S.dropAsk ? dropAskHTML() : S.caffPick ? caffSheetHTML() : S.bagEdit ? bagSheetHTML() : S.pbSheet ? pbSheetHTML() : S.evSheet ? evSheetHTML() : sheetHTML();
+  document.getElementById('sheetroot').innerHTML = S.gameSheet ? gameSheetHTML() : S.statSheet ? statSheetHTML() : S.dropAsk ? dropAskHTML() : S.caffPick ? caffSheetHTML() : S.bagEdit ? bagSheetHTML() : S.pbSheet ? pbSheetHTML() : S.evSheet ? evSheetHTML() : sheetHTML();
   const newSheetEl = document.querySelector('#sheetroot .sheet');
   if (newSheetEl && sheetScroll) newSheetEl.scrollTop = sheetScroll;
   // 24h grids open scrolled to 6 AM; keep the user's grid scroll across re-renders
@@ -3069,7 +3035,7 @@ function render(){
     else gw.scrollTop = S._gsPos ?? (+gw.dataset.h6 || 0);
   } else { S._gsKey = null; }
   if (!sameView && desk) document.querySelector('nav button.on')?.scrollIntoView({block: 'nearest', inline: 'center'});
-  trailAfterRender(!sameView);   // phone TODAY: draw the path, place the scroll (no-op when the trail is not on screen)
+  trailAfterRender(!sameView);   // phone TODAY: draw the path (no-op when the trail is not on screen)
   gameAfterRender();
 }
 
@@ -3189,7 +3155,7 @@ function render(){
       slideTo(NAV_MAIN[ni], dx < 0 ? 1 : -1);
       return;
     }
-    const DV = VIEWS.filter(v => v[0] !== 'more');
+    const DV = VIEWS.filter(v => v[0] !== 'more' && !tabHidden(v[0]));
     const i = DV.findIndex(v => v[0] === S.view);
     const ni = i + (dx < 0 ? 1 : -1);
     if (i < 0 || ni < 0 || ni >= DV.length) { snapBack(); return; }
@@ -3236,7 +3202,6 @@ function chipsHTML(){
     return `<button class="${on ? 'on' : ''}" style="${on ? 'background:' + bg + ';border-color:' + bg : ''}" onclick="setFilt('${f}')">${f === 'ALL' || on ? '' : `<i class="tr-edot" style="background:${ENERGY[f].hex}"></i>`}${titleCase(f)}</button>`;
   }).join('') + `</div>`;
 }
-function applyFilt(list){ return S.filt === 'ALL' ? list : list.filter(t => t.energy === S.filt); }
 
 function taskRowHTML(t){
   const en = ENERGY[t.energy] || {};
@@ -3454,7 +3419,7 @@ function startHereNow(todays){
   const n = new Date(); const nowM = n.getHours() * 60 + n.getMinutes();
   const fmt = m => { const h = Math.floor(m / 60) % 24, mm = String(m % 60).padStart(2, '0'),
     h12 = h % 12 || 12; return `${h12}:${mm} ${h < 12 ? 'AM' : 'PM'}`; };
-  const blocks = (S.planBlocks || []).filter(b => b.date === todayISO() && b.kind === 'task')
+  const blocks = (S.planBlocks || []).filter(b => b.date === todayISO() && b.kind === 'task' && b.start_min != null)
     .sort((a, b) => a.start_min - b.start_min);
   for (const b of blocks){
     if (b.end_min <= nowM) continue;
@@ -3501,14 +3466,11 @@ async function dismissWaiting(id){
 }
 /* NL replan — "skipping the gym, push everything back" → edge fn `replan` →
    bounded intent → lifeos_apply_replan (SQL does all scheduling) */
-function replanCardHTML(){
-  return `<div class="card"><h2>Replan in words</h2>
-    <div style="display:flex;gap:6px">
-      <input id="replanText" placeholder="e.g. skipping the gym, only have 2 hours" ${S.replanBusy ? 'disabled' : ''} value="${esc(S.replanDraft || '')}" oninput="S.replanDraft=this.value"
+function replanRowHTML(){
+  return `<div class="td-ask"><input id="replanText" placeholder="skipping the gym, only have 2 hours" ${S.replanBusy ? 'disabled' : ''} value="${esc(S.replanDraft || '')}" oninput="S.replanDraft=this.value"
         onkeydown="if(event.key==='Enter')doReplan()">
-      <button class="btn primary" style="flex:0 0 auto" ${S.replanBusy ? 'disabled' : ''} onclick="doReplan()">${S.replanBusy ? '…' : 'GO'}</button>
-    </div>
-    ${S.replanMsg ? `<div class="dim" style="font-size:12px;margin-top:8px">${esc(S.replanMsg)}</div>` : ''}</div>`;
+      <button class="btn primary" ${S.replanBusy ? 'disabled' : ''} onclick="doReplan()">${S.replanBusy ? '…' : 'Go'}</button></div>
+    ${S.replanMsg ? `<div class="td-msg">${esc(S.replanMsg)}</div>` : ''}`;
 }
 async function doReplan(){
   const el = document.getElementById('replanText');
@@ -3564,35 +3526,9 @@ function jobDueTag(t){
 function jobActionRows(list, pfx){
   return list.map(t => `<div style="margin-top:6px">${jobDueTag(t)}${taskRowHTML(t).replace('id="t-', `id="${pfx}-`)}</div>`).join('');
 }
-/* 2026-11-01: the pinned card became a STRIP. Rule unchanged — every open job action is
-   on TODAY — but only overdue / today / tomorrow rows are expanded; the rest sit behind
-   a count (tap to expand in place) so the stats + deck underneath stay reachable.
-   Full list, always expanded, lives at the top of JOBS. */
-function jobHuntCardHTML(jobs){
-  if (!jobs.length) return '';
-  const big = jobs.filter(isBigJob);
-  const now = jobs.filter(t => { const n = jobDueDays(t); return !big.includes(t) && n != null && n <= 1; });
-  const later = jobs.filter(t => !now.includes(t) && !big.includes(t));
-  const lbl = s => `<div class="mono dim" style="font-size:10px;letter-spacing:.08em;margin-top:8px">${s}</div>`;
-  const cnt = (f, lbl, col) => { const n = jobs.filter(f).length; return n ? `<span style="color:${col};font-weight:600">${n} ${lbl}</span>` : ''; };
-  const parts = [
-    cnt(t => jobDueDays(t) < 0, 'overdue', '#FF4D42'),
-    cnt(t => jobDueDays(t) === 0, 'today', '#FF7A5C'),
-    cnt(t => jobDueDays(t) === 1, 'tomorrow', '#FBBF24'),
-    cnt(t => { const n = jobDueDays(t); return n == null || n > 1; }, 'upcoming', '#A69B8D')
-  ].filter(Boolean).join('<span class="dim"> · </span>');
-  const open = !!S.jobsStripOpen;
-  const more = later.length ? `<button class="btn" style="width:100%;margin-top:8px;font-size:11px" onclick="S.jobsStripOpen=!S.jobsStripOpen;render()">${open ? '▾ hide' : '▸ show'} ${later.length} upcoming</button>` : '';
-  return `<div class="card jobstrip" id="sec-jobs" style="border:1px solid #FF7A5C66;padding-top:10px;padding-bottom:10px">
-    <h2 style="display:flex;align-items:center;gap:8px;margin-bottom:${big.length || now.length || open ? 4 : 0}px"><span>🎯 Jobs</span><span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis">${parts}</span>
-      <button class="btn" style="margin-left:auto;font-size:10px;padding:2px 8px;flex:0 0 auto" onclick="setView('jobs')">all →</button></h2>
-    ${big.length ? lbl(`INTERVIEWS · ${big.length}`) + jobActionRows(big, 'jh') : ''}${big.length && now.length ? lbl('DO NOW') : ''}${jobActionRows(now, 'jh')}${open ? jobActionRows(later, 'jh') : ''}${more}</div>`;
-}
-/* 2026-11-14 NEEDS YOU? strip (Skyler: email tasks "just don't have due dates and get hidden in the
-   tasks list… I won't see it if I don't look"). Rule: an email-born task is never undated AND unseen.
-   inbox-triage v7 dates what clearly needs him (+2d, "[due assumed]"); whatever is left undated shows
-   here until he answers it: Today · +2d · ✕ not mine (two-tap, feeds the triage's ignore list).
-   Newest first, 3 shown, the rest behind a count. Job actions stay in the Jobs strip. */
+/* 2026-11-14 NEEDS YOU? Rule: an email-born task is never undated AND unseen. inbox-triage v7 dates what clearly
+   needs an answer (+2d, "[due assumed]"); the newest two that are left undated sit in Can't miss, the rest are counted there until they are answered:
+   Today · +2d · not mine (two-tap, feeds the triage's ignore list). */
 function isNeedsYou(t){
   return !!t && t.status !== 'done' && t.bucket === 'active' && !t.due
     && /\[from email /.test(t.notes || '') && !isJobAction(t);
@@ -3612,107 +3548,329 @@ async function needsYouDue(id, days){
   toast(days === 0 ? '📌 On today' : `📅 Due in ${days} days`);
   render();
 }
-function needsYouCardHTML(list){
-  if (!list.length) return '';
-  const open = !!S.needsOpen, shown = open ? list : list.slice(0, 3), rest = list.length - shown.length;
-  const row = t => {
-    const armed = S._cancelArm === t.id, src = needsYouSrc(t);
-    return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line, rgba(255,255,255,.08))">
-      <div style="font-size:14px;line-height:1.3;cursor:pointer" onclick="S.editing = S.editing === '${t.id}' ? null : '${t.id}'; render()">${esc(t.title)}</div>
-      ${src ? `<div class="dim" style="font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(src)}</div>` : ''}
-      <div style="display:flex;gap:6px;margin-top:6px">
-        <button class="btn primary" style="flex:1;font-size:12px" onclick="needsYouDue('${t.id}',0)">Today</button>
-        <button class="btn" style="flex:1;font-size:12px" onclick="needsYouDue('${t.id}',2)">+2d</button>
-        <button class="btn" style="flex:1;font-size:12px${armed ? ';background:#FF4D42;border-color:#FF4D42;color:#fff' : ''}" onclick="${armed ? `dismissTask('${t.id}')` : `armCancel('${t.id}')`}">${armed ? 'sure?' : '✕ not mine'}</button>
-      </div>${S.editing === t.id ? editorHTML(t) : ''}</div>`;
-  };
-  const more = (rest > 0 || open) && list.length > 3
-    ? `<button class="btn" style="width:100%;margin-top:8px;font-size:11px" onclick="S.needsOpen=!S.needsOpen;render()">${open ? '▾ show less' : '▸ show ' + rest + ' more'}</button>` : '';
-  return `<div class="card" id="sec-needs" style="border:1px solid #FBBF2466;padding-top:10px;padding-bottom:10px">
-    <h2 style="display:flex;align-items:center;gap:8px;margin-bottom:0"><span>📬 Needs you?</span><span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:12px;color:#FBBF24">${list.length} from email, no date</span></h2>
-    ${shown.map(row).join('')}${more}</div>`;
+function needsYouRowHTML(t){
+  const armed = S._cancelArm === t.id, src = needsYouSrc(t), edit = S.editing === t.id;
+  return `<div class="td-mail" id="t-${t.id}"><button type="button" class="td-mt" aria-expanded="${edit}" onclick="S.editing = S.editing === '${t.id}' ? null : '${t.id}'; render()">${esc(t.title)}${src ? `<small>${esc(src)}</small>` : ''}</button>
+    <div class="td-three"><button class="btn primary" onclick="needsYouDue('${t.id}',0)">Today</button><button class="btn" onclick="needsYouDue('${t.id}',2)">+2d</button><button class="btn${armed ? ' arm' : ''}" onclick="${armed ? `dismissTask('${t.id}')` : `armCancel('${t.id}')`}">${armed ? 'Sure?' : 'Not mine'}</button></div>
+    ${edit ? editorHTML(t) : ''}</div>`;
 }
+/* ================= TODAY (remodel, 2026-12-25) =================
+   Five blocks: stats, now, can't miss, up next, day. Each has its own small function; rToday only arranges them.
+   RULE (kept from the Trail UI): nothing here computes score, streak, XP, level or credits. It draws what the server
+   returned. A task shows in one block only: Now wins, then Can't miss, then Up next. S.filt does not apply here. */
 function rToday(){
-  const today = todayISO();
-  const kids = S._kids || {};
-  const active = S.tasks.filter(t => t.bucket === 'active' && !(kids[t.id] || []).length); // goals are containers, not deck items
-  const jobs = active.filter(isJobAction).sort((a, b) =>
-    (a.due || '9999').localeCompare(b.due || '9999') || (PRIO[b.priority] || 2) - (PRIO[a.priority] || 2));
-  const jobIds = new Set(jobs.map(t => t.id));
-  const jobCard = jobHuntCardHTML(jobs);
-  const needCard = needsYouCardHTML(active.filter(isNeedsYou).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')));
+  if (S.focusOpen) S.clockAsk = null;   // a session is running: the half-open clock-in question is over
+  const m = todayModel(); tapNote(m);
+  const stats = statsRowHTML(), now = nowBlockHTML(m), cant = cantMissHTML(m), next = upNextHTML(m), day = dayBlockHTML();
+  if (isDesk()) return `<div class="td-wrap">${stats}<div class="td-grid"><div class="td-col">${now}${next}</div><div class="td-col">${cant}${day}</div></div></div>`;
+  return `<div class="td-top">${PG_HILLS}${stats}</div>${now}${cant}${next}${day}`;
+}
+/* ---- double-tap guard ----
+   A tap on Now can swap the card, so the second half of a double tap would land on another task's button.
+   For 600 ms after the card's task or state changes its buttons ignore taps, and so does whatever moved under the finger.
+   "Sure?" ignores taps for 400 ms after it appears. While a clock-in or clock-out is being saved a later tap gets a toast. */
+const TAP = {sig: null, at: -1e9, arm: null, armAt: -1e9, last: null};
+function tapNote(m){
+  const t = m.now.t, fo = m.now.fo, now = performance.now(), sig = [fo ? fo.id : '', t ? t.id : '', t ? t.status : ''].join('|');
+  if (TAP.sig !== sig) { if (TAP.sig != null) TAP.at = now; TAP.sig = sig; }
+  if (TAP.arm !== (S._cancelArm || null)) { TAP.arm = S._cancelArm || null; TAP.armAt = now; }
+}
+document.getElementById('main').addEventListener('click', e => {
+  if (S.view !== 'today') return;
+  const b = e.target.closest && e.target.closest('button,[onclick]'); if (!b) return;
+  const stop = () => { e.stopPropagation(); e.preventDefault(); };
+  const now = performance.now(), fresh = now - TAP.at < 600, inNow = !!b.closest('.td-now'), l = TAP.last;
+  const same = l && e.detail > 0 && now - l.at < 600 && Math.hypot(e.clientX - l.x, e.clientY - l.y) < 40;   // the same spot as the last tap on Now
+  if (fresh && (inNow || same)) return stop();
+  if (b.classList.contains('arm') && now - TAP.armAt < 400) return stop();
+  if (S._clockBusy && b.closest('.td-card') && b.matches('.tr-go,.td-done,.td-not')) { stop(); if (!l || now - l.at >= 600) toast('Still saving, try again in a moment'); return; }
+  if (inNow) TAP.last = {at: now, x: e.clientX, y: e.clientY};
+}, true);
+/* which task goes where */
+function todayModel(){
+  const today = todayISO(), kids = S._kids || {};
+  const active = S.tasks.filter(t => t.bucket === 'active' && !(kids[t.id] || []).length);   // goals are containers, not deck items
   const todays = active.filter(t =>
     (t.due && t.due <= today && t.status !== 'done') ||
     t.status === 'in_progress' || isPartialToday(t) || isDoneToday(t));
+  const fo = S.focusOpen, sh = startHereNow(todays);
+  const now = fo ? {fo, t: (fo.task_id && S.tasks.find(x => x.id === fo.task_id)) || null} : {fo: null, t: sh ? sh.t : null, why: sh ? sh.why : ''};
+  const plan = planTasks(), wanted = new Set([...(sh ? [sh.t] : []), ...active.filter(t => t.status === 'in_progress'), ...plan].map(t => t.id));
+  const cant = cantMissModel(active.filter(t => t.status !== 'done' && !(now.t && t.id === now.t.id)), wanted);
+  const taken = new Set([...(now.t ? [now.t] : []), ...cant.big, ...cant.soon, ...cant.mail, ...cant.moreMail, ...cant.later].map(t => t.id));
+  const late = t => t.due && t.due < today;   // an overdue task stays listed even where it cannot be done right now
+  const seen = new Set(taken), next = [], away = [];
+  const add = (list, t) => { if (!seen.has(t.id)) { seen.add(t.id); list.push(t); } };
   const open = todays.filter(t => t.status !== 'done');
-  // energy distribution
-  const dist = {}; let total = 0;
-  open.forEach(t => { const m = t.est_minutes || 15; dist[t.energy || 'FOCUS'] = (dist[t.energy || 'FOCUS'] || 0) + m; total += m; });
-  const EORD = ['DEEP', 'FOCUS', 'LIGHT'];
-  const ents = Object.entries(dist).sort((a, b) => EORD.indexOf(a[0]) - EORD.indexOf(b[0]));
-  const bar = total ? `<div class="erow"><span class="hero sm">${Math.round(total/60*10)/10}<small>h</small></span><span class="dim">open · ${open.length} task${open.length === 1 ? '' : 's'}${dist.DEEP ? ' · ' + Math.round(dist.DEEP/60*10)/10 + 'h deep' : ''}</span></div>
-    <div class="ebar">` + ents.map(([e, m]) =>
-      `<div style="width:${(m / total * 100).toFixed(1)}%;background:${(ENERGY[e] || {}).hex}"></div>`).join('') + `</div>
-    <div class="elegend">` + ents.map(([e, m]) =>
-      `<span><i style="background:${(ENERGY[e] || {}).hex};color:${(ENERGY[e] || {}).hex}"></i>${e} ${Math.round(m/60*10)/10}h</span>`).join('') + `</div>` : '';
-  const shn = startHereNow(todays);
-  const shCard = shn ? `<div class="card starthere"><h2>Start here</h2>${taskRowHTML(shn.t).replace('id="t-', 'id="sht-')}</div>` : '';
-  const meter = rMeter();
+  [...(sh ? [sh.t] : []), ...open.filter(t => placeOk(t) || late(t)), ...plan].forEach(t => add(next, t));
+  open.forEach(t => add(away, t));   // due today, but not possible here or on this weekday
+  const done = todays.filter(t => t.status === 'done' && !taken.has(t.id)).sort((a, b) => (b.completed_at || '').localeCompare(a.completed_at || ''));
+  return {today, now, cant, next: upNextOrder(next, sh), away, done};
+}
+/* tasks behind today's plan items */
+function planTasks(){
+  const kids = S._kids || {}, seen = new Set(), rows = [];
+  planItems().forEach(p => {
+    const key = (p.title || '').toLowerCase();
+    if (!key || seen.has(key)) return; seen.add(key);
+    const t = S.tasks.find(x => (x.title || '').toLowerCase() === key && x.status !== 'done' && !(kids[x.id] || []).length);
+    if (t) rows.push(t);
+  });
+  return rows;
+}
+/* START HERE, then the server's fastest path to 70 while it can be reached, then plan time, due date, priority */
+function upNextOrder(list, sh){
+  const r = S.scoreNow || {}, today = todayISO();
+  const path = !frozenToday() && r.score != null && !r.hit && r.projected != null && r.projected >= 70;
+  const picks = path ? (r.picks || []).map(x => String(x || '').toLowerCase()) : [];
+  const pick = t => { if (sh && t.id === sh.t.id) return -1; const i = picks.indexOf((t.title || '').toLowerCase()); return i < 0 ? 1e6 : i; };
+  const blocks = (S.planBlocks || []).filter(b => b.date === today && b.kind === 'task');
+  const start = t => { const b = blocks.find(x => x.task_id === t.id) || blocks.find(x => (x.title || '').toLowerCase() === (t.title || '').toLowerCase()); return b ? b.start_min : 1e6; };
+  return [...list].sort((a, b) => (pick(a) - pick(b)) || (placeOk(b) - placeOk(a)) || (start(a) - start(b)) ||
+    (a.due || '9999').localeCompare(b.due || '9999') || (PRIO[b.priority] || 2) - (PRIO[a.priority] || 2));
+}
+/* words for an empty list. src = the reads it depends on: a failed or unfinished read is never reported as "nothing" */
+const LOAD_WORD = {tasks: 'tasks', events: 'calendar', plan: 'plan'};
+function loadErrs(src){ const e = S._loadErr || {}, has = {tasks: S.tasks, events: S.events, plan: S.planBlocks}; return src.filter(k => e[k] && !(has[k] || []).length); }   // an outage keeps the last good list
+function errWord(src){ const bad = loadErrs(src); return bad.length ? "Couldn't load " + bad.map(k => LOAD_WORD[k]).join(' or ') : ''; }
+function emptyWord(ok, src){
+  return errWord(src) || (S._fromCache || loadAll._fail ? 'Still loading' : src.includes('tasks') && !S.tasks.length ? 'No tasks found' : ok);
+}
+/* ---- 1. stats: each opens a sheet ---- */
+function openStatSheet(k){ S.statSheet = k; render(); }
+function closeStatSheet(){ S.statSheet = null; render(); }
+function lastNight(){
+  const n = (S.sleepNights || []).slice(-1)[0];
+  return n && n.date >= todayISO() && n.dur_min ? n : null;   // an older night is not "last night"
+}
+function statsRowHTML(){
+  const r = S.scoreNow || {}, c = S.credits, n = lastNight(), frozen = frozenToday();
+  const sc = frozen || r.score == null || isNaN(r.score) || (r.date && r.date !== todayISO()) ? null : Math.round(r.score);
+  const streak = S.game || S.todayLog || S.prevLog ? (+trailStreak() || 0).toLocaleString() : '—';
+  const need = +(S.sleepStats || {}).need_min || 480;
+  const tile = (label, val, cls, act) => `<button type="button" class="td-stat${cls ? ' ' + cls : ''}" onclick="${act}"><b>${val}</b><span>${label}</span></button>`;
+  const slept = n ? `${Math.floor(n.dur_min / 60)}h${String(Math.round(n.dur_min % 60)).padStart(2, '0')}` : '—';
+  return `<div class="td-stats">` +
+    tile('Score', frozen ? '❄' : sc == null ? '—' : `${sc}<small>/70</small>`, sc == null ? '' : r.hit ? 'good' : sc >= 45 ? 'warn' : 'bad', 'openGameSheet()') +
+    tile('Streak', `<svg viewBox="0 0 64 80" aria-hidden="true">${G_FLAME}</svg>${streak}`, '', 'openGameSheet()') +
+    tile('Slept', slept, !n ? '' : n.dur_min >= need - 30 ? 'good' : n.dur_min >= need - 90 ? 'warn' : 'bad', "openStatSheet('sleep')") +
+    tile('Credits', c && c.balance != null ? `${esc(c.balance)}<small>m</small>` : '—', !c || c.balance == null ? '' : c.balance > 0 ? 'good' : 'bad', "openStatSheet('credits')") + `</div>`;
+}
+function statSheetHTML(){
+  const sleep = S.statSheet === 'sleep';
+  const body = sleep
+    ? ((S.sleepNights || []).length ? sleepNightsCardHTML() : '') + bodyCardHTML() || '<div class="dim">No sleep data loaded.</div>'
+    : creditsDetailHTML();
+  return `<div class="overlay" onclick="if(event.target===this){closeStatSheet()}"><div class="sheet" role="dialog" aria-label="${sleep ? 'Sleep' : 'Credits'}">${body}
+    <button class="btn" style="width:100%;min-height:44px" onclick="closeStatSheet()">Close</button></div></div>`;
+}
+/* open work by energy, shown in the score sheet */
+function energyBarHTML(){
+  const today = todayISO(), kids = S._kids || {}, dist = {}; let total = 0;
+  const open = S.tasks.filter(t => t.bucket === 'active' && !(kids[t.id] || []).length && t.status !== 'done' &&
+    ((t.due && t.due <= today) || t.status === 'in_progress' || isPartialToday(t)));
+  open.forEach(t => { const m = t.est_minutes || 15, e = ENERGY[t.energy] ? t.energy : 'FOCUS'; dist[e] = (dist[e] || 0) + m; total += m; });
+  if (!total) return '';
+  const h = m => Math.round(m / 60 * 10) / 10, es = Object.keys(ENERGY).filter(e => dist[e]);
+  return `<div class="card"><h2>Open today</h2><div class="erow"><span class="hero sm">${h(total)}<small>h</small></span><span class="dim">${open.length} task${open.length === 1 ? '' : 's'}</span></div>
+    <div class="ebar">${es.map(e => `<div style="width:${(dist[e] / total * 100).toFixed(1)}%;background:${ENERGY[e].hex}"></div>`).join('')}</div>
+    <div class="elegend">${es.map(e => `<span><i style="background:${ENERGY[e].hex};color:${ENERGY[e].hex}"></i>${titleCase(e)} ${h(dist[e])}h</span>`).join('')}</div></div>`;
+}
+/* ---- 2. now ---- */
+function sessionMins(fo){ const m = Math.floor((Date.now() - new Date(fo.started_at).getTime()) / 60000); return m > 0 ? m : 0; }
+function nowBlockHTML(m){
+  const {fo, t} = m.now;
+  return `<section class="td-now">${fo ? nowRunningHTML(fo, t) : t ? nowTaskHTML(t, m.now.why) : `<div class="tr-card td-card"><h4>${emptyWord('No task picked', ['tasks'])}</h4></div>`}
+    ${t ? trailPanelsHTML(t) : ''}${nowLinesHTML(m)}${fo ? '' : clockStartHTML()}</section>`;
+}
+function nowMetaHTML(t){
+  const s = [t.est_minutes ? esc(t.est_minutes) + ' min' : '', t.energy ? esc(titleCase(t.energy)) : '', t.project ? esc(t.project) : '', trailDue(t),
+    t.deadline_type === 'hard' ? 'hard deadline' : '', isPartialToday(t) ? 'partly done' : ''].filter(Boolean).join(' · ');
+  return s ? `<p>${s}</p>` : '';
+}
+function nowLinksHTML(t){
+  const tog = (set, l) => `<button type="button" class="tr-link${S[set] && S[set].has(t.id) ? ' on' : ''}" onclick="trailToggle('${set}','${t.id}')">${l}</button>`;
+  const l = [t.notes ? tog('noteOpen', 'why') : '', t.prepared_at ? tog('prepOpen', 'prepped') : '', t.job_id && t.status !== 'done' ? tog('kitOpen', 'kit') : ''].join('');
+  return l ? `<div class="tr-links">${l}</div>` : '';
+}
+function nowDoneBtnHTML(t){   // cycleTask on a partly done task resets it, so the button says so
+  const part = isPartialToday(t);
+  return `<button type="button" class="td-done" onclick="S.trailSel=null;cycleTask('${t.id}')">${part ? '◐ Reset' : TR_CHECK_SVG + 'Done'}</button>`;
+}
+function nowTaskHTML(t, why){
+  const armed = S._cancelArm === t.id;
+  return `<div class="tr-card td-card"><em>${esc(why || 'now')}</em><h4>${esc(t.title)}</h4>${nowMetaHTML(t)}
+    <button type="button" class="tr-go" onclick="startTask('${t.id}')">${TR_PLAY_SVG}Start</button>
+    <div class="td-two">${nowDoneBtnHTML(t)}<button type="button" class="td-not${armed ? ' arm' : ''}" onclick="${armed ? `dismissTask('${t.id}')` : `armCancel('${t.id}')`}">${armed ? 'Sure?' : 'Not mine'}</button></div>
+    ${nowLinksHTML(t)}</div>`;
+}
+/* clocked in: the card is the timer of S.focusOpen, with its task when it has one */
+function nowRunningHTML(fo, t){
+  const mins = sessionMins(fo), rate = +fo.credit_rate || 1, en = ENERGY[fo.energy] ? fo.energy : 'LIGHT';
+  const cr = Math.floor(mins / CREDIT_RATE[en] * rate);
+  return `<div class="tr-card td-card run"><em>${esc(titleCase(en))} · clocked in</em>
+    <div class="td-clock">${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}<small>~${cr}cr${rate < 1 ? ' · ⅓ rate' : ''}</small></div>
+    <h4>${esc(t ? t.title : fo.task_id ? 'Task' : fo.label || 'General')}</h4>${t ? nowMetaHTML(t) : ''}
+    <div class="td-two"><button type="button" class="tr-go on" onclick="clockOut()">${TR_STOP_SVG}Clock out</button>${!t ? '' : t.status === 'done' ? `<button type="button" class="td-done" disabled>${TR_CHECK_SVG}Done</button>` : nowDoneBtnHTML(t)}</div>
+    ${t ? nowLinksHTML(t) : ''}<div id="camLine">${camLineHTML()}</div></div>`;
+}
+/* lines that only show while they apply: scroll meter, brief gate, class check-in, starter lock */
+function nowLinesHTML(m){
+  const c = S.credits; if (!c) return '';
+  const line = (txt, btn, cls) => `<div class="td-line${cls ? ' ' + cls : ''}"><span>${txt}</span>${btn || ''}</div>`;
+  const out = [];
+  if (c.scroll_open) out.push(line(`📱 ${esc(c.scroll_open)} meter running`, '', 'bad'));
+  if (c.gated) out.push(line('📖 IG locked until you open the brief', `<button class="btn primary" onclick="setView('brief')">Open brief</button>`, 'bad'));
+  (c.classes || []).forEach((k, ki) => { if (!k.attended && k.open) out.push(line(`🎓 ${esc(k.title)} ${esc(k.start_time)}`, `<button class="btn" onclick="attendClass(${ki})">Went +${esc(k.minutes)}</button>`)); });
+  if (c.start_here && !c.starter_done) {
+    const same = m.now.t && (m.now.t.title || '').trim().toLowerCase() === String(c.start_here).trim().toLowerCase();
+    const left = Math.max(10 - (+c.starter_min || 0), 0);
+    out.push(line(`🔒 ${left} min ${same ? 'here' : `on ${esc(c.start_here)}`} unlocks 10 credits`, same ? '' : `<button class="btn primary" onclick="startStartHere()">Start</button>`, 'warn'));
+  }
+  return out.join('');
+}
+/* general clock-in: pick an energy, then the one-field label */
+function clockStartHTML(){
+  const e = S.clockAsk;
+  if (e && ENERGY[e]) return `<div class="td-ask"><b style="color:${ENERGY[e].hex}">${e}</b>
+      <input id="clockLabel" placeholder="what are you working on?" maxlength="80" autocomplete="off" style="border-color:${ENERGY[e].hex}"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();clockInGo()} if(event.key==='Escape'){S.clockAsk=null;render()}">
+      <button class="btn primary" onclick="clockInGo()">Go</button>
+      <button class="btn" onclick="S.clockAsk=null;render()" aria-label="Cancel">✕</button></div>`;
+  return `<div class="td-energy">${['DEEP', 'FOCUS', 'LIGHT'].map(x => `<button type="button" style="--c:${ENERGY[x].hex}" onclick="clockAsk('${x}')">${x}</button>`).join('')}</div>`;
+}
+/* ---- 3. can't miss: interviews and offers, hard deadlines and job actions up to tomorrow, email decisions, later job actions ---- */
+function cantMissModel(open, wanted){
+  const by = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || (PRIO[b.priority] || 2) - (PRIO[a.priority] || 2);
+  const soonDue = t => { const n = jobDueDays(t); return n != null && n <= 1; };
+  const big = open.filter(t => isJobAction(t) && isBigJob(t)).sort(by), rest = open.filter(t => !big.includes(t));   // never behind a count
+  const soon = rest.filter(t => soonDue(t) && (isJobAction(t) || t.deadline_type === 'hard')).sort(by);
+  const later = rest.filter(t => isJobAction(t) && !soonDue(t) && !wanted.has(t.id)).sort(by);   // wanted = Up next lists it instead
+  const mails = rest.filter(isNeedsYou).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+  const mail = mails.slice(0, 2), moreMail = mails.slice(2).filter(t => !wanted.has(t.id));
+  if (moreMail.length === 1) mail.push(moreMail.pop());   // a button that hides one row is no shorter than the row
+  // a goal with subtasks is not in any list, so its own hard deadline is named here (goalConfirmsHTML has the finished ones)
+  const kids = S._kids || {};
+  const goals = S.tasks.filter(t => t.bucket === 'active' && t.status !== 'done' && t.deadline_type === 'hard' && soonDue(t) && (kids[t.id] || []).some(k => k.status !== 'done')).sort(by);
+  return {big, soon, later, mail, moreMail, goals};
+}
+function openGoal(id){ const g = S.tasks.find(x => x.id === id); S.openGroups.add('g:' + id); if (g) S.openGroups.add(g.project || '(no project)'); setView('tasks'); }
+function cantMissHTML(m){
+  const c = m.cant, today = m.today, d = new Date(today + 'T12:00'); d.setDate(d.getDate() + 1); const tmr = d.toLocaleDateString('sv-SE');
+  // calendar: an event that matches a task row gives that row its time instead of a second row
+  const evs = comingEvents(today, tmr, dayNowMin()), at = {}, rows = c.big.concat(c.soon);
+  const twin = (t, e) => { const a = (t.title || '').toLowerCase().trim(), b = (e.title || '').toLowerCase().trim(); return t.due === e.date && a.length > 5 && b.length > 5 && (b.includes(a.slice(0, 24)) || a.includes(b.slice(0, 24))); };
+  const only = evs.filter(e => { const t = rows.find(x => twin(x, e)); if (t && e.start_time) at[t.id] = (at[t.id] ? at[t.id] + ', ' : '') + e.start_time; return !t; });
   allEvents().forEach((e, i) => e._i = i);
-  const todaysEv = allEvents().filter(e => e.date === today).sort((a, b) => (a.start_time || '').localeCompare(b.start_time || ''));
-  const evCard = todaysEv.length ? `<div class="card"><h2>Calendar</h2>${todaysEv.map(e =>
-    `<div class="evrow" style="margin-bottom:4px${e.gid ? ';cursor:pointer' : ''}" ${e.gid ? `onclick="openEv(${e._i})"` : ''}><span class="mono">${e.start_time ? esc(e.start_time) + (e.end_time ? '–' + esc(e.end_time) : '') : 'all-day'}</span><span>${esc(e.title)}</span></div>`).join('')}</div>` : '';
-  const list = applyFilt(todays.filter(t => placeOk(t) && !jobIds.has(t.id)));   // job actions live in the pinned card
-  const sorted = [...list].sort((a, b) =>
-    (a.status === 'done') - (b.status === 'done') ||
-    (a.due || '9999').localeCompare(b.due || '9999') ||
-    (PRIO[b.priority] || 2) - (PRIO[a.priority] || 2));
-  // plan items as startable task rows (skip ones already in the deck above)
-  const planRows = (() => {   // Trail UI: the row list on its own, so the phone trail can use it too
-    const deckIds = new Set(todays.map(t => t.id));
-    const seen = new Set(); const rows = [];
-    planItems().forEach(p => {
-      const key = (p.title || '').toLowerCase();
-      if (!key || seen.has(key)) return; seen.add(key);
-      const t = S.tasks.find(x => (x.title || '').toLowerCase() === key
-        && x.status !== 'done' && !(kids[x.id] || []).length);
-      if (t && !deckIds.has(t.id)) rows.push(t);
-    });
-    return rows;
-  })();
-  const planSection = planRows.length ? `<div class="pname">FROM TODAY'S PLAN</div>` + planRows.map(taskRowHTML).join('') : '';
-  const hero = gameHeroHTML();   // game layer: '' when lifeos_game has not loaded (then TODAY is exactly the old layout)
-  if (isDesk()) return todayDeskHTML({shCard, meter, bar, evCard, sorted, planSection, open, today, jobCard, needCard, hero});
-  // phone (Trail UI, 2026-12-14): today's tasks are stops on a trail up a hill (stops are NOT filtered by S.filt);
-  // every other card the old phone TODAY showed sits in base camp below, in the same order
-  const body = bodyCardHTML();
-  const cands = todays.filter(t => placeOk(t) && !jobIds.has(t.id)).concat(planRows);
-  return `<div class="tr-top">` + trailHudHTML() + trailSignsHTML({jobs: !!jobCard, inbox: !!needCard, body: !!body}) + `</div>` +
-    trailSceneHTML(cands, shn) + trailBaseCampHTML({meter: hero ? '' : meter, jobCard, needCard, body, evCard, bar});
+  const evRow = e => { const x = `<b>${e.start_time ? esc(e.start_time) : 'all day'}</b><span>${esc(e.title)}</span>`; return e.gid ? `<button type="button" class="td-ev" onclick="openEv(${e._i})">${x}</button>` : `<div class="td-ev">${x}</div>`; };
+  const goalRow = g => { const k = S._kids[g.id] || []; return `<button type="button" class="td-ev" onclick="openGoal('${g.id}')"><b>${k.filter(x => x.status === 'done').length}/${k.length}</b><span>${esc(g.title)}</span></button>`; };
+  // the heading already says hard and when, so the row does not (an open editor needs the real task)
+  const full = t => { const h = taskRowHTML(t); return at[t.id] ? h.replace('<div class="tmeta">', `<div class="tmeta"><span class="td-at">${esc(at[t.id])}</span>`) : h; };
+  const bare = t => full(S.editing === t.id ? t : {...t, deadline_type: null, priority: null, due: t.due < today ? t.due : null});
+  const grp = (name, html, cls) => html ? `<div class="td-sub${cls ? ' ' + cls : ''}">${name}</div>${html}` : '';
+  const day = f => only.filter(e => f(e.date)).map(evRow).join('') + c.goals.filter(t => f(t.due)).map(goalRow).join('') + c.soon.filter(t => f(t.due)).map(bare).join('');
+  const over = day(x => x < today), now = day(x => x === today), next = day(x => x === tmr);
+  const mailOpen = !!S.mailOpen, laterOpen = !!S.cantOpen || c.later.length === 1;
+  const btn = (key, open, label) => `<button type="button" class="btn td-more" aria-expanded="${open}" onclick="S.${key}=!S.${key};render()">${label}</button>`;
+  const mores = (c.moreMail.length ? btn('mailOpen', mailOpen, mailOpen ? 'Hide emails' : `${c.moreMail.length} more emails`) : '') +
+    (c.later.length > 1 ? btn('cantOpen', laterOpen, laterOpen ? 'Hide later' : `${c.later.length} later`) : '');
+  const goals = goalConfirmsHTML(), shown = goals || over || now || next || c.big.some(t => t.due && t.due <= tmr);
+  const due = S.tasks.some(t => t.bucket === 'active' && t.status !== 'done' && t.due && t.due <= tmr), src = ['tasks', 'events'];
+  const none = shown ? errWord(src) : emptyWord(due ? 'No other hard deadlines by tomorrow' : 'Nothing due by tomorrow', src);
+  return `<section class="card td-cant" id="sec-cant"><h2>Can&#39;t miss</h2>${goals}${none ? `<div class="td-none">${esc(none)}</div>` : ''}
+    ${grp('Interviews', c.big.map(full).join(''))}${grp('Overdue', over, 'bad')}${grp('Today', now, 'warn')}${grp('Tomorrow', next)}
+    ${grp('Emails to answer', c.mail.concat(mailOpen ? c.moreMail : []).map(needsYouRowHTML).join(''))}${laterOpen ? grp('Later', c.later.map(full).join('')) : ''}${mores ? `<div class="td-mores">${mores}</div>` : ''}</section>`;
 }
-/* ================= Trail UI (2026-12-14): the phone TODAY is a trail up a hill =================
-   Stops are today's tasks, climbed from the bottom: done stops are gold and behind you, the current stop
-   (startHereNow) is the big red one with the "You are here" card, camp = 70, summit = 100.
-   RULE: nothing here computes score, streak, XP, level or credits. It draws S.scoreNow, S.game and S.credits as the
-   server returned them; display arithmetic only (70 - score, percent widths, counts of stops on screen).
-   Every action on a stop calls the existing handlers (startTask, clockOut, cycleTask, armCancel, dismissTask). */
-const TRAIL = {cur: null, done: null};
-const TRAIL_X = [50, 30, 18, 32, 56, 70, 58, 38];   // node centre, % of the row width, indexed from the bottom stop
-function trailHudHTML(){
-  const G = S.game;
-  const streak = `<svg class="tr-flame" viewBox="0 0 64 80" aria-hidden="true">${G_FLAME}</svg><b class="tr-sn">${(+trailStreak() || 0).toLocaleString()}</b><small class="tr-sl">day<br>streak</small>`;
-  if (!G) return `<button type="button" class="tr-hud" onclick="openGameSheet()" aria-label="Streak">${streak}<span class="tr-sp"></span></button>`;
-  const sh = Math.max(0, +G.shields || 0), hollow = Math.max(0, (+G.shields_max || 0) - sh);
-  const pips = gameShieldSVG(true, 'tr-shd').repeat(sh) + gameShieldSVG(false, 'tr-shd').repeat(hollow);
-  const lsize = +G.level_size || 1, lxp = +G.level_xp || 0, lv = esc(String(G.level ?? ''));
-  return `<button type="button" class="tr-hud" onclick="openGameSheet()" aria-label="Streak, level and trophies">${streak}<span class="tr-shs">${pips}</span><span class="tr-sp"></span>
-    <span class="tr-lv"><small>Level ${lv}${G.rank ? ' · ' + esc(G.rank) : ''}</small><span class="tr-xp"><i style="width:${gamePct(lxp / lsize * 100).toFixed(1)}%"></i></span></span><span class="tr-hex">${lv}</span></button>`;
+/* ---- 4. up next: three, then the rest in place. Phone: trail stops. Laptop: task rows ---- */
+function upNextHTML(m){
+  const open = !!S.nextOpen, all = m.next, shown = open || all.length <= 4 ? all : all.slice(0, 3), rest = all.slice(shown.length), done = open ? m.done : [];
+  const away = open || (!rest.length && m.away.length === 1) ? m.away : [], hidden = rest.length + m.away.length - away.length;
+  const late = rest.filter(t => t.due && t.due < m.today).length;   // hidden overdue tasks are counted on the button
+  const label = open ? 'Show less' : hidden ? `Show all ${all.length + m.away.length}` + (late ? ` · ${late} overdue` : '') : `Done today ${m.done.length}`;
+  const more = open ? all.length > 4 || m.away.length > 1 || m.done.length : hidden || m.done.length;
+  const btn = more ? `<button type="button" class="btn td-more" aria-expanded="${open}" onclick="S.nextOpen=!S.nextOpen;render()">${label}</button>` : '';
+  const err = errWord(['tasks']), none = shown.length && !err ? '' : `<div class="td-none">${esc(emptyWord('Nothing else for today', ['tasks']))}</div>`;
+  const awayH = m.away.length ? `<div class="td-sub">${m.away.length} not possible here today</div>` : '';
+  if (!isDesk()) return trailSceneHTML(shown, done, none, btn, awayH, away);
+  return `<section class="card td-next"><h2>Up next</h2>${none}${shown.map(taskRowHTML).join('')}${awayH}${away.map(taskRowHTML).join('')}${done.length ? `<div class="td-sub">Done today</div>${done.map(taskRowHTML).join('')}` : ''}${btn}</section>`;
 }
-function trailSignsHTML(has){
-  const sign = (id, label) => `<button type="button" class="tr-sign" onclick="jumpTo('${id}')">${label}</button>`;
-  return `<div class="tr-signs noswipe">${has.jobs ? sign('sec-jobs', '🎯 Jobs') : ''}${has.inbox ? sign('sec-needs', '📬 Inbox') : ''}${has.body ? sign('sec-body', '💤 Body') : ''}${sign('sec-camp', '⛺ Camp')}</div>`;
+/* ---- 5. day: calendar and plan on one strip, then what is still ahead ---- */
+function dayItems(today){
+  const toMin = s => { if (!s) return null; const [h, m] = String(s).split(':').map(Number); return isNaN(h) ? null : h * 60 + (m || 0); };
+  allEvents().forEach((e, i) => e._i = i);
+  const evs = allEvents().filter(e => e.date === today).map(e => {
+    const s = toMin(e.start_time); let en = toMin(e.end_time);
+    if (s != null) { if (en == null) en = s + 60; if (en <= s) en += 1440; }
+    return {lane: 'cal', s, e: en, time: s == null ? 'all day' : esc(e.start_time) + (e.end_time ? '–' + esc(e.end_time) : ''), title: e.title || '', color: '#E79B74', act: e.gid ? `openEv(${e._i})` : ''};
+  });
+  const fmt = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const timed = b => b.start_min != null && b.end_min != null;
+  const plan = (S.planBlocks || []).filter(b => b.date === today).map(b => (
+    {lane: 'plan', s: timed(b) ? b.start_min : null, e: timed(b) ? b.end_min : null, time: timed(b) ? `${fmt(b.start_min)}–${fmt(b.end_min)}` : 'no time', title: (b.kind === 'call' ? '📞 ' : b.locked ? '📌 ' : b.source === 'soft' ? '💡 ' : '') + (b.title || ''),
+      color: b.kind === 'call' ? '#C4B5FD' : ((ENERGY[b.energy] || {}).hex || '#A69B8D'), tent: !b.locked, act: ''}));
+  return evs.concat(plan).sort((a, b) => (a.s ?? -1) - (b.s ?? -1));
 }
-function trailPick(id){ S.trailSel = id; render(); }
+function dayNowMin(){ const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); return m < 360 ? m + 1440 : m; }   // the day runs to 6 AM
+function dayBlockHTML(){
+  const items = dayItems(todayISO()), nowM = dayNowMin(), edit = !!S.planEditMode;
+  const btn = (l, act, on) => `<button type="button" class="btn${on ? ' primary' : ''}" onclick="${act}">${l}</button>`;
+  const re = !!S.replanOpen;
+  const head = `<div class="td-head"><h2>Day</h2>${btn('Replan', 'toggleReplan()', re)}${S.brief && !edit ? btn('Edit plan', 'startPlanEdit()') : ''}</div>`;
+  const ahead = items.filter(x => x.s == null || x.e > nowM), open = !!S.dayOpen, few = items.length - Math.min(ahead.length, 4) <= 1, shown = open || few ? items : ahead.slice(0, 4);
+  const row = x => `<div class="evrow${x.s != null && x.e <= nowM ? ' past' : ''}"${x.act ? ` role="button" tabindex="0" onclick="${x.act}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"` : ''}><span class="mono" style="color:${x.color}">${x.time}</span><span>${esc(x.title)}</span></div>`;
+  const more = !few ? `<button type="button" class="btn td-more" aria-expanded="${open}" onclick="S.dayOpen=!S.dayOpen;render()">${open ? 'Show less' : `Show all ${items.length}`}</button>` : '';
+  const src = ['events', 'plan'], none = items.length ? errWord(src) : emptyWord((S.events || []).length ? 'Nothing scheduled' : 'No calendar loaded', src);
+  return `<section class="card td-day" id="sec-day">${head}${dayLoadLineHTML()}${re ? replanRowHTML() : ''}${dayStripHTML(items, nowM)}
+    ${edit ? '' : (none ? `<div class="td-none">${esc(none)}</div>` : '') + shown.map(row).join('') + more}</section>${edit ? planEditHTML() : ''}`;
+}
+function toggleReplan(){
+  S.replanOpen = !S.replanOpen; if (!S.replanOpen) S.replanMsg = '';
+  render();
+  if (S.replanOpen) setTimeout(() => { const i = document.getElementById('replanText'); if (i) i.focus(); }, 30);
+}
+/* 7 AM → 1 AM, a calendar lane and a plan lane with the now line; the titles are in the rows below it */
+function dayStripHTML(items, nowM){
+  const S0 = 7 * 60, S1 = 25 * 60, span = S1 - S0, pct = m => Math.max(0, Math.min(100, (m - S0) / span * 100));
+  const lane = l => items.filter(x => x.lane === l && x.s != null && x.e > S0 && x.s < S1).map(x => {
+    const left = pct(x.s), w = Math.max(pct(x.e) - left, .8);
+    return `<div class="ds-b${x.tent ? ' tent' : ''}" style="left:${left.toFixed(2)}%;width:${w.toFixed(2)}%;--c:${x.color}" title="${esc(x.title)}"></div>`; }).join('');
+  let ticks = '';
+  for (let h = 8; h <= 24; h += 4) ticks += `<span style="left:${pct(h * 60).toFixed(2)}%">${h === 12 ? '12p' : h === 24 ? '12a' : (h % 12) + (h < 12 ? 'a' : 'p')}</span>`;
+  const now = nowM > S0 && nowM < S1 ? `<div class="ds-now" style="left:${pct(nowM).toFixed(2)}%"></div>` : '';
+  return `<div class="ds" aria-hidden="true"><div class="ds-in"><div class="ds-hours">${ticks}</div><div class="ds-lane" data-l="Cal">${lane('cal')}</div><div class="ds-lane" data-l="Plan">${lane('plan')}</div>${now}</div></div>`;
+}
+/* planned against free: day_load when it is there, else the client estimate, which only speaks up when it does not fit */
+/* loadPass falls back to the next day's row, and a cached row can be yesterday's */
+function dayLoadToday(){ return S.dayLoad && S.dayLoad.date === todayISO() ? S.dayLoad : null; }
+function dayLoadLineHTML(){
+  if (frozenToday()) return '';
+  const h = m => Math.round((m || 0) / 60 * 10) / 10;
+  const line = (over, planned, free, note) => `<div class="td-load${over ? ' over' : ''}">${over ? 'Overfull: ' : ''}${h(planned)}h planned, ${h(free)}h free${note ? `<span>${esc(note)}</span>` : ''}</div>`;
+  const d = dayLoadToday();
+  if (d && d.available != null) {
+    if (!d.planned && !d.overload) return '';
+    return line(d.status === 'over' || !!d.overload, d.planned, d.available, (S.planEditMode || S.dayOpen) && d.overload);
+  }
+  if (S._fromCache || (S._loadErr || {}).events) return '';   // no estimate without a live calendar
+  const doneT = new Set(S.tasks.filter(isDoneToday).map(t => (t.title || '').toLowerCase()));
+  const planMin = planItems().filter(p => !doneT.has((p.title || '').toLowerCase())).reduce((s, p) => s + (p.est_minutes || 15), 0);
+  const n = new Date(), nowM = n.getHours() * 60 + n.getMinutes(), endM = 23 * 60 + 30;
+  if (!planMin || nowM >= endM) return '';
+  let evMin = 0;
+  allEvents().filter(e => e.date === todayISO() && e.start_time).forEach(e => {
+    const [sh, sm] = e.start_time.split(':').map(Number); let s = sh * 60 + sm;
+    let en2 = s + 60; if (e.end_time) { const [eh, em] = e.end_time.split(':').map(Number); en2 = eh * 60 + em; }
+    s = Math.max(s, nowM); if (en2 > s) evMin += en2 - s;
+  });
+  const freeMin = Math.max(endM - nowM - evMin, 0);
+  return planMin > freeMin ? line(true, planMin, freeMin) : '';
+}
+/* ================= Trail UI (2026-12-14): the phone's Up next is a trail =================
+   Stops are tasks, first one on top; done stops are gold. Every action on a stop calls the existing handlers
+   (startTask, clockOut, cycleTask, armCancel, dismissTask). */
+const TRAIL = {done: null};
+const TRAIL_X = [13, 23, 15, 25];   // node centre, % of the row width
+function trailPick(id){ S.trailSel = S.trailSel === id ? null : id; render(); }
 function trailToggle(set, id){
   if (!['noteOpen', 'prepOpen', 'kitOpen'].includes(set)) return;
   S[set] = S[set] || new Set();
@@ -3729,118 +3887,48 @@ function trailDue(t){
   }
   return t.due === today ? 'due today' : 'due ' + esc(t.due.slice(5));
 }
-/* the hill behind the stops: sky, sun, the mountain (peak = summit stop), then bands of hills with pines */
-function trailBgHTML(perfect){
-  const art = `<div class="tr-skyd"></div><div class="tr-sun"></div>
-    <svg class="tr-art" viewBox="0 0 375 520" preserveAspectRatio="none">
-      <path d="M-10 364 L70 282 L110 306 L187.5 168 L260 288 L298 262 L390 356 L390 520 L-10 520Z" fill="#A15F45"/>
-      <path d="M187.5 168 L260 288 L298 262 L390 356 L390 520 L203 520Z" fill="#8C4F3A"/>
-      <path d="M187.5 168 L209.5 205 L196.5 198 L187.5 212 L175.5 197 L164.5 207Z" fill="#FBEBD3"/>
-      <g fill="#7A4535"><use href="#tr-pine" x="296" y="318" width="20" height="32"/><use href="#tr-pine" x="316" y="312" width="26" height="42"/><use href="#tr-pine" x="22" y="330" width="24" height="39"/><use href="#tr-pine" x="4" y="340" width="18" height="29"/></g>
-      <path d="M187.5 170 V136" stroke="#2A1F1A" stroke-width="3" stroke-linecap="round"/>
-      <path d="M188.5 137 L211.5 145 L188.5 154Z" fill="${perfect ? '#FFC857' : '#E1251B'}"/>
-    </svg>`;
-  const cols = ['#6E4334', '#5C392D', '#4A3129', '#3E2A24', '#33241F', '#2B1F1B', '#231915'];
-  const pineCols = ['#5A3529', '#4A2E25', '#3A2620', '#30201B', '#281C18', '#211713', '#1A1310'];
+/* the hill behind the stops: bands of ground with pines */
+function trailBgHTML(){
+  const cols = ['#4A3129', '#3E2A24', '#33241F', '#2B1F1B'], pineCols = ['#3A2620', '#30201B', '#281C18', '#211713'];
   const caps = ['M0 40 L0 22 C70 2 140 20 205 10 C270 0 330 22 375 8 L375 40Z', 'M0 40 L0 10 C80 26 160 2 230 14 C300 26 340 6 375 16 L375 40Z'];
   let bands = '';
   for (let i = 0; i < 16; i++) {
-    const col = cols[i] || (i % 2 ? '#1F1613' : '#251A16');
-    const pc = pineCols[i] || (i % 2 ? '#150F0C' : '#18110E');
-    const top = 400 + i * 185 + (i % 2 ? -12 : 12);
-    const trees = [[(i * 29 + 3) % 14 + 1, 24 + (i * 7) % 20], [91 - (i * 23 + 5) % 14, 28 + (i * 11) % 22], i % 3 === 0 ? [(i * 17 + 9) % 10 + 12, 18 + (i * 5) % 12] : null]
+    const col = cols[i] || (i % 2 ? '#1F1613' : '#251A16'), pc = pineCols[i] || (i % 2 ? '#150F0C' : '#18110E');
+    const trees = [[91 - (i * 23 + 5) % 14, 28 + (i * 11) % 22], i % 2 === 0 ? [(i * 17 + 9) % 10 + 74, 18 + (i * 5) % 12] : null]
       .filter(Boolean).map(([x, w]) => { const h = Math.round(w * 52 / 32);
         return `<svg class="tr-pine" style="left:${x}%;top:${10 - h}px;width:${w}px;height:${h}px;fill:${pc}"><use href="#tr-pine" width="100%" height="100%"/></svg>`; }).join('');
-    bands += `<div class="tr-band" style="top:${top}px;background:${col}"><svg class="tr-cap" viewBox="0 0 375 40" preserveAspectRatio="none"><path d="${caps[i % 2]}" fill="${col}"/></svg>${trees}</div>`;
+    bands += `<div class="tr-band" style="top:${40 + i * 185}px;background:${col}"><svg class="tr-cap" viewBox="0 0 375 40" preserveAspectRatio="none"><path d="${caps[i % 2]}" fill="${col}"/></svg>${trees}</div>`;
   }
-  return `<div class="tr-bg" aria-hidden="true">${art}${bands}</div>`;
+  return `<div class="tr-bg" aria-hidden="true">${bands}</div>`;
 }
-function trailSceneHTML(cands, shn){
-  const today = todayISO(), r = S.scoreNow || {}, frozen = frozenToday();
-  const seen = new Set(), list = [];
-  (cands || []).forEach(t => { if (t && !seen.has(t.id)) { seen.add(t.id); list.push(t); } });
-  const cur = shn && shn.t && shn.t.status !== 'done' ? shn.t : null;
-  const done = list.filter(t => t.status === 'done').sort((a, b) => (a.completed_at || '').localeCompare(b.completed_at || ''));
-  const shownDone = done.slice(-3), earlier = done.length - shownDone.length;
-  const open = list.filter(t => t.status !== 'done' && (!cur || t.id !== cur.id));
-  const sc = (!frozen && r.score != null) ? Math.round(r.score) : null;
-  const hit = !frozen && sc != null && !!r.hit;
-  const perfect = !frozen && r.score != null && +r.score >= 100;
-  const path = !frozen && !hit && sc != null && (r.picks || []).length > 0 && r.projected != null && r.projected >= 70;
-  // the server's fastest path to 70 first (server order, titles matched case-insensitively), only while it can still be reached
-  const picks = [];
-  if (path) (r.picks || []).forEach(title => {
-    const k = String(title || '').toLowerCase(), i = open.findIndex(t => (t.title || '').toLowerCase() === k);
-    if (i >= 0) picks.push(open.splice(i, 1)[0]);
-  });
-  // the rest: today's plan block start, then due date, then priority
-  const blocks = (S.planBlocks || []).filter(b => b.date === today && b.kind === 'task');
-  const startOf = t => { const b = blocks.find(x => x.task_id === t.id) || blocks.find(x => (x.title || '').toLowerCase() === (t.title || '').toLowerCase()); return b ? b.start_min : Infinity; };
-  open.sort((a, b) => (startOf(a) - startOf(b)) || (a.due || '9999').localeCompare(b.due || '9999') || (PRIO[b.priority] || 2) - (PRIO[a.priority] || 2));
-  const need = sc != null ? Math.max(0, 70 - sc) : null;
-  const camp = {kind: 'camp', hit,
-    title: hit ? 'Camp 70 reached' : 'Camp 70',
-    sub: frozen ? 'Vacation mode · streak frozen' : hit ? 'streak is safe' : need == null ? '' : path ? `${need} to go · streak is safe here` : `${need} to go · needs most of the plan`};
-  // stops from the bottom (where the day starts) to the top (summit)
-  const st = [{kind: 'start'}];
-  if (earlier > 0) st.push({kind: 'more', n: earlier});
-  shownDone.forEach(t => st.push({kind: 'done', t}));
-  const empty = !done.length && !cur && !picks.length && !open.length;
-  if (empty) st.push({kind: 'empty'});
-  if (hit) st.push(camp);
-  if (cur) st.push({kind: 'cur', t: cur});
-  picks.forEach(t => st.push({kind: 'up', t}));
-  if (!hit && path) st.push(camp);
-  open.forEach(t => st.push({kind: 'up', t}));
-  if (!hit && !path) st.push(camp);
-  st.push({kind: 'summit'});
-  let ups = 0;
-  st.forEach(s => { if (s.kind === 'up') s.far = ups++ >= 2; });
-  const ids = st.filter(s => s.t).map(s => s.t.id);
-  const selId = (S.trailSel && ids.includes(S.trailSel)) ? S.trailSel : (cur ? cur.id : null);
+function trailSceneHTML(open, done, none, btn, awayH, away){
   const runId = S.focusOpen && S.focusOpen.task_id;
-  const W = {start: 40, more: 30, done: 54, camp: 64, cur: 78};
   const node = (s, w) => {
-    const t = s.t;
-    if (s.kind === 'start') return `<div class="tr-n tr-post" data-tr="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 5h7l-2 3 2 3h-7z" fill="currentColor"/></svg></div>`;
-    if (s.kind === 'more') return `<div class="tr-n tr-tiny" data-tr="done"></div>`;
-    if (s.kind === 'camp') return `<button type="button" class="tr-n tr-camp${s.hit ? ' hit' : ''}" data-tr="camp" onclick="openGameSheet()" aria-label="Camp 70">${TR_TENT_SVG}</button>`;
-    const run = runId === t.id, pick = `onclick="trailPick('${t.id}')"`;
+    const t = s.t, pick = `onclick="trailPick('${t.id}')"`;
     if (s.kind === 'done') return `<button type="button" class="tr-n tr-done" data-tr="done" data-id="${t.id}" ${pick} aria-label="Done: ${esc(t.title)}">${TR_CHECK_SVG}</button>`;
-    if (s.kind === 'cur') return `<button type="button" class="tr-n tr-cur${run ? ' run' : ''}" data-tr="cur" ${pick} aria-label="You are here: ${esc(t.title)}">${run ? TR_STOP_SVG : TR_PLAY_SVG}</button>`;
-    const en = ENERGY[t.energy] || {};
-    const inner = run ? TR_STOP_SVG : t.est_minutes ? `${t.est_minutes}<small>min</small>` : '<small>go</small>';
-    return `<button type="button" class="tr-n tr-up${s.far ? ' far' : ''}${run ? ' run' : ''}${isPartialToday(t) ? ' part' : ''}" data-tr="up" ${pick} aria-label="${esc(t.title)}">${inner}${en.hex ? `<i style="background:${en.hex}"></i>` : ''}</button>`;
+    const en = ENERGY[t.energy] || {}, run = runId === t.id;
+    const inner = run ? TR_STOP_SVG : t.est_minutes ? `${esc(t.est_minutes)}<small>min</small>` : '<small>go</small>';
+    return `<button type="button" class="tr-n tr-up${run ? ' run' : ''}${isPartialToday(t) ? ' part' : ''}" data-tr="up" ${pick} aria-label="${esc(t.title)}">${inner}${en.hex ? `<i style="background:${en.hex}"></i>` : ''}</button>`;
   };
   const label = s => {
-    const t = s.t;
-    if (s.kind === 'start') return `<span class="tr-lab st">Day start</span>`;
-    if (s.kind === 'more') return `<span class="tr-lab dn">+${s.n} earlier win${s.n === 1 ? '' : 's'}</span>`;
-    if (s.kind === 'camp') return `<div class="tr-lab cp${s.hit ? ' hit' : ''}"><b>${s.title}</b>${s.sub ? `<span>${s.sub}</span>` : ''}</div>`;
-    const pick = `onclick="trailPick('${t.id}')"`;
-    if (s.kind === 'done') return `<button type="button" class="tr-lab dn" ${pick}><b>${esc(t.title)}</b></button>`;
-    const sub = s.kind === 'cur' ? 'You are here' : [t.energy ? titleCase(t.energy) : '', trailDue(t)].filter(Boolean).join(' · ');
-    return `<button type="button" class="tr-lab${s.kind === 'cur' ? ' cur' : ''}" ${pick}><b>${esc(t.title)}</b>${sub ? `<span>${sub}</span>` : ''}</button>`;
+    const t = s.t, sub = s.kind === 'done' ? '' : [t.energy ? esc(titleCase(t.energy)) : '', trailDue(t), t.deadline_type === 'hard' ? 'hard deadline' : ''].filter(Boolean).join(' · ');
+    return `<button type="button" class="tr-lab${s.kind === 'done' ? ' dn' : ''}" onclick="trailPick('${t.id}')"><b>${esc(t.title)}</b>${sub ? `<span>${sub}</span>` : ''}</button>`;
   };
-  const rows = st.map((s, i) => {
-    const x = TRAIL_X[i % TRAIL_X.length];
-    if (s.kind === 'summit') return `<div class="tr-row sm"><span class="tr-peak" data-tr="peak"></span><div class="tr-lab sum${perfect ? ' gold' : ''}"><b>${perfect ? 'Summit reached' : 'Summit · 100'}</b><span>perfect day</span></div></div>`;
-    if (s.kind === 'empty') return `<div class="tr-emptyc">Nothing on the trail. Add a task with +, or check Tasks.</div>`;
-    const w = s.kind === 'up' ? (s.far ? 44 : 50) : W[s.kind];
-    const kcls = {start: 'st', more: 'mo', done: 'dn', camp: 'cp', cur: 'cu', up: 'up'}[s.kind];
-    if (s.t && s.t.id === selId) {
-      return `<div class="tr-row sel ${kcls}" data-id="${s.t.id}" style="--x:${14 + w / 2}px;--w:${w}px">${node(s, w)}${trailCardHTML(s, shn)}</div>${trailPanelsHTML(s.t)}`;
-    }
-    return `<div class="tr-row ${kcls}${x > 50 ? ' l' : ''}" style="--x:${x}%;--w:${w}px">${node(s, w)}${label(s)}</div>`;
-  }).reverse().join('');
-  return `<div class="tr-scene" data-cur="${cur ? cur.id : ''}">${trailBgHTML(perfect)}
+  const row = (s, i) => {
+    const w = 50, cls = s.kind === 'done' ? 'dn' : 'up';
+    if (s.t.id === S.trailSel) return `<div class="tr-row sel ${cls}" data-id="${s.t.id}" style="--x:${14 + w / 2}px;--w:${w}px">${node(s, w)}${trailCardHTML(s)}</div>${trailPanelsHTML(s.t)}`;
+    return `<div class="tr-row ${cls}" style="--x:${TRAIL_X[i % TRAIL_X.length]}%;--w:${w}px">${node(s, w)}${label(s)}</div>`;
+  };
+  const ups = open.map(t => ({kind: 'up', t})).map(row).join(''), n = open.length;
+  const rest = away.map(t => ({kind: 'up', t})).concat(done.map(t => ({kind: 'done', t}))).map((s, i) => row(s, n + i)).join('');
+  return `<section class="tr-scene">${trailBgHTML()}
     <div class="tr-path" aria-hidden="true"><svg><path class="tr-pb"/><path class="tr-pr"/><path class="tr-pd"/></svg></div>
-    <div class="tr-rows">${rows}</div></div>`;
+    <div class="tr-rows"><h2>Up next</h2>${none}${ups}${awayH}${rest}${btn}</div></section>`;
 }
 /* the card on the open stop: what it is, why it is next, and its buttons (all existing handlers) */
-function trailCardHTML(s, shn){
+function trailCardHTML(s){
   const t = s.t, id = t.id;
-  const eyebrow = s.kind === 'cur' ? 'You are here' + (shn && shn.why ? ' · ' + esc(shn.why) : '') : s.kind === 'done' ? 'Done today' : 'Jump ahead';
+  const eyebrow = s.kind === 'done' ? 'Done today' : 'Up next';
   const place = t.place_context === 'at_work' ? 'at work' : t.place_context === 'weekday' ? 'Mon–Fri' : t.place_context === 'weekend' ? 'weekend' : '';
   const partial = isPartialToday(t);
   const meta = [t.est_minutes ? t.est_minutes + ' min' : '', t.energy ? titleCase(t.energy) : '', t.project ? esc(t.project) : '', trailDue(t), place,
@@ -3874,42 +3962,6 @@ function trailPanelsHTML(t){
   if (t.job_id && t.status !== 'done' && S.kitOpen && S.kitOpen.has(id)) h += applyKitHTML(t);
   return h ? `<div class="tr-panels">${h}</div>` : '';
 }
-/* the week strip and the two pills the hero card draws at its bottom: same data, same classes, no tweens */
-function trailWeekHTML(){
-  const G = S.game; if (!G) return '';
-  const r = S.scoreNow || {}, frozen = frozenToday();
-  const sc = (!frozen && r.score != null) ? Math.round(r.score) : null;
-  const hit = sc != null && !!r.hit;
-  const days = (G.week || []).map(d => {
-    const L = new Date(d.date + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'narrow'});
-    let cls = '', ic = '';
-    switch (d.state) {
-      case 'perfect': cls = 'g-perfect'; ic = '★'; break;
-      case 'hit': ic = '🔥'; break;
-      case 'shield': cls = 'g-shield'; ic = '🛡'; break;
-      case 'miss': cls = 'g-miss'; ic = '✕'; break;
-      case 'rest': cls = 'g-rest'; ic = '❄'; break;
-      case 'today': {
-        const live = (r.date === d.date && sc != null) ? sc : (d.score != null ? Math.round(d.score) : null);
-        return `<div class="g-day g-today${(r.date === d.date ? r.hit : false) ? ' g-won' : ''}"><i>${live == null ? '·' : live}</i>${L}</div>`;
-      }
-      default: cls = 'g-none'; ic = '·';
-    }
-    return `<div class="g-day ${cls}"><i>${ic}</i>${L}</div>`;
-  }).join('');
-  const c = S.credits, xpToday = +G.xp_today || 0;
-  const loot = `<div class="g-loot">${c ? `<span class="g-pill g-cr${c.balance <= 0 ? ' g-neg' : ''}">⚡ <b>${c.balance}</b> min banked</span>` : ''}<span class="g-pill g-xp">+<b>${xpToday.toLocaleString()}</b> XP today</span></div>`;
-  return `<div class="card tr-week${hit ? ' g-hit' : ''}"><h2>This week</h2>${days ? `<div class="g-week">${days}</div>` : ''}${loot}</div>`;
-}
-/* base camp: every card the old phone TODAY showed besides the hero, START HERE, the chips and the task rows */
-function trailBaseCampHTML(p){
-  return `<div id="sec-camp" class="jsec tr-base"><h2 class="tr-baseh">${TR_TENT_SVG}Base camp</h2>` +
-    trailWeekHTML() + (p.meter || '') +
-    goalConfirmsHTML() + p.jobCard + p.needCard +
-    (p.body ? `<div id="sec-body" class="jsec">${p.body}</div>` : '') +
-    capacityWarnHTML() + planBlocksHTML() + replanCardHTML() + creditsCardHTML() + gameTrophiesCardHTML() + caffeineCardHTML() + sleepNightsCardHTML() + waitingOnHTML() + p.evCard +
-    (p.bar ? `<div class="card"><h2>Today&#39;s energy</h2>${p.bar}</div>` : '') + `</div>`;
-}
 /* the path: one smooth line through every node centre, bottom to top (vertical tangents at each stop) */
 function trailDraw(){
   const sc = document.querySelector('#main .tr-scene'); if (!sc) return;
@@ -3922,37 +3974,21 @@ function trailDraw(){
   const f = v => v.toFixed(1);
   const dOf = p => p.length < 2 ? '' : `M${f(p[0].x)},${f(p[0].y)}` + p.slice(1).map((q, i) => { const a = p[i], ym = f((a.y + q.y) / 2);
     return ` C${f(a.x)},${ym} ${f(q.x)},${ym} ${f(q.x)},${f(q.y)}`; }).join('');
-  let k = pts.findIndex(p => p.k === 'cur');
-  if (k < 0) for (let i = pts.length - 1; i >= 0; i--) if (pts[i].k === 'done') { k = i; break; }
+  let k = -1;
+  for (let i = pts.length - 1; i >= 0; i--) if (pts[i].k === 'done') { k = i; break; }
   const full = dOf(pts), walked = k > 0 ? dOf(pts.slice(0, k + 1)) : '';
   const ps = svg.querySelectorAll('path');
   if (ps.length < 3) return;
   ps[0].setAttribute('d', full); ps[1].setAttribute('d', full); ps[2].setAttribute('d', walked);
 }
-/* end of render(): draw the path, then place the scroll — the open card a little below the middle when TODAY opens, a smooth
-   move to the next stop when the current one was just finished; same-view renders keep their scroll */
+/* end of render(): draw the path; a stop that was just finished pops */
 function trailAfterRender(opened){
   const sc = document.querySelector('#main .tr-scene');
-  if (!sc) { TRAIL.cur = null; TRAIL.done = null; return; }
+  if (!sc) { TRAIL.done = null; return; }
   trailDraw();
-  const main = document.getElementById('main');
-  const curId = sc.dataset.cur || null;
   const doneNow = new Set([...sc.querySelectorAll('.tr-done[data-id]')].map(e => e.dataset.id));
-  if (!opened && TRAIL.done && FX.on()) doneNow.forEach(id => { if (!TRAIL.done.has(id)) sc.querySelectorAll('.tr-done[data-id="' + id + '"]').forEach(e => e.classList.add('tr-pop')); });
-  const centre = (row, smooth) => {
-    if (!row) return;
-    const mr = main.getBoundingClientRect(), rr = row.getBoundingClientRect();
-    const top = Math.max(0, rr.top - mr.top + main.scrollTop + rr.height / 2 - main.clientHeight * 0.58);
-    if (smooth && !FX.calm()) main.scrollTo({top, behavior: 'smooth'}); else main.scrollTop = top;
-  };
-  const curRow = () => { const n = sc.querySelector('.tr-n.tr-cur'); return n && n.closest('.tr-row'); };
-  if (opened) {
-    const ups = sc.querySelectorAll('.tr-n.tr-up');
-    centre(sc.querySelector('.tr-row.sel') || (ups.length ? ups[ups.length - 1].closest('.tr-row') : null) || sc.querySelector('.tr-row.st'), false);
-  } else if (TRAIL.cur && curId && curId !== TRAIL.cur && doneNow.has(TRAIL.cur)) {
-    centre(curRow(), true);
-  }
-  TRAIL.cur = curId; TRAIL.done = doneNow;
+  if (!opened && S.nextOpen && TRAIL.done && FX.on()) sc.querySelectorAll('.tr-done[data-id]').forEach(e => { if (!TRAIL.done.has(e.dataset.id)) e.classList.add('tr-pop'); });
+  TRAIL.done = S.nextOpen ? doneNow : null;
 }
 window.addEventListener('resize', () => trailDraw(), {passive: true});
 try {   // Fredoka arriving late re-wraps the card text, which moves the nodes: redraw the path when it lands
@@ -4126,119 +4162,37 @@ async function prepClear(id){
   if (error) { toast('Save failed: ' + error.message); loadAll(); }
 }
 /* overplanning brake: plan minutes vs actual free minutes before 23:30 */
-function capacityWarnHTML(){
-  if (frozenToday()) return '';
-  // server truth: day_load (capacity engine). Falls back to the old client
-  // estimate below when the row isn't there yet.
-  const d = S.dayLoad;
-  if (d && d.available != null){
-    if (!d.planned && !d.overload) return '';
-    const h = m => Math.round((m || 0) / 60 * 10) / 10;
-    const pct = Math.min(Math.round((d.ratio || 0) * 100), 100);
-    const col = d.status === 'over' ? 'var(--accent-hi)' : d.status === 'tight' ? 'var(--focus)' : 'var(--done)';
-    return `<div class="card"${d.status === 'over' ? ' style="border-color:var(--accent)"' : ''}><h2>Capacity</h2>
-      <div style="display:flex;align-items:baseline;gap:8px">
-        <span class="mono" style="font-size:15px;font-weight:700">Plan ${h(d.planned)}h / Free ${h(d.available)}h</span>
-        <span class="mono" style="font-size:11px;color:${col};text-transform:uppercase">${d.status}</span></div>
-      <div class="ebar" style="margin-top:6px"><div style="width:${pct}%;background:${col}"></div></div>
-      ${d.overload ? `<div style="color:var(--accent-hi);font-size:12px;margin-top:6px">⚠ ${esc(d.overload)}</div>` : ''}</div>`;
-  }
-  const doneT = new Set(S.tasks.filter(isDoneToday).map(t => (t.title || '').toLowerCase()));
-  const open = planItems().filter(p => !doneT.has((p.title || '').toLowerCase()));
-  const planMin = open.reduce((s, p) => s + (p.est_minutes || 15), 0);
-  if (!planMin) return '';
-  const n = new Date(); const nowM = n.getHours() * 60 + n.getMinutes();
-  const endM = 23 * 60 + 30;
-  if (nowM >= endM) return '';
-  let evMin = 0;
-  allEvents().filter(e => e.date === todayISO() && e.start_time).forEach(e => {
-    const [sh, sm] = e.start_time.split(':').map(Number); let s = sh * 60 + sm;
-    let en2 = s + 60; if (e.end_time) { const [eh, em] = e.end_time.split(':').map(Number); en2 = eh * 60 + em; }
-    s = Math.max(s, nowM); if (en2 > s) evMin += en2 - s;
-  });
-  const freeMin = Math.max(endM - nowM - evMin, 0);
-  if (planMin <= freeMin) return '';
-  const h = m => Math.round(m / 60 * 10) / 10;
-  return `<div class="card" style="border-color:var(--accent)"><b style="color:var(--accent)">⚠ Overplanned</b>
-    <div class="dim" style="font-size:12px">Plan needs ${h(planMin)}h · only ${h(freeMin)}h free before 23:30. Cut or defer now, not at 9 PM.</div></div>`;
-}
 
 /* ================= credits / earned screen time ================= */
 const CREDIT_RATE = {DEEP: 3, FOCUS: 5, LIGHT: 10};   // minutes of work per credit (1 credit = 1 screen-minute)
-function creditsCardHTML(){
+/* the credits sheet: totals, tonight's cap, classes. The timer and the lines that need action are in the Now block */
+function creditsDetailHTML(){
   const c = S.credits;
-  if (!c) return '';
-  const fo = S.focusOpen;
+  if (!c) return '<div class="dim" style="margin-bottom:14px">No credit data loaded.</div>';
   const spent = c.spent ?? ((c.windows || 0) + (c.metered || 0));
   const debt = c.debt || 0;   // v9 ledger: yesterday's overspend, paid off before balance goes positive
-  const pct = Math.min(100, Math.round((spent + debt) / Math.max(c.gross, 1) * 100));
-  const stat = (v, label, color, sub) => VIZ.tile(v, label, {color: color || undefined, colored: !!color, sub});
-  let timer;
-  if (fo) {
-    const mins = Math.floor((Date.now() - new Date(fo.started_at).getTime()) / 60000);
-    const tTitle = fo.task_id ? (S.tasks.find(x => x.id === fo.task_id)?.title || 'task') : (fo.label || null);
-    timer = `<div style="display:flex;align-items:center;gap:10px">
-      <span class="mono" style="font-size:20px;font-weight:700;color:${(ENERGY[fo.energy] || ENERGY.LIGHT).hex}">⏱ ${Math.floor(mins/60)}:${String(mins%60).padStart(2,'0')}</span>
-      <span class="dim" style="font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${tTitle ? (fo.task_id ? '▶ ' : fo.energy + ' · ') + esc(tTitle) : fo.energy + ' (general)'}${(+fo.credit_rate || 1) < 1 ? ' · ⅓ rate' : ''} · ~${Math.floor(mins / (CREDIT_RATE[fo.energy] || CREDIT_RATE.LIGHT) * (+fo.credit_rate || 1))}cr</span>
-      <button class="btn primary" style="margin-left:auto;flex:0 0 auto" onclick="clockOut()">Clock out</button></div>`;
-  } else if (S.clockAsk) {
-    const e = S.clockAsk, hex = ENERGY[e].hex;
-    timer = `<div style="display:flex;align-items:center;gap:6px">
-      <span class="mono" style="font-size:11px;font-weight:700;color:${hex};flex:0 0 auto">${e}</span>
-      <input id="clockLabel" placeholder="what are you working on?" maxlength="80" autocomplete="off" style="flex:1;min-width:0;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid ${hex};background:#181411;color:var(--text)"
-        onkeydown="if(event.key==='Enter'){event.preventDefault();clockInGo()} if(event.key==='Escape'){S.clockAsk=null;render()}">
-      <button class="btn primary" style="flex:0 0 auto" onclick="clockInGo()">Go</button>
-      <button class="btn" style="flex:0 0 auto;padding:9px 10px" onclick="S.clockAsk=null;render()">✕</button></div>`;
-  } else {
-    timer = `<div style="display:flex;align-items:center;gap:6px">
-      ${['DEEP','FOCUS','LIGHT'].map(e => `<button class="schip" style="flex:1;white-space:nowrap;font-size:11px;padding:7px 6px;text-align:center;touch-action:pan-y;border-color:${ENERGY[e].hex};color:${ENERGY[e].hex}" onclick="clockAsk('${e}')">${e}</button>`).join('')}</div>
-    `;
-  }
-  const scroll = c.scroll_open
-    ? `<div style="color:var(--accent);font-family:var(--mono);font-size:11px;margin-top:6px">📱 ${esc(c.scroll_open)} meter RUNNING — 1 credit/min${/\(blocked\)/.test(c.scroll_open) ? ' · sneak-back trap, chains to 90m/day' : ', auto-cuts at 30m without a close'}</div>`
-    : '';
-  const debtLine = !debt ? '' :
-    `<div style="color:var(--accent);font-family:var(--mono);font-size:11px;margin-top:6px">⛓ −${debt} debt carried from yesterday — balance stays 0 until earned credits cover it</div>`;
+  const pct = Math.min(100, Math.round((spent + debt) / Math.max(c.gross || 0, 1) * 100));
   const nightLine = !c.night_cap ? '' :
-    `<div class="dim" style="font-size:11px;margin-top:6px;color:var(--focus)">🌙 after ${esc(String(S.settings?.night_cap_start || '01:30'))}: scrolling capped at ${c.night_cap_min} min tonight · ${c.night_left} left</div>`;
-  const gateLine = (!c.gated ? '' :
-    `<div style="display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border:1px solid var(--accent);border-radius:10px;background:rgba(225,37,27,.06)">
-      <span style="font-size:12px;color:var(--accent)">📖 IG locked until you open today's brief — every open before that runs the trap meter</span>
-      <button class="btn primary" style="margin-left:auto;flex:0 0 auto" onclick="setView('brief')">Open brief</button></div>`) + nightLine;
-  const wt = c.wake_tier;
-  const wakeLine = (wt && wt !== 'none')
-    ? `<div class="dim" style="font-size:11px;margin-top:6px">⏰ woke ${c.wake ? esc(String(c.wake).slice(0,5)) : '—'} · ${
-        wt==='full' ? `early bird — +10cr, cap 100` :
-        wt==='partial' ? `wake bonus +${c.wake_bonus || 0}cr — cap ${c.cap}` :
-        wt==='override' ? 'skipped quiz — no +10 quiz credits' :
-        'after the bonus window — no wake bonus (cap 90)'}</div>`
-    : '';
-  const starterLine = (!c.start_here || c.starter_done) ? '' : c.starter_done
-    ? `<div class="dim" style="font-family:var(--mono);font-size:11px;margin-bottom:8px">🔓 ${c.start_here_done ? 'START HERE done' : 'starter done — ' + c.starter_min + 'm'} on “${esc(c.start_here)}”</div>`
-    : `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:8px 10px;border:1px solid var(--focus);border-radius:10px;background:rgba(251,191,36,.06)">
-        <span style="font-size:12px;color:var(--focus);min-width:0">🔒 10 free credits locked — ${Math.max(10 - (c.starter_min || 0), 0)} more min on <b>${esc(c.start_here)}</b></span>
-        <button class="btn primary" style="margin-left:auto;flex:0 0 auto" onclick="startStartHere()">▶ Start</button></div>`;
+    `<div style="font-size:13px;margin-top:8px;color:var(--focus)">🌙 after ${esc(String(S.settings?.night_cap_start || '01:30'))}: ${c.night_left ?? 0} of ${c.night_cap_min ?? 0} min left tonight</div>`;
   // class attendance (2026-08-24): +N min per class you actually show up to.
   // 2026-09-01: no time window — any class on today's calendar can be marked any time today.
   const classes = c.classes || [];
   const classLine = !classes.length ? '' :
-    `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-      <span class="dim" style="font-size:11px;font-family:var(--mono)">🎓 class</span>
+    `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       ${classes.map((k, ki) => k.attended
-        ? `<span class="schip on" style="font-size:11px;padding:5px 8px">✓ ${esc(k.title)} +${k.minutes}</span>`
+        ? `<span class="schip on">✓ ${esc(k.title)} +${k.minutes}</span>`
         : k.open
-          ? `<button class="schip" style="font-size:11px;padding:5px 8px;border-color:var(--done);color:var(--done)" onclick="attendClass(${ki})">${k.past ? '☐' : '📍'} ${esc(k.title)} ${k.start_time} — went (+${k.minutes})</button>`
-          : `<span class="schip" style="font-size:11px;padding:5px 8px;opacity:.5">${k.past ? '✗' : '⏳'} ${esc(k.title)} ${k.start_time}</span>`).join('')}
+          ? `<button class="schip" style="min-height:44px;border-color:var(--done);color:var(--done)" onclick="attendClass(${ki}).then(() => { if (S.statSheet) render(); })">${esc(k.title)} ${esc(k.start_time)} — went (+${k.minutes})</button>`
+          : `<span class="schip" style="opacity:.5">${k.past ? '✗' : '⏳'} ${esc(k.title)} ${esc(k.start_time)}</span>`).join('')}
     </div>`;
-  return `<div class="card"><h2>Screen-time credits${c.vacation ? ' <span style="font-size:12px;font-weight:400">🌴 vacation</span>' : ''}</h2>
+  return `<div class="card"><h2>Screen time${c.vacation ? ' <span style="font-size:12px;font-weight:400">🌴 vacation</span>' : ''}</h2>
     ${VIZ.tiles([
-      VIZ.tile(c.balance, 'left', {unit: 'm', color: c.balance > 0 ? '#4ADE80' : '#FF4D42', colored: true, sub: debt ? '−' + debt + ' debt' : null}),
+      VIZ.tile(c.balance ?? '—', 'left', {unit: 'm', color: c.balance > 0 ? '#4ADE80' : '#FF4D42', colored: c.balance != null, sub: debt ? '−' + debt + ' debt' : null}),
       VIZ.tile(spent, 'spent', {unit: 'm', color: pct >= 85 ? '#FF4D42' : pct >= 60 ? '#FBBF24' : '#A69B8D', colored: pct >= 60, sub: pct + '% of earned'}),
-      VIZ.tile(c.gross, 'earned', {unit: 'm', color: c.gross >= c.cap ? '#FBBF24' : '#A69B8D', colored: c.gross >= c.cap, sub: 'cap ' + c.cap}),
+      VIZ.tile(c.gross ?? '—', 'earned', {unit: 'm', color: c.gross >= c.cap ? '#FBBF24' : '#A69B8D', colored: c.gross >= c.cap, sub: c.cap != null ? 'cap ' + c.cap : null}),
     ])}
     <div class="ebar track" style="margin:10px 0 6px;height:10px"><div style="width:${pct}%;background:${pct >= 85 ? 'linear-gradient(90deg,#E1251B,#FF7A5C)' : pct >= 60 ? 'linear-gradient(90deg,#D97706,#FBBF24)' : 'linear-gradient(90deg,#34D399,#86EFAC)'};border-radius:5px"></div></div>
-    ${gateLine}${classLine}${starterLine}${timer}${fo ? `<div id="camLine">${camLineHTML()}</div>` : ''}${scroll}
-  </div>`;
+    ${nightLine}${classLine}</div>`;
 }
 /* "I'm here" for a class -> +N credits (server checks the time window) */
 async function attendClass(ki){
@@ -4579,23 +4533,6 @@ async function checkTaskAutocomplete(){
 setInterval(() => { if (S._acBusy) return; S._acBusy = true; checkTaskAutocomplete().catch(() => {}).finally(() => { S._acBusy = false; }); }, 30000);
 
 /* ---- Motion planner: server-packed plan blocks + user plan editor ---- */
-function planBlocksHTML(){
-  if (S.planEditMode) return planEditHTML();
-  const bs = (S.planBlocks || []).filter(b => b.date === todayISO());
-  const canEdit = !!S.brief;
-  if (!bs.length && !canEdit) return '';
-  const fmt = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(((m%60)+60)%60).padStart(2,'0');
-  const rows = bs.map(b => {
-    const col = (ENERGY[b.energy] || {}).hex || 'var(--accent)';
-    const isCall = b.kind === 'call';
-    return `<div class="evrow" style="margin-bottom:4px;${isCall ? 'opacity:.7' : ''}">
-      <span class="mono" style="color:${col}">${fmt(b.start_min)}–${fmt(b.end_min)}</span>
-      <span>${isCall ? '📞 ' : b.locked ? '📌 ' : b.source === 'soft' ? '💡 ' : ''}${esc(b.title || '')}</span></div>`;
-  }).join('');
-  return `<div class="card"><h2 style="display:flex;align-items:center">Today's plan
-      ${canEdit ? `<button class="btn" style="margin-left:auto;padding:4px 10px" onclick="startPlanEdit()">✎ Edit</button>` : ''}</h2>
-    ${rows || '<div class="dim" style="font-size:12px">nothing packed — plan empty, all done, or no time left today</div>'}</div>`;
-}
 /* plan editor: reorder (drag ≡), add, defer to tomorrow, cut, tap est to change.
    Saves briefs.plan (with sort) and re-runs lifeos_plan_day. */
 function startPlanEdit(){
@@ -5102,8 +5039,8 @@ function bcSceneEnsure(desk){
 function navDeskHTML(){
   const lab = Object.fromEntries(VIEWS);
   const placed = new Set(NAV_GROUPS.flatMap(g => g[1]));
-  const groups = NAV_GROUPS.map(g => [g[0], g[1].filter(v => lab[v])]);
-  VIEWS.forEach(([v]) => { if (!placed.has(v) && v !== 'more') groups[2][1].push(v); });   // any future tab lands in "Life" (MORE is the phone's page, not a sidebar item)
+  const groups = NAV_GROUPS.map(g => [g[0], g[1].filter(v => lab[v] && !tabHidden(v))]);
+  VIEWS.forEach(([v]) => { if (!placed.has(v) && v !== 'more' && !tabHidden(v)) groups[2][1].push(v); });   // any future tab lands in "Life" (MORE is the phone's page, not a sidebar item)
   const today = todayISO();
   const badge = {
     today: S.tasks.filter(t => t.bucket === 'active' && t.status !== 'done' && t.due && t.due <= today && !((S._kids || {})[t.id] || []).length).length,
@@ -5173,7 +5110,7 @@ function rMore(){
   const wide = (v, col, sub) => `<button type="button" class="mr-wide" onclick="setView('${v}')"><span class="mr-tic" style="background:${col}">${navIcon(v)}</span><span class="mr-wtxt">${titleCase(lab[v])}<small>${sub}</small></span></button>`;
   const two = `<div class="mr-two">${wide('brief', '#FFC857', S.brief ? 'today&#39;s is ready' : 'not written yet')}${wide('reflect', '#C9B58E', reflected ? 'done' : 'not done yet')}</div>`;
   const badge = {cards: (S.cards || []).length, quests: (S.questDeck || []).length, explore: (S.exStats && S.exStats.due_back) || 0};   // the same numbers the sidebar shows
-  const tiles = MORE_TILES.filter(([v]) => lab[v]).map(([v, col]) => `<button type="button" class="mr-tile" onclick="setView('${v}')"><span class="mr-tic" style="background:${col}">${navIcon(v)}</span>${titleCase(lab[v])}${badge[v] ? `<u>${badge[v]}</u>` : ''}</button>`).join('');
+  const tiles = MORE_TILES.filter(([v]) => lab[v] && !tabHidden(v)).map(([v, col]) => `<button type="button" class="mr-tile" onclick="setView('${v}')"><span class="mr-tic" style="background:${col}">${navIcon(v)}</span>${titleCase(lab[v])}${badge[v] ? `<u>${badge[v]}</u>` : ''}</button>`).join('');
   const push = (pushSupported() && Notification.permission !== 'granted')
     ? `<button type="button" class="mr-note" onclick="enablePush()"><span>🔔 Notifications are off</span><b>Turn on</b></button>` : '';
   return level + two + `<div class="mr-grid">${tiles}</div>` + push;
@@ -5193,112 +5130,10 @@ function deskLayout(main){
   main.classList.toggle('widecal', widecal);
   main.classList.toggle('narrow', v !== 'today' && !masonry && !widecal);
 }
-/* full-width day strip: calendar lane + plan lane, 7 AM → 1 AM, with the now line */
-function dayStripHTML(today){
-  const S0 = 7 * 60, S1 = 25 * 60, span = S1 - S0;
-  const toMin = s => { if (!s) return null; const [h, m] = String(s).split(':').map(Number); return h * 60 + (m || 0); };
-  const pct = m => Math.max(0, Math.min(100, (m - S0) / span * 100));
-  const blk = (s, e, title, color, extra = '', cls = '') => {
-    if (e <= S0 || s >= S1) return '';
-    const l = pct(s), w = Math.max(pct(e) - l, .6);
-    return `<div class="ds-b ${cls}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;--c:${color}" title="${esc(title)}" ${extra}>${w > 4 ? esc(title) : ''}</div>`;
-  };
-  const evs = allEvents().filter(e => e.date === today && e.start_time).map(e => {
-    let s = toMin(e.start_time), en = e.end_time ? toMin(e.end_time) : s + 60; if (en <= s) en += 1440;
-    return blk(s, en, e.title || '', '#E79B74', e.gid != null ? `onclick="openEv(${e._i})"` : '');
-  }).join('');
-  const pls = (S.planBlocks || []).filter(b => b.date === today).map(b =>
-    blk(b.start_min, b.end_min, b.title || '', b.kind === 'call' ? '#C4B5FD' : ((ENERGY[b.energy] || {}).hex || '#A69B8D'), '', b.locked ? '' : 'tent')).join('');
-  const ticks = [];
-  for (let h = 8; h <= 24; h += 2) {
-    const p = pct(h * 60).toFixed(2), lbl = h === 12 ? '12p' : h === 24 ? '12a' : (h % 12) + (h < 12 ? 'a' : 'p');
-    ticks.push(`<span style="left:${p}%">${lbl}</span>`);
-  }
-  const n = new Date(); let nowM = n.getHours() * 60 + n.getMinutes(); if (nowM < 6 * 60) nowM += 1440;
-  const np = pct(nowM), inRange = nowM > S0 && nowM < S1;
-  const tickLines = [...Array(9)].map((_, i) => `<div class="ds-tick" style="left:calc(48px + (100% - 48px) * ${(pct((8 + i * 2) * 60) / 100).toFixed(4)})"></div>`).join('');
-  return `<div class="card"><h2>Day</h2>
-    <div class="ds">
-      <div class="ds-hours">${ticks.join('')}</div>${tickLines}
-      <div class="ds-lane" data-l="Cal">${evs || '<span class="ds-empty">no timed events</span>'}</div>
-      <div class="ds-lane" data-l="Plan">${pls || '<span class="ds-empty">nothing packed</span>'}</div>
-      ${inRange ? `<div class="ds-past" style="width:calc((100% - 48px) * ${(np / 100).toFixed(4)})"></div><div class="ds-now" style="left:calc(48px + (100% - 48px) * ${(np / 100).toFixed(4)})"></div>` : ''}
-    </div></div>`;
-}
-/* v7d laptop hero: Score · Ready · Sleep rings in one strip + the next move */
-function deskHeroHTML(){
-  const r = S.scoreNow || {}, b = bodyLatest();
-  const frozen = frozenToday();
-  const sc = r.score == null ? null : Math.round(r.score), hit = sc != null && sc >= 70;
-  const scoreCol = hit ? ['#34D399', '#86EFAC'] : (sc || 0) >= 45 ? ['#F59E0B', '#FBBF24'] : ['#E1251B', '#FF7A5C'];
-  const ring = (v, sub, col, extra = {}) => `<div class="hring">${VIZ.ring(v == null ? 0 : v, Object.assign({size: 108, stroke: 10, label: v == null ? '—' : v, sub, color: col}, extra))}</div>`;
-  const rings = ring(sc, 'score', scoreCol, {target: 70}) +
-    (b ? ring(b.ready, 'ready', READY_COL(b.ready)) + ring(b.sleep, 'sleep', SLEEP_COL) : '');
-  let next;
-  if (frozen) next = '❄ Vacation mode — streak frozen.';
-  else if (sc == null) next = 'Score starts once today has a plan.';
-  else if (hit) next = '<b>Streak safe.</b> Everything else today is bonus.';
-  else if ((r.picks || []).length && r.projected != null && r.projected >= 70) {
-    // two names max — inbox-born titles run to 100+ chars and turned this line into a paragraph
-    const short = t => { t = String(t); return t.length > 48 ? t.slice(0, 46).replace(/\s+\S*$/, '') + '…' : t; };
-    const picks = r.picks.slice(0, 2).map(p => esc(short(p))), more = r.picks.length - 2;
-    next = `Finish <b>${picks.join('</b> + <b>')}</b>${more > 0 ? ` <span class="dim">+${more} more</span>` : ''} → ~${Math.round(r.projected)}`;
-  }
-  else next = 'Most of the plan is needed — start with the heaviest item.';
-  const busy = r.fit != null && r.fit < 1 ? `<div class="hsub">busy day · bar scaled to ${Math.round(r.fit * 100)}%</div>` : '';
-  const body = b ? `${dayGuideHTML('hero')}<div class="hbody">${esc(bodyWhy(b, true))}</div>` : '';
-  return `<div class="card hero-card"><div class="hrings">${rings}</div><div class="htext"><div class="hnext">${next}</div>${busy}${body}</div></div>`;
-}
-
-function todayDeskHTML(p){
-  const h = m => Math.round((m || 0) / 60 * 10) / 10;
-  const EORD = ['DEEP', 'FOCUS', 'LIGHT'];
-  const kpi = (label, val, sub, viz, color) => `<div class="card kpi" style="--kc:${color}"><h2>${label}</h2><div class="kv">${val}</div>${viz || ''}<div class="ks">${sub || ''}</div></div>`;
-  const track = (pct, color) => `<div class="ktrack"><i style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%;background:${color}"></i></div>`;
-  // done today, by energy
-  const done = S.tasks.filter(isDoneToday);
-  const by = {}; let doneMin = 0;
-  done.forEach(t => { const m = t.est_minutes || 15, e = t.energy || 'FOCUS'; by[e] = (by[e] || 0) + m; doneMin += m; });
-  const openMin = p.open.reduce((s, t) => s + (t.est_minutes || 15), 0);
-  const doneViz = `<div class="ktrack">${EORD.filter(e => by[e]).map(e => `<i style="width:${(by[e] / Math.max(doneMin + openMin, 1) * 100).toFixed(1)}%;background:${ENERGY[e].hex}"></i>`).join('')}</div>`;
-  const kDone = kpi('Done today', `${done.length}<small>/ ${done.length + p.open.length}</small>`,
-    `${h(doneMin)}h shipped${by.DEEP ? ` · <b>${h(by.DEEP)}h deep</b>` : ''} · ${h(openMin)}h left`, doneViz, '#4ADE80');
-  // credits
-  const c = S.credits;
-  const kCred = c ? (() => {
-    const spent = c.spent ?? ((c.windows || 0) + (c.metered || 0));
-    const pc = Math.round((spent + (c.debt || 0)) / Math.max(c.gross, 1) * 100);
-    const col = c.balance <= 0 ? '#FF4D42' : pc >= 60 ? '#FBBF24' : '#4ADE80';
-    return kpi('Screen credits', `${c.balance}<small>m left</small>`, `${spent}m spent · ${c.gross}/${c.cap} earned${c.debt ? ` · <b>−${c.debt} debt</b>` : ''}`,
-      track(pc, `linear-gradient(90deg,${col}99,${col})`), col);
-  })() : kpi('Screen credits', '—', 'no credit data', '', '#A69B8D');
-  // plan load
-  const d = S.dayLoad;
-  const kLoad = (d && d.available != null) ? (() => {
-    const col = d.status === 'over' ? '#FF4D42' : d.status === 'tight' ? '#FBBF24' : '#4ADE80';
-    return kpi('Plan vs free', `${h(d.planned)}<small>h / ${h(d.available)}h</small>`, `<b>${esc(String(d.status || '').toUpperCase())}</b>${d.overload ? ' · ' + esc(d.overload) : ' · before 23:30'}`,
-      track((d.ratio || 0) * 100, `linear-gradient(90deg,${col}99,${col})`), col);
-  })() : kpi('Open work', `${h(openMin)}<small>h</small>`, `${p.open.length} tasks on deck`, '', '#818CF8');
-  const sc = S.todayLog?.streak_count ?? S.prevLog?.streak_count ?? 0;
-  const first = p.meter || kpi('Streak', `${sc}<small>days</small>`, 'score shows once today is planned', '', '#FF7A5C');
-  // ≥1400: the meter leads the KPI row · 1024–1399: it moves to the top of the task column (CSS picks one)
-  const kMeter = first.replace('class="card', 'class="card kmeter'), kMeterAlt = first.replace('class="card', 'class="card kmeter-alt')
-    .replace(/id="(vz[^"]+)"/g, 'id="$1b"').replace(/url\(#(vz[^)]+)\)/g, 'url(#$1b)');   // own gradient ids — the hidden copy can't serve them
-  // columns
-  const rows = p.sorted.length ? p.sorted.map(taskRowHTML).join('') : `<div class="empty">Nothing on deck — press / to add a task.</div>`;
-  const c1 = (p.jobCard || '') + (p.needCard || '') + goalConfirmsHTML() + p.shCard +
-    chipsHTML() + rows + p.planSection;
-  const showCap = !(d && d.available != null) || d.status === 'over';
-  const c2 = (p.hero || '') + planBlocksHTML() + (showCap ? capacityWarnHTML() : '') + creditsCardHTML() + replanCardHTML() + gameTrophiesCardHTML();
-  const c3 = sleepNightsCardHTML() + caffeineCardHTML() + waitingOnHTML();
-  return `<div class="dash">
-    ${deskHeroHTML()}
-    ${dayStripHTML(p.today)}
-    <div class="dash-grid">
-      <div class="dash-col">${c1}</div>
-      <div class="dash-r"><div class="dash-col">${c2}</div><div class="dash-col">${c3}</div></div>
-    </div></div>`;
-}
+document.addEventListener('keydown', e => {   // the sheets opened from the stats row
+  if (e.key !== 'Escape') return;
+  if (S.gameSheet) closeGameSheet(); else if (S.statSheet) closeStatSheet();
+});
 document.addEventListener('keydown', e => {
   if (!isDesk() || e.metaKey || e.ctrlKey || e.altKey) return;
   const tag = (document.activeElement && document.activeElement.tagName) || '';
@@ -5329,11 +5164,18 @@ function bodyWhy(b, short){
 /* ===== DAY GUIDE (2026-10-26) — what to do with today, the way Fitbit's readiness card tells you.
    Pure render, no API: Fitbit readiness/sleep (S.body), the plan load (S.dayLoad), what's still packed
    (S.planBlocks), caffeine (S.caff) and the clock. One headline + at most three short cues. */
+/* interviews, exams, OAs and flights on the calendar: still ahead today, or any time tomorrow. nowM runs past 1440 after midnight */
+const COMING_RX = /interview|exam|midterm|quiz\b|flight|\bOA\b|offer|deadline/i;
+function comingEvents(today, tmr, nowM){
+  const toM = s => { const [h, m] = String(s).split(':').map(Number); return h * 60 + (m || 0); };
+  return allEvents().filter(e => e.title && COMING_RX.test(e.title) && ((e.date === today && e.start_time && toM(e.start_time) > nowM) || e.date === tmr))
+    .sort((a, b) => (a.date + (a.start_time || '')).localeCompare(b.date + (b.start_time || '')));
+}
 function dayGuide(){
   const b = bodyLatest(); if (!b) return null;
   const n = new Date(); let hr = n.getHours() + n.getMinutes() / 60; if (hr < 6) hr += 24;   // credit day runs to 6 AM
   const r = +b.ready || 0, asleep = +b.asleep_min || 0, debt = +b.debt_min || 0, deep = b.deep_min, sd = +b.bed_sd_min || 0;
-  const d = S.dayLoad || {}, c = S.caff || null, cr = S.credits || {};
+  const d = dayLoadToday() || {}, c = S.caff || null, cr = S.credits || {};
   const today = todayISO(), nowM = Math.round(hr * 60);
   const left = (S.planBlocks || []).filter(x => x.date === today && x.end_min > nowM && x.kind !== 'quest');
   const deepLeft = left.filter(x => x.energy === 'DEEP'), deepLate = deepLeft.filter(x => x.start_min >= 21 * 60);
@@ -5350,11 +5192,8 @@ function dayGuide(){
   // COMING UP (2026-10-26, after the 66degrees interview nearly slipped): interviews / exams / OAs later today
   // or tomorrow take the first slot, with their clock time — the only cue here that is not advice
   const tmr = (() => { const d = new Date(today + 'T12:00:00'); d.setDate(d.getDate() + 1); return d.toLocaleDateString('sv-SE'); })();
-  const key = /interview|exam|midterm|quiz\b|flight|\bOA\b|offer|deadline/i;
-  const toM = s => { const [h, m] = String(s).split(':').map(Number); return h * 60 + (m || 0); };
-  const up = [];
-  allEvents().filter(e => e.title && key.test(e.title) && ((e.date === today && e.start_time && toM(e.start_time) > nowM % 1440) || e.date === tmr))
-    .sort((a, b) => (a.date + (a.start_time || '')).localeCompare(b.date + (b.start_time || '')))
+  const key = COMING_RX, up = [];
+  comingEvents(today, tmr, nowM)
     .forEach(e => up.push(`${e.date === today ? 'Today' : 'Tomorrow'}${e.start_time ? ' ' + clock12(e.start_time) : ''} — ${e.title}`));
   S.tasks.filter(t => t.status !== 'done' && t.due === tmr && t.deadline_type === 'hard' && key.test(t.title) && !up.some(u => u.includes(t.title.slice(0, 24))))
     .forEach(t => up.push(`Tomorrow — ${t.title}`));
@@ -5520,7 +5359,8 @@ function rTasks(){
         <summary><span class="pg-fold">${esc(p)}</span><em class="pg-foldn">${ts.length} open</em></summary>
         <div class="ginner">${ts.map(t => ((S._kids || {})[t.id] || []).length ? goalRowHTML(t) : taskRowHTML(t)).join('')}</div></details>`;
     }).join('')
-      : `<div class="empty">${S.showBacklog ? 'Backlog empty.' : 'No open tasks.'}</div>`);
+      : `<div class="empty">${S.showBacklog ? 'Backlog empty.' : 'No open tasks.'}</div>`) +
+    (S.showBacklog || S.search ? '' : waitingOnHTML());   // sent mail nobody answered (was on TODAY until the remodel)
 }
 function tgGroup(i, open){
   const p = (window._gn || [])[i]; if (p == null) return;
@@ -8389,9 +8229,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 /* ================= CAFFEINE & COFFEE (2026-09-21) =================
    Server owns every number: lifeos_caffeine_context() -> S.caff (loaded in loadAll),
    lifeos_log_caffeine(preset, ts, secret, bag) writes. This file only renders.
-   Home: caffeineCardHTML() — level now, sparkline, projected bedtime level, quick-log
-   chips (tap = log at now; long-press = shift time; bag chip = pick the bag).
-   COFFEE tab: rCoffee() — curve, last safe cup, week, bags, brew log, espresso tracker. */
+   Quick-log chips: tap = log at now; long-press = shift time; bag chip = pick the bag.
+   COFFEE tab: rCoffee() — level, chips, curve, last safe cup, week, bags, brew log, espresso tracker. */
 function caffTz(){ return (S.settings && S.settings.tz) || 'America/Chicago'; }
 function caffClockNow(){ return new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', timeZone: caffTz()}); }
 function caffBag(id){ return (S.caff?.bags || []).find(b => b.id === id) || null; }
@@ -8564,23 +8403,6 @@ async function undoCaff(id){
   const {error} = await db.from('caffeine_log').delete().eq('id', id);
   if (error) { toast('❌ ' + error.message); return; }
   S.caffUndo = null; toast('undone'); await refreshCaff();
-}
-/* ---- home card ---- */
-function caffeineCardHTML(){
-  const c = S.caff; if (!c) return '';
-  const over = +c.bed_level > +c.threshold;
-  const stat = (v, label, color, sub) => VIZ.tile(v, label, {color: color || undefined, colored: !!color, sub});
-  const undo = S.caffUndo ? `<button class="btn" style="padding:4px 10px;font-size:11px" onclick="undoCaff('${S.caffUndo}')">undo</button>` : '';
-  return `<div class="card"><h2 style="display:flex;align-items:center">☕ Caffeine <span style="margin-left:auto;display:flex;gap:6px">${undo}<button class="btn" style="padding:4px 10px;font-size:11px" onclick="setView('coffee')">open ›</button></span></h2>
-    <div style="display:flex;gap:8px;margin-bottom:6px">
-      ${stat(Math.round(c.level_now), 'MG NOW', '#C4B5FD')}
-      ${stat(Math.round(c.bed_level), 'AT BED ' + c.bed_clock, over ? 'var(--accent)' : undefined)}
-      ${stat(Math.round(c.today_mg) + '<span class="dim" style="font-size:12px">/' + c.ceiling + '</span>', 'TODAY')}
-    </div>
-    <div onclick="setView('coffee')" style="cursor:pointer">${caffCurveSVG(44, false)}</div>
-    ${caffChipsHTML()}
-    <div class="dim" style="font-family:var(--mono);font-size:10px;margin-top:6px">↺ = same again · tap a method to log · ${c.week_count}/${c.days_target} days this week${c.streak_days >= c.streak_warn ? ` · <span style="color:var(--focus)">${c.streak_days} days straight</span>` : ''}</div>
-  </div>`;
 }
 /* ---- COFFEE tab ---- */
 async function loadCoffee(){
