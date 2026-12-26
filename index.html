@@ -1503,6 +1503,40 @@ main[data-view="today"] .ds-now{position:absolute;top:16px;bottom:-3px;width:3px
   main[data-view="today"] .td-card h4{font-size:24px}
 }
 @media (min-width:1280px){main[data-view="today"] .td-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}}
+/* ===== 3D camp (2026-12-26): a WebGL hero on TODAY; classes c3- =====
+   html[data-camp3d] says what this device does: off | none | loading | on | failed. The slot is in the page only for loading and on
+   (body.c3-on while TODAY is open), so every other state and every other view keeps the 2D hills and the panorama. */
+.c3-slot{position:absolute;inset:0;z-index:0;overflow:hidden;background:linear-gradient(180deg,#341E15,#8C4C30 56%,#C46E42 78%,#4E3027 78.5%,#2A1C17)}   /* dusk, until the canvas fades in */
+.c3-slot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;z-index:1;pointer-events:none;background:linear-gradient(rgba(21,18,16,0),#151210)}
+.c3-host{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
+.c3-host.c3-live{opacity:1}
+.c3-hit{position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;-webkit-tap-highlight-color:transparent}
+.c3-hit:focus-visible{outline:3px solid #FFC857;outline-offset:-3px}
+.c3-exp{position:absolute;right:12px;bottom:12px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:rgba(26,18,15,.82);color:#F4ECE1;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:opacity .4s}
+.c3-exp svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html[data-camp3d="loading"] .c3-exp{opacity:0}
+/* phone: the slot takes the hills' place, the stats ride on its top edge, everything below them is the button */
+main[data-view="today"] .c3-top{z-index:0;display:flex;flex-direction:column;height:clamp(230px,35vh,300px);height:clamp(230px,35svh,300px);padding:calc(12px + env(safe-area-inset-top)) 12px 0}
+main[data-view="today"] .c3-top .td-stats{flex:0 0 auto;z-index:2}
+main[data-view="today"] .c3-top .c3-hit{position:relative;inset:auto;flex:1 1 0;width:auto;height:auto;margin:0 -12px}
+/* laptop: the slot takes the panorama's place behind a taller page head; the stats row overlaps its bottom edge */
+@media (min-width:1024px){
+  #app > .c3-slot{bottom:auto;height:300px}
+  #app > .c3-slot::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;   /* keeps the greeting readable on a noon sky */
+    background:radial-gradient(560px 250px at 150px 64px,rgba(21,18,16,.6),rgba(21,18,16,.26) 52%,rgba(21,18,16,0) 74%)}
+  #app > .c3-slot .c3-exp{right:40px;bottom:62px}
+  body.c3-on #app header{padding-bottom:150px;pointer-events:none}
+  body.c3-on #pushBtn{pointer-events:auto}
+  body.c3-on #ptitle .greet{text-shadow:0 2px 0 rgba(21,18,16,.55),0 0 16px rgba(21,18,16,.55),0 8px 26px rgba(21,18,16,.5)}
+  body.c3-on #ptitle .gdate{color:#FFF4E2;text-shadow:0 1px 0 rgba(21,18,16,.6),0 0 12px rgba(21,18,16,.7)}
+}
+/* full view: the same host over the whole window. The padding is only there to be measured (safe areas become insets) */
+.c3-full{position:fixed;inset:0;z-index:60;background:#151210;outline:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.c3-close{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(26,18,15,.86);color:#F4ECE1;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.c3-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.c3-close:focus-visible{outline:3px solid #FFC857;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.c3-host,.c3-exp{transition:none}}
 </style>
 </head>
 <body>
@@ -2971,7 +3005,8 @@ function render(){
   const desk = isDesk();
   document.body.classList.toggle('desk', desk);
   document.getElementById('nav').innerHTML = desk ? navDeskHTML() : navPhoneHTML();
-  bcSceneEnsure(desk);   // Basecamp: the desktop page head sits on a mountain panorama
+  const hero = camp3dHead(desk);   // 3D camp: TODAY has the hero slot (showing, or still loading)
+  bcSceneEnsure(desk && !hero);   // Basecamp: the desktop page head sits on a mountain panorama, unless the camp took its place
   document.getElementById('ptitle').innerHTML = desk ? deskTitleHTML() : '';
   const ai = document.getElementById('addinput');
   if (ai) ai.placeholder = desk ? 'Add a task — press / from anywhere' : 'Add task ...';
@@ -3037,6 +3072,7 @@ function render(){
   if (!sameView && desk) document.querySelector('nav button.on')?.scrollIntoView({block: 'nearest', inline: 'center'});
   trailAfterRender(!sameView);   // phone TODAY: draw the path (no-op when the trail is not on screen)
   gameAfterRender();
+  camp3dAfterRender();   // 3D camp: the host goes back into the new page
 }
 
 /* swipe left/right (touch OR mouse drag) to switch tabs — page follows the finger */
@@ -3563,7 +3599,8 @@ function rToday(){
   const m = todayModel(); tapNote(m);
   const stats = statsRowHTML(), now = nowBlockHTML(m), cant = cantMissHTML(m), next = upNextHTML(m), day = dayBlockHTML();
   if (isDesk()) return `<div class="td-wrap">${stats}<div class="td-grid"><div class="td-col">${now}${next}</div><div class="td-col">${cant}${day}</div></div></div>`;
-  return `<div class="td-top">${PG_HILLS}${stats}</div>${now}${cant}${next}${day}`;
+  const c3 = camp3dOn();   // 3D camp: the slot takes the hills' place and the stats ride on it
+  return `<div class="td-top${c3 ? ' c3-top' : ''}">${c3 ? '<div class="c3-slot"></div>' : PG_HILLS}${stats}${c3 ? C3_HIT : ''}</div>${now}${cant}${next}${day}`;
 }
 /* ---- double-tap guard ----
    A tap on Now can swap the card, so the second half of a double tap would land on another task's button.
@@ -3755,12 +3792,16 @@ function cantMissModel(open, wanted){
   return {big, soon, later, mail, moreMail, goals};
 }
 function openGoal(id){ const g = S.tasks.find(x => x.id === id); S.openGroups.add('g:' + id); if (g) S.openGroups.add(g.project || '(no project)'); setView('tasks'); }
-function cantMissHTML(m){
-  const c = m.cant, today = m.today, d = new Date(today + 'T12:00'); d.setDate(d.getDate() + 1); const tmr = d.toLocaleDateString('sv-SE');
-  // calendar: an event that matches a task row gives that row its time instead of a second row
+/* calendar: an event that matches a task row gives that row its time (at) instead of a second row (only = the events with a row of their own) */
+function cantMissEvents(c, today){
+  const d = new Date(today + 'T12:00'); d.setDate(d.getDate() + 1); const tmr = d.toLocaleDateString('sv-SE');
   const evs = comingEvents(today, tmr, dayNowMin()), at = {}, rows = c.big.concat(c.soon);
   const twin = (t, e) => { const a = (t.title || '').toLowerCase().trim(), b = (e.title || '').toLowerCase().trim(); return t.due === e.date && a.length > 5 && b.length > 5 && (b.includes(a.slice(0, 24)) || a.includes(b.slice(0, 24))); };
   const only = evs.filter(e => { const t = rows.find(x => twin(x, e)); if (t && e.start_time) at[t.id] = (at[t.id] ? at[t.id] + ', ' : '') + e.start_time; return !t; });
+  return {tmr, at, only};
+}
+function cantMissHTML(m){
+  const c = m.cant, today = m.today, {tmr, at, only} = cantMissEvents(c, today);
   allEvents().forEach((e, i) => e._i = i);
   const evRow = e => { const x = `<b>${e.start_time ? esc(e.start_time) : 'all day'}</b><span>${esc(e.title)}</span>`; return e.gid ? `<button type="button" class="td-ev" onclick="openEv(${e._i})">${x}</button>` : `<div class="td-ev">${x}</div>`; };
   const goalRow = g => { const k = S._kids[g.id] || []; return `<button type="button" class="td-ev" onclick="openGoal('${g.id}')"><b>${k.filter(x => x.status === 'done').length}/${k.length}</b><span>${esc(g.title)}</span></button>`; };
@@ -5143,6 +5184,182 @@ document.addEventListener('keydown', e => {
     if (a && bar && !bar.classList.contains('hidden')) { e.preventDefault(); a.focus(); }
   } else if (e.key === 'Escape' && typing && document.activeElement.id === 'addinput') document.activeElement.blur();
 });
+
+/* ================= 3D camp (2026-12-26): a WebGL hero at the top of TODAY =================
+   scene3d/basecamp.js draws it (contract: scene3d/README.md). This block decides where it sits, when it loads and what it is told.
+   RULE: nothing here computes a number. camp3dState() repeats the expressions of the Stats row, the Now card and Can't miss.
+   html[data-camp3d] = off (the setting) | none (no WebGL2) | loading | on | failed. off, none and failed are the flat page as it was.
+   One host element lives for the whole page load: render() rebuilds the page, camp3dAfterRender() puts the host back. State: C3. */
+const C3 = {gl: null, el: null, mod: null, camp: null, boot: false, failed: false, full: false, run: null, ins: '', down: null, rz: 0};
+const C3_HIT = `<button type="button" class="c3-hit" id="c3hit" aria-label="Explore the camp" onpointerdown="C3.down={x:event.clientX,y:event.clientY}" onkeydown="if(event.repeat)event.preventDefault()" onclick="camp3dTap(event)"><span class="c3-exp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span></button>`;
+/* WebGL2, asked once per page load on a throwaway canvas; the context is given back at once */
+function camp3dGL(){
+  if (C3.gl == null) try {
+    const g = document.createElement('canvas').getContext('webgl2'), x = g && g.getExtension('WEBGL_lose_context');
+    C3.gl = !!g; if (x) x.loseContext();
+  } catch (e) { C3.gl = false; }
+  return C3.gl;
+}
+function camp3dStatus(){ return !gamePref('camp3d') ? 'off' : !camp3dGL() ? 'none' : C3.failed ? 'failed' : C3.camp ? 'on' : 'loading'; }
+const camp3dOn = () => S.view === 'today' && /^(loading|on)$/.test(camp3dStatus());   // TODAY has the hero slot
+const camp3dAway = () => document.getElementById('app').classList.contains('hidden');   // behind the sign-in card
+/* every call into the module goes through here: if it throws, the flat page takes over */
+function camp3dDo(f){ try { if (C3.camp) f(C3.camp); } catch (e) { camp3dFail(); } }
+/* render(), before the page is rebuilt: publish the state, and on the laptop keep the slot behind the page head (true = no 2D panorama) */
+function camp3dHead(desk){
+  const st = camp3dStatus(), hero = camp3dOn(), slot = document.querySelector('#app > .c3-slot');
+  document.documentElement.dataset.camp3d = st;
+  document.body.classList.toggle('c3-on', hero);
+  if (st === 'off' && C3.camp) camp3dDrop();   // switched off in Settings
+  if (hero && desk && !slot) document.getElementById('main').insertAdjacentHTML('beforebegin', `<div class="c3-slot">${C3_HIT}</div>`);
+  else if (!(hero && desk) && slot) slot.remove();
+  return hero;
+}
+/* render(), last: the one host goes back into the fresh slot, then the scene is told (it redraws at once when its parent changed) */
+function camp3dAfterRender(){
+  const slot = document.querySelector('#app .c3-slot');
+  if (!slot) { camp3dClose(); if (C3.el) C3.el.remove(); return camp3dDo(camp3dRun); }   // not TODAY: the host waits outside the page
+  const el = C3.el || (C3.el = Object.assign(document.createElement('div'), {className: 'c3-host'}));
+  if (!C3.full && el.parentNode !== slot) slot.prepend(el);
+  if (!C3.camp) return camp3dBoot();
+  camp3dDo(camp => { camp3dSetInsets(); camp.update(camp3dState()); camp3dRun(); });
+}
+/* ask for the module once TODAY has been painted from a full load (the score slice only comes with the second wave), and then at idle */
+function camp3dBoot(){
+  if (C3.boot || !S._loadedOnce || S.scoreNow === undefined) return;
+  C3.boot = true;
+  const here = () => camp3dStatus() === 'loading' && S.view === 'today' && C3.el.isConnected && !camp3dAway();   // all of it can change while we wait
+  (window.requestIdleCallback || (f => setTimeout(f, 200)))(async () => {
+    try {
+      if (!here()) return;
+      const m = C3.mod || (C3.mod = await import('./scene3d/basecamp.js'));
+      if (!here()) return;
+      const ins = camp3dInsets(); C3.ins = JSON.stringify(ins);
+      const camp = await m.mount(C3.el, {mode: 'hero', reducedMotion: FX.calm(), insets: ins, onTag: camp3dTag, onLost: camp3dFail});
+      if (camp3dStatus() !== 'loading') return camp.destroy();   // switched off, or lost, while it was starting
+      C3.camp = camp; C3.run = null; C3.el.classList.add('c3-live');
+      document.documentElement.dataset.camp3d = 'on';
+      camp3dAfterRender();
+    } catch (e) { camp3dFail(); }
+    finally { C3.boot = false; }
+  }, {timeout: 2000});
+}
+/* the import, mount() or the GPU gave up: the flat page for the rest of this page load, no second try, nothing in the console */
+function camp3dFail(){
+  if (C3.failed) return;
+  C3.failed = true; camp3dDrop();
+  document.documentElement.dataset.camp3d = camp3dStatus();
+  if (!camp3dAway()) renderSoft();
+}
+function camp3dDrop(){
+  const camp = C3.camp; C3.camp = null; C3.run = null; C3.ins = '';
+  camp3dClose();
+  try { if (camp) camp.destroy(); } catch (e) {}
+  if (C3.el) { C3.el.remove(); C3.el.classList.remove('c3-live'); }
+}
+/* animate only while TODAY is showing with nothing on top of it: the sheet flags behind uiBusy() (typing alone does not pause it) */
+function camp3dRun(){
+  const on = S.view === 'today' && !camp3dAway() && (C3.full || !(S.sheet || S.gameSheet || S.statSheet || S.dropAsk || S.caffPick || S.bagEdit || S.pbSheet || S.evSheet));
+  if (C3.camp && on !== C3.run) C3.camp.setRunning(C3.run = on);
+}
+/* CSS px of the host that app UI covers. Phone: the stats row on top, the fade below. Laptop: the greeting on the left, the stats row
+   over the bottom edge. Full view: the Close button and the safe areas. */
+function camp3dInsets(){
+  const el = C3.el, h = el.getBoundingClientRect(), px = v => Math.max(0, Math.round(v) || 0), edge = (e, k) => e ? e.getBoundingClientRect()[k] : NaN;
+  if (C3.full) {
+    const cs = getComputedStyle(el.parentNode), pad = k => px(parseFloat(cs['padding' + k]));
+    return {top: px(edge(el.parentNode.querySelector('.c3-close'), 'bottom') - h.top + 8), right: pad('Right'), bottom: pad('Bottom'), left: pad('Left')};
+  }
+  if (!isDesk()) return {top: px(edge(document.querySelector('#main .td-stats'), 'bottom') - h.top + 6), right: 0, bottom: 28, left: 0};
+  const text = e => { if (!e) return NaN; const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right; };   // the words, not the full-width block
+  return {top: 0, right: 0, bottom: px(h.bottom - edge(document.getElementById('main'), 'top')),
+    left: px(Math.max(text(document.querySelector('#ptitle .greet')), text(document.querySelector('#ptitle .gdate'))) - h.left + 24)};
+}
+function camp3dSetInsets(){ const i = camp3dInsets(), k = JSON.stringify(i); if (k !== C3.ins) { C3.ins = k; C3.camp.setInsets(i); } }   // only when they changed: each call is a redraw
+/* S → the state object of scene3d/README.md. Pure: it reads S and the clock. Not loaded (or failed to load) = null, never 0 */
+function camp3dState(){
+  const r = S.scoreNow || {}, c = S.credits, G = S.game, fo = S.focusOpen, n = lastNight(), frozen = frozenToday(), today = todayISO();
+  const cut = s => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > 40 ? s.slice(0, 39).trimEnd() + '…' : s; };
+  const sc = frozen || r.score == null || isNaN(r.score) || (r.date && r.date !== today) ? null : Math.round(r.score);   // as statsRowHTML()
+  const log = G || S.todayLog || S.prevLog, shv = G ? G.shields ?? 0 : S.todayLog?.shields ?? S.prevLog?.shields;   // as render()'s streak chip, but no row with a count = unknown
+  const sh = shv == null || isNaN(shv) ? null : Math.max(0, +shv);
+  const lv = G && G.level != null && !isNaN(G.level) ? +G.level : null;
+  const tasksOk = !!S._loadedOnce && !loadErrs(['tasks']).length, m = tasksOk ? todayModel() : null, cm = m && m.cant;
+  const ev = cm && !loadErrs(['events']).length ? cantMissEvents(cm, today) : null;
+  // the rows of Can't miss in the order it lists them: interviews, then overdue / today / tomorrow (calendar, goals, tasks). Not the emails, not "later"
+  const when = x => x.due || x.date || today, rows = ev ? cm.big.concat([...ev.only, ...cm.goals, ...cm.soon].sort((a, b) => when(a).localeCompare(when(b)))) : null;
+  const ft = (fo && fo.task_id && S.tasks.find(x => x.id === fo.task_id)) || null, en = fo && ENERGY[fo.energy] ? fo.energy : 'LIGHT';   // as nowRunningHTML()
+  const ld = frozen ? null : dayLoadToday(), d = {};
+  // detail lines: one fact from the sheet or block the tag opens
+  if (sc != null && r.plan_count != null) d.score = cut(`${r.done_count ?? 0} of ${r.plan_count} cleared`);
+  if (G && sh != null) d.streak = cut((G.best_streak != null ? `Best ${G.best_streak} · ` : '') + `${sh} shield${sh === 1 ? '' : 's'}`);
+  if (c && c.gross != null) d.credits = cut(`${c.spent ?? ((c.windows || 0) + (c.metered || 0))} spent of ${c.gross} earned`);
+  if (fo) d.you = cut(`~${Math.floor(sessionMins(fo) / CREDIT_RATE[en] * (+fo.credit_rate || 1))} credits so far`);
+  else if (m && m.now.t) d.you = cut('Next: ' + m.now.t.title);
+  if (rows && rows.length) d.cantmiss = cut(rows[0].title);
+  if (cm && cm.mail.length) d.emails = cut(cm.mail[0].title);
+  return {
+    now: Date.now(), score: sc, goal: 70, streak: log ? +trailStreak() || 0 : null, shields: sh,
+    credits: c && c.balance != null && !isNaN(c.balance) ? +c.balance : null, sleepHours: n ? +(n.dur_min / 60).toFixed(2) : null,
+    session: fo ? {energy: en, label: cut(ft ? ft.title : fo.task_id ? 'Task' : fo.label || 'General'), startedAt: Date.parse(fo.started_at) || null} : null,
+    doneToday: tasksOk ? S.tasks.filter(isDoneToday).length : null,
+    campTier: lv == null ? null : lv >= 30 ? 4 : lv >= 20 ? 3 : lv >= 10 ? 2 : lv >= 5 ? 1 : 0,
+    trophies: G ? (Array.isArray(G.trophies) ? G.trophies : []).reduce((s, f) => s + (f.earned || []).length, 0) : null,
+    cantMiss: rows ? rows.length : null, overdue: rows ? rows.filter(x => when(x) < today).length : null, emails: cm ? cm.mail.length + cm.moreMail.length : null,
+    load: !ld ? null : ld.status === 'over' || ld.overload ? 'over' : ld.status === 'tight' ? 'tight' : ld.status === 'ok' ? 'ok' : null,
+    coffeeMg: S.caff && S.caff.today_mg != null && !isNaN(S.caff.today_mg) ? Math.round(S.caff.today_mg) : null,
+    onBreak: frozen || (c ? !!c.vacation : S.freezes ? false : null), detail: d,
+  };
+}
+/* the hero is one button. A pointer that travelled is a drag or a swipe that fell short, not a tap (keyboard clicks have detail 0).
+   A held Enter is one press (onkeydown above): Close hands the focus back to this button while the key may still be down */
+function camp3dTap(e){
+  const d = C3.down; C3.down = null;
+  if (d && e.detail && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
+  camp3dOpen();
+}
+/* full view: the same host over the whole window, the scene in its explorable mode. Close and Escape are the app's */
+function camp3dOpen(){
+  if (!C3.camp || C3.full || S.view !== 'today') return;
+  C3.full = true;
+  document.body.insertAdjacentHTML('beforeend', `<div class="c3-full noswipe" id="c3full" role="dialog" aria-modal="true" aria-label="Camp" tabindex="-1"><button type="button" class="c3-close" aria-label="Close" onclick="camp3dClose()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`);
+  const ov = document.getElementById('c3full');
+  ov.append(C3.el); document.getElementById('app').inert = true; ov.focus();
+  camp3dDo(camp => { camp.setMode('full'); camp3dSetInsets(); camp3dRun(); });
+}
+function camp3dClose(){
+  if (!C3.full) return;
+  C3.full = false;
+  // the page is back under the finger: the second half of a double tap must not press what appeared there (as after a tab swipe)
+  const kill = e => { if (e.detail) { e.stopPropagation(); e.preventDefault(); } };
+  document.addEventListener('click', kill, true); setTimeout(() => document.removeEventListener('click', kill, true), 350);
+  const ov = document.getElementById('c3full'), slot = document.querySelector('#app .c3-slot');
+  document.getElementById('app').inert = false;
+  if (slot) slot.prepend(C3.el); else C3.el.remove();
+  if (ov) ov.remove();
+  camp3dDo(camp => { camp.setMode('hero'); if (slot) camp3dSetInsets(); camp3dRun(); });
+  const hit = document.getElementById('c3hit'); if (hit) hit.focus({preventScroll: true});
+}
+/* "Open" on a tag in the full view: back to the page, then to what the tag stands for */
+function camp3dTag(name){
+  camp3dClose();
+  if (name === 'score' || name === 'streak') return openGameSheet();
+  if (name === 'credits') return openStatSheet('credits');
+  const mail = document.querySelector('#sec-cant .td-mail');   // its heading is the element before the first row
+  const now = document.querySelector('#main .td-now');
+  if (name === 'you') camp3dJump(now, now && (now.querySelector('.td-card') || now));
+  else camp3dJump(name === 'cantmiss' ? document.getElementById('sec-cant') : name === 'emails' ? mail && (mail.previousElementSibling || mail) : null);
+}
+function camp3dJump(el, seen){   // seen: stay put when all of that element already shows above the nav / add bar
+  const main = document.getElementById('main'); if (!el) return;
+  const m = main.getBoundingClientRect(), r = el.getBoundingClientRect(), s = seen && seen.getBoundingClientRect();
+  if (s && s.top >= m.top && s.bottom <= m.bottom - parseFloat(getComputedStyle(main).paddingBottom)) return;
+  main.scrollTo({top: Math.max(0, r.top - m.top + main.scrollTop - 12), behavior: FX.calm() ? 'auto' : 'smooth'});
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && C3.full) camp3dClose(); });
+window.addEventListener('resize', () => { cancelAnimationFrame(C3.rz); C3.rz = requestAnimationFrame(() => { if (C3.el && C3.el.isConnected) camp3dDo(camp3dSetInsets); }); }, {passive: true});
+new MutationObserver(() => { if (camp3dAway()) camp3dClose(); camp3dDo(camp3dRun); })   // signing out hides the app without a render()
+  .observe(document.getElementById('app'), {attributes: true, attributeFilter: ['class']});
 
 /* ================= BODY — sleep score + readiness (v7, 2026-10-16) =================
    Server: lifeos_body_scores(14) — Fitbit sleep sessions (duration vs need, deep+REM share,
@@ -8059,7 +8276,7 @@ async function jobArchive(id){
 function rSettings(){
   const gate = (S.settings && S.settings.wake_gate) === 'on';
   const vac = (S.settings && S.settings.vacation_mode) === 'on';
-  const pushOn = pushSupported() && Notification.permission === 'granted';
+  const pushOn = pushSupported() && Notification.permission === 'granted', c3 = camp3dStatus();
   const toggleRow = (icon, title, desc, on, onclick) => `
     <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
       <div style="flex:1;min-width:0">
@@ -8089,6 +8306,7 @@ function rSettings(){
   </div>
   <div class="card"><h2>Game</h2>
     ${toggleRow('🎉', 'Celebrations', 'Bursts, XP floats, win screens and the session card (this device).', gamePref('gameFx'), `gameTogglePref('gameFx')`)}
+    ${toggleRow('🏕', '3D camp', c3 === 'none' ? 'This browser has no WebGL2.' : c3 === 'failed' ? 'Could not start. Reload to try again.' : 'The mountain scene on Today (this device).', gamePref('camp3d'), `gameTogglePref('camp3d')`)}
     ${toggleRow('📳', 'Haptics', 'A light tick on wins (this device).', gamePref('gameHaptics'), `gameTogglePref('gameHaptics')`)}
   </div>
   ${projectsCardHTML()}
