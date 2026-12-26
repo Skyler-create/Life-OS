@@ -529,14 +529,16 @@ CHECKS.destroy = async () => {
     const walk = list => { for (const r of list) { if (r.cssRules && !r.selectorText) walk(r.cssRules); else if (r.selectorText) rules.push(...r.selectorText.split(',').map(x => x.trim())); } };
     const styles = document.querySelectorAll('style#b3d-css'); walk(styles[0].sheet.cssRules);
     const global = spy.heard().filter(l => /^(window|document|html|body)\b/.test(l));
-    return { kids: host.children.length, rootKids: [...root.children].map(e => e.nodeName.toLowerCase() + (e.className ? '.' + e.className : '')), position: cs.position, inset: [cs.top, cs.right, cs.bottom, cs.left],
-      hidden: canvas.getAttribute('aria-hidden'), role: root.getAttribute('role'), label: root.getAttribute('aria-label'), styles: styles.length, inHead: styles[0].parentNode === document.head, rules: rules.length, stray: rules.filter(r => !r.startsWith('.b3d-root')),
+    const role = root.getAttribute('role'); pg.camp.setMode('hero'); const heroRole = root.getAttribute('role'), heroLabel = root.getAttribute('aria-label'); pg.camp.setMode('full');
+    return { heroRole, heroLabel, back: root.getAttribute('role'), kids: host.children.length, rootKids: [...root.children].map(e => e.nodeName.toLowerCase() + (e.className ? '.' + e.className : '')), position: cs.position, inset: [cs.top, cs.right, cs.bottom, cs.left],
+      hidden: canvas.getAttribute('aria-hidden'), role, label: root.getAttribute('aria-label'), styles: styles.length, inHead: styles[0].parentNode === document.head, rules: rules.length, stray: rules.filter(r => !r.startsWith('.b3d-root')),
       global, heard: spy.heard(), tags: [...root.querySelectorAll('.b3d-tag')].map(e => e.querySelector('[data-tag]').nodeName + '/' + e.querySelector('.b3d-open').nodeName), touch: cs.touchAction, info: pg.camp.info(), debug: 'debug' in pg.camp, keys: Object.keys(pg.camp).sort().join(' '),
       infoKeys: Object.keys(pg.camp.info()).join(' ') };
   });
   ok = say(live.kids === 1 && live.rootKids.join(' ') === 'canvas div.b3d-tags' && live.position === 'absolute' && live.inset.every(v => v === '0px'), `DOM: the host has ${live.kids} child, .b3d-root (${live.position}, inset ${live.inset.join(' ')}), holding ${live.rootKids.join(' and ')}`) && ok;
   ok = say(live.styles === 1 && live.inHead && live.stray.length === 0, `style: ${live.styles} <style id="b3d-css"> in the head, ${live.rules} selectors, ${live.stray.length} not under .b3d-root ${live.stray.slice(0, 3).join(' ')}`) && ok;
-  ok = say(live.hidden === 'true' && live.role === 'img' && /^[^.]+\.$/.test(live.label), `accessibility: canvas aria-hidden="${live.hidden}", root role="${live.role}", one sentence as its label: "${live.label}"`) && ok;
+  ok = say(live.hidden === 'true' && live.role === 'group' && live.heroRole === 'img' && live.back === 'group' && live.heroLabel === live.label && /^[^.]+\.$/.test(live.label),
+    `accessibility: canvas aria-hidden="${live.hidden}", root role="${live.role}" in full mode (the tags can be reached), "${live.heroRole}" in hero mode, "${live.back}" again in full; the same one sentence as its label: "${live.label}"`) && ok;
   ok = say(live.global.join() === 'document visibilitychange', `listeners outside the root: ${live.global.join(', ') || 'none'}. All listeners while mounted in full mode: ${live.heard.join(', ')}`) && ok;
   ok = say(live.tags.every(t => t === 'BUTTON/BUTTON') && live.touch === 'none', `tags: ${live.tags.length} pairs of real buttons (tag and Open); touch-action of the root in full mode: ${live.touch}`) && ok;
   ok = say(live.keys === 'destroy info setInsets setMode setRunning update' && live.infoKeys === 'mode running frames calls triangles geometries textures' && !live.debug, `API without the debug option: camp has { ${live.keys} }, info() has { ${live.infoKeys} }`) && ok;
@@ -599,7 +601,7 @@ CHECKS.destroy = async () => {
   return say(files.every(f => /^\/(scene3d\/(basecamp|terrain|sky|camp|tags)\.js|vendor\/three\/three\.(module|core)\.min\.js)$/.test(f)), `requests in this run besides the playground page: ${files.join(', ')} (no image, font or model; nothing off this origin)`) && ok;
 };
 
-/* check 7: the context is taken away with WEBGL_lose_context. A restore recovers; no restore, or a second loss, calls onLost once */
+/* check 7: the context is taken away with WEBGL_lose_context. A restore recovers, however often; no restore in time, or a rebuild that fails, calls onLost once */
 const LOSE = /CONTEXT_LOST_WEBGL: loseContext: context lost/;             // Chromium's own line about a lost context: its business, counted below
 CHECKS.lost = async () => {
   let ok = true, heard = 0;
@@ -621,7 +623,16 @@ CHECKS.lost = async () => {
     x.restoreContext(); await wait(900);
     o.restores = st().restores; o.back = !st().lost; o.onLost = pg.lost; o.px = same(); o.info = camp.info();
     o.f2 = f(); await wait(500); o.running = f() - o.f2;
-    x.loseContext(); await wait(250); o.second = pg.lost; await wait(4600); o.later = pg.lost; o.gone = st().gone;
+    // again and again, as a phone does each time the app goes to the background: every loss waits for its restore
+    o.more = [];
+    for (let i = 0; i < 3; i++) {
+      x.loseContext(); await wait(250); const told = pg.lost, wasLost = st().lost;
+      x.restoreContext(); await wait(900);
+      const px = same(), g = f(); await wait(300);
+      o.more.push({ told, wasLost, onLost: pg.lost, restores: st().restores, back: !st().lost, colours: px.colours, frames: f() - g, info: camp.info() });
+    }
+    // a loss with no restore after all that is still waited for, then told once
+    x.loseContext(); await wait(250); o.second = pg.lost; await wait(3000); o.early = pg.lost; await wait(1600); o.later = pg.lost; o.gone = st().gone;
     camp.update(pg.state()); camp.setMode('full'); camp.setMode('hero');           // a camp that gave up still answers
     pg.destroy(); o.zero = camp.info(); await wait(250); o.left = spy.left();
     return o;
@@ -629,7 +640,11 @@ CHECKS.lost = async () => {
   ok = say(a.lost && a.whileLost === 0 && a.restores === 1 && a.back && a.onLost === 0 && a.px.colours > 12 && a.running > 0,
     `lose then restore: lost seen, ${a.whileLost} frames while lost (sample of the dead canvas: ${a.dark} colour), restored once, onLost not called (${a.onLost}), picture back with ${a.px.colours} colours (${a.before} before), `
     + `${a.info.geometries} geometries and ${a.info.textures} textures uploaded again, loop running again (${a.running} frames in 0.5 s)`) && ok;
-  ok = say(a.second === 1 && a.later === 1 && a.gone, `a second loss after the one restore: onLost called at once (${a.second}), still ${a.later} call 4.6 s later`) && ok;
+  const last = a.more[a.more.length - 1];
+  ok = say(a.more.length === 3 && a.more.every((m, i) => m.wasLost && m.told === 0 && m.onLost === 0 && m.back && m.restores === i + 2 && m.colours > 12 && m.frames > 0 && m.info.geometries === a.info.geometries && m.info.textures === a.info.textures),
+    `three more losses, each restored: onLost never called (${a.more.map(m => m.onLost).join(', ')}), restored ${last.restores} times in all, the picture back each time (${a.more.map(m => m.colours).join(', ')} colours), `
+    + `the loop running each time (${a.more.map(m => m.frames).join(', ')} frames in 0.3 s), ${last.info.geometries} geometries and ${last.info.textures} textures as after the first restore`) && ok;
+  ok = say(a.second === 0 && a.early === 0 && a.later === 1 && a.gone, `a fifth loss that is not restored: onLost not called at once (${a.second}) nor after 3.2 s (${a.early}), called once after 4.8 s (${a.later})`) && ok;
   ok = say(a.zero.geometries === 0 && a.zero.textures === 0 && clean(a.left), `destroy() after that: ${a.zero.geometries} geometries, ${a.zero.textures} textures, ${JSON.stringify(a.left)}`) && ok;
   heard += page.said.length; await page.close();
 
@@ -674,8 +689,25 @@ CHECKS.lost = async () => {
   });
   ok = say(d.frames === 1 && d.restores === 1 && d.onLost === 0 && d.px > 12, `under reduced motion: after the restore exactly ${d.frames} frame is drawn again (${d.px} colours), onLost ${d.onLost}`) && ok;
   heard += page.said.length; await page.close();
+
+  page = await playground('preset=phone-hero&rm=0&month=12&hour=17', { allow: LOSE });
+  await prep(page);
+  const e = await page.evaluate(async () => {
+    const camp = pg.camp, x = ext(), o = {}, r = camp.debug.renderer, real = r.render;
+    await wait(300);
+    x.loseContext(); await wait(250);
+    r.render = () => { throw new Error('the rebuild fails'); };                    // what a driver that cannot take the world back looks like from here
+    x.restoreContext(); await wait(700);
+    o.onLost = pg.lost; o.gone = camp.debug.stats().gone; r.render = real;
+    const f = camp.info().frames; camp.update(pg.state()); await wait(400); o.frames = camp.info().frames - f; o.still = pg.lost;
+    pg.destroy(); await wait(200); o.left = spy.left(); o.zero = camp.info();
+    return o;
+  });
+  ok = say(e.onLost === 1 && e.gone && e.still === 1 && e.frames === 0 && clean(e.left) && e.zero.geometries + e.zero.textures === 0,
+    `restored, but the rebuild throws: onLost called once (${e.onLost}), nothing thrown at the page, no frames afterwards (${e.frames}), still one call (${e.still}); destroy leaves nothing`) && ok;
+  heard += page.said.length; await page.close();
   // any console line that is not the browser's own would already have failed this check (see newPage)
-  return say(true, `console during 5 losses and 4 restores: nothing from the module or three.js; the browser itself wrote ${heard} lines`) && ok;
+  return say(true, `console during 9 losses and 8 restores: nothing from the module or three.js; the browser itself wrote ${heard} lines`) && ok;
 };
 
 /* check 8: doneToday rising makes the hiker cheer once; the first count heard never does */
@@ -898,6 +930,16 @@ CHECKS.tags = async () => {
   ok = say(picked === 6 && opened === 6 && lines === 6 && apart === 6 && released === 6 && called.length === 6,
     `selecting: ${picked} of 6 tags select on a press (the camera moves in, the tag grows, aria-expanded), ${lines} show their detail line (${JSON.stringify(sample.you)}, ${JSON.stringify(sample.streak)}), ${apart} layouts stay inside and apart; `
     + `"Open" called onTag with the right name ${opened} times (${called.join(', ')}); a second press lets go and the overview returns ${released} times`) && ok;
+  // a double tap counts once: the tag opens and stays open, and "Open", which the first tap may have put under the finger, is not pressed
+  let once = 0;
+  for (const name of ['score', 'streak', 'credits', 'you', 'cantmiss', 'emails']) {
+    const at = await page.locator(`.b3d-tag [data-tag="${name}"]`).boundingBox();
+    await page.mouse.dblclick(at.x + at.width / 2, at.y + at.height / 2); await sleep(150);
+    const s = await sel();
+    if (s.sel === name && s.expanded.join() === name && s.onTag.length === called.length) once++; else say(false, `a double tap on ${name}: ${JSON.stringify(s).slice(0, 300)}`);
+    await sleep(500); await page.click(`.b3d-tag [data-tag="${name}"]`); await sleep(120);   // later, the same place again: that is a press of its own and lets go
+  }
+  ok = say(once === 6 && (await sel()).sel === null, `a double tap counts once: ${once} of 6 tags open and stay open, "Open" is not pressed; a press at the same place a moment later lets go`) && ok;
   const box = await page.locator('#frame').boundingBox();
   // empty ground: a point of the picture low down, off every tag and far from every thing
   const ground = () => page.evaluate(() => { const r = pg.host.getBoundingClientRect(); for (const dy of [14, 30, 50]) for (const fx of [0.04, 0.96, 0.12, 0.88, 0.5]) { const x = r.left + r.width * fx, y = r.bottom - dy, e = document.elementFromPoint(x, y); if (e && e.closest('.b3d-root') && !e.closest('.b3d-tag')) return [x, y]; } return null; });

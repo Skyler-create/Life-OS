@@ -57,7 +57,10 @@ function text(v, max) {
 let glOK = null;
 export function supported() {
   if (glOK === null) {
-    try { glOK = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { glOK = false; }
+    try {
+      const g = document.createElement('canvas').getContext('webgl2'), x = g && g.getExtension('WEBGL_lose_context');
+      glOK = !!g; if (x) x.loseContext();                                        // the context is given back at once
+    } catch (e) { glOK = false; }
   }
   return glOK;
 }
@@ -81,7 +84,7 @@ function create(host, opts) {
   let mode = opts.mode === 'full' ? 'full' : 'hero';
   let running = true, onScreen = false, dead = false, lost = false, started = false;
   let raf = 0, again = 0, lastTs = 0, frames = 0, time = 0, needsFrame = true, drawnIn = null, cheers = 0, lostTimer = 0, restores = 0, gone = false;
-  let W = 0, H = 0, dpr = 1, shadowSize = 0, maxCalls = 0, maxTris = 0, builtMs = 0, firstMs = 0;
+  let W = 0, H = 0, dpr = 1, shadowSize = 0, maxCalls = 0, maxTris = 0, builtMs = 0, warmMs = 0, firstMs = 0;
   const ins = { top: 0, right: 0, bottom: 0, left: 0 };
   const setIns = v => { for (const k in ins) { const n = v !== null && typeof v === 'object' ? num(get(v, k)) : undefined; ins[k] = n === undefined ? 0 : clamp(n, 0, 1e5); } };
   setIns(opts.insets);
@@ -91,7 +94,7 @@ function create(host, opts) {
   if (!style) { style = document.createElement('style'); style.id = 'b3d-css'; style.textContent = CSS; document.head.appendChild(style); }
   mounted++;
   const root = document.createElement('div'), canvas = document.createElement('canvas');
-  root.className = 'b3d-root'; root.setAttribute('role', 'img'); root.setAttribute('aria-label', 'Mountain basecamp');
+  root.className = 'b3d-root'; root.setAttribute('role', mode === 'full' ? 'group' : 'img'); root.setAttribute('aria-label', 'Mountain basecamp');
   canvas.setAttribute('aria-hidden', 'true');
   root.appendChild(canvas); host.appendChild(root);
 
@@ -352,7 +355,7 @@ function create(host, opts) {
   }
   /* where the camera must stand to hold every fit point inside the free rectangle (see above) */
   function fit(out) {
-    const n = camp.fitPoints(V.tier, V.shields >= 0, V.trophies > 0), p = camp.fitBuf, { xl, xr, yb, yt } = view;
+    const n = camp.fitPoints(V.tier, V.shields >= 0, V.trophies > 0, V.hammock), p = camp.fitBuf, { xl, xr, yb, yt } = view;
     let mL = Infinity, mR = Infinity, mB = Infinity, mT = Infinity;
     for (let i = 0; i < n; i++) {
       const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2];
@@ -419,7 +422,17 @@ function create(host, opts) {
     skyAz = Math.atan2(STAGE.x - camera.position.x, -(STAGE.z - camera.position.z)) + view.azNow;
     u.uTop.value.copy(sk.top); u.uHor.value.copy(sk.hor); u.uBand.value.copy(sk.band); u.uAz.value = skyAz; u.uK.value.set(K, K);
     u.uSpan.value = clamp(Math.sin(skyTop * DEG) * 1.45, 0.2, 0.55);                // the whole gradient inside the sky this picture shows
-    u.uSun.value.set(sk.sunAz, sk.sunEl, sk.sun); u.uSunCol.value.copy(sk.light).multiplyScalar(sk.day ? 1 : 0.8); u.uSunGlow.value = sk.day ? 1 - 0.7 * sk.high : 0.35;
+    // In the hero the sun keeps inside the sides of what the app leaves uncovered: an upright picture is narrower than the sun's
+    // path, and the disc would stand half cut at the edge after sunrise and before sunset. (The full view can be turned: there
+    // the sun leaves the picture as anything else does.) 0.04 is for the idle drift, 0.055 for half the disc and a little.
+    const sunMax = Math.max(0, ((Math.atan(view.xr) - Math.atan(view.xl)) / 2 - 0.04) * K - 0.055), sunAz = mode === 'full' ? sk.sunAz : clamp(sk.sunAz, -sunMax, sunMax);
+    u.uSun.value.set(sunAz, sk.sunEl, sk.sun); u.uSunCol.value.copy(sk.light).multiplyScalar(sk.day ? 1 : 0.8); u.uSunGlow.value = sk.day ? 1 - 0.7 * sk.high : 0.35;
+    // the disc is whole or not there: it fades out before the top of the picture would cut it (in the hero: the top of what the app
+    // leaves uncovered). `room` is how far its middle is below that edge, in picture degrees; the disc is 2.6 across its half
+    const sa = skyAz + sunAz / K, se = sk.sunEl / K;
+    tmp.set(Math.sin(sa) * Math.cos(se), Math.sin(se), -Math.cos(sa) * Math.cos(se));
+    const sy = tmp.dot(U) / Math.max(1e-3, tmp.dot(F)), room = ((mode === 'full' ? view.ty : view.yt) - sy) * K / (1 + sy * sy) / DEG;
+    u.uSunDisc.value = sstep(3, 4, room);
     u.uMoon.value.set(sk.moonAz, sk.moonEl, sk.moon); u.uStars.value = sk.stars;
     // clouds drift along the same picture sky
     for (let i = 0; i < clouds.list.length; i++) {
@@ -466,7 +479,7 @@ function create(host, opts) {
 
   /* ---------- one frame ---------- */
   function draw(dt, snap, dry) {
-    if (dead || lost || !started || W < 2 || H < 2) return;
+    if (dead || lost || !(started || dry) || W < 2 || H < 2) return;
     snap = snap || reduced || V.snap;
     if (!reduced) time += dt;
     const t = reduced ? STILL_T : time;
@@ -527,7 +540,8 @@ function create(host, opts) {
   const io = new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; wake(); });
   const onVis = () => { if (lost && !gone && !dead) armLost(); wake(); };
 
-  /* ---------- a lost context: one restore is waited for, after that the app is told (README, "Budget") ----------
+  /* ---------- a lost context: every loss waits for its restore, however often a phone takes the context away. The app is
+     told only when no restore comes in time, or when the rebuild fails (README, "Budget") ----------
      Both listeners sit on the root and catch the canvas's events on the way down, so they run before three.js's own. */
   function onContextLost(e) {
     e.preventDefault();                                                          // without this the browser never restores the context
@@ -538,7 +552,7 @@ function create(host, opts) {
     // otherwise try to delete these objects after the restore, when they are no longer the context's, and the browser
     // would warn about each one. Whatever is drawn again is simply uploaded again.
     release();
-    if (restores > 0) giveUp(); else armLost();
+    armLost();
   }
   /* the wait counts only while the page can be seen: a phone may drop the context of a page in the background and bring it back on return */
   function armLost() { clearTimeout(lostTimer); lostTimer = document.hidden ? 0 : setTimeout(giveUp, 4000); }
@@ -548,7 +562,11 @@ function create(host, opts) {
     needsFrame = true; V.snap = true;
     again = requestAnimationFrame(afterRestore);                                 // three.js hears of the restore after this listener and rebuilds its side then
   }
-  function afterRestore() { again = 0; if (!dead && !lost && started) { drawNow(); wake(); } }
+  function afterRestore() {
+    again = 0;
+    if (dead || lost || !started) return;
+    try { drawNow(); wake(); } catch (e) { lost = true; stop(); giveUp(); }       // the rebuild failed: gone for good
+  }
   function giveUp() {
     clearTimeout(lostTimer); lostTimer = 0;
     if (dead || gone) return;
@@ -572,22 +590,58 @@ function create(host, opts) {
   root.addEventListener('webglcontextrestored', onContextRestored, true);
 
   /* ---------- start: build, compile, first frame ---------- */
+  /* Every shader is compiled before the first frame, and the page is not held up for it. Where the browser compiles in the
+     background (KHR_parallel_shader_compile) everything is asked for at once and waited for. Elsewhere a question about one
+     program waits for all that were asked for before it, so they are asked for one object at a time. Either way each program
+     is then finished here (three.js reads its uniforms on first use), with a breath whenever that took a few milliseconds.
+     A shader that does not link fails the start, not the picture.
+     (renderer.compileAsync() would do the first case, but it writes a warning to the console in the second.) */
+  async function warm(breath) {
+    const all = renderer.info.programs || [], r0 = restores, off = () => lost || dead || restores !== r0, parts = [];
+    if (renderer.extensions.has('KHR_parallel_shader_compile')) parts.push(scene);
+    else scene.traverse(o => { if (o.material) parts.push(o); });
+    let n = 0, t = performance.now();
+    const pause = async () => { if (performance.now() - t > 6) { await breath(); t = performance.now(); } };
+    for (const part of parts) {
+      renderer.compile(part, camera, scene);
+      for (; n < all.length; n++) {
+        while (!off() && !all[n].isReady()) await new Promise(r => setTimeout(r, 10));
+        if (off()) return;
+        if (!gl.getProgramParameter(all[n].program, gl.LINK_STATUS)) {                 // the reason goes with the rejection, where the playground shows it
+          throw new Error('basecamp: a shader did not link. ' + [gl.getProgramInfoLog(all[n].program), gl.getShaderInfoLog(all[n].vertexShader), gl.getShaderInfoLog(all[n].fragmentShader)].join(' ').trim());
+        }
+        all[n].getUniforms();
+        await pause();
+        if (off()) return;
+      }
+      await pause();
+      if (off()) return;
+    }
+  }
   async function start() {
-    const breath = () => new Promise(r => setTimeout(r, 0)), t0 = performance.now();
+    const breath = () => new Promise(r => setTimeout(r, 0));
+    await breath();                                                              // the renderer was made in the caller's task: the world is not built in it too
+    const t0 = performance.now();
     await buildWorld(breath);
     builtMs = performance.now() - t0;
     await breath();
     if (lost || dead) throw new Error('basecamp: the context was lost while starting');
-    tags = createTags(root, { names: TAGS, onTag: typeof opts.onTag === 'function' ? opts.onTag : null,
-      camp, view, select, redraw: refresh, reduced, worldPerPx: p => 2 * view.ty * Math.max(1, tmp.copy(p).sub(camera.position).dot(F)) / H });
-    tags.setMode(mode);
     applyWorld();
     measure();
     if (W < 2 || H < 2) { W = Math.max(2, W); H = Math.max(2, H); renderer.setSize(W, H, false); layout(); }
-    started = true;
+    draw(0, true, true);                                                         // the world posed as the first frame will show it; nothing is drawn yet
     const t1 = performance.now();
+    await warm(breath);
+    warmMs = performance.now() - t1;
+    if (lost || dead) throw new Error('basecamp: the context was lost while starting');
+    tags = createTags(root, { names: TAGS, onTag: typeof opts.onTag === 'function' ? opts.onTag : null,
+      camp, view, select, redraw: refresh, reduced, worldPerPx: p => 2 * view.ty * Math.max(1, tmp.copy(p).sub(camera.position).dot(F)) / H });
+    tags.setMode(mode);
+    measure();                                                                   // the host may have been moved or sized while the shaders compiled
+    started = true;
+    const t2 = performance.now();
     draw(0, true);
-    firstMs = performance.now() - t1;
+    firstMs = performance.now() - t2;
     if (lost) throw new Error('basecamp: the context was lost while starting');
     ro.observe(root); io.observe(root);
     document.addEventListener('visibilitychange', onVis);
@@ -607,6 +661,7 @@ function create(host, opts) {
       m = m === 'full' ? 'full' : 'hero';
       if (dead || m === mode) return;
       mode = m; view.sel = null; view.azTo = view.az = 0; view.tiltTo = view.tilt = 0; view.zoomTo = view.zoom = 1;
+      root.setAttribute('role', mode === 'full' ? 'group' : 'img');               // a group in the full view, so the tags can be reached
       if (tags) { tags.setMode(mode); tags.sync(T); }
       V.snap = true; measure(); drawNow(); wake();
     },
@@ -634,6 +689,8 @@ function create(host, opts) {
       release();
       renderer.renderLists.dispose();
       renderer.dispose();
+      // the context is given back now, not when the collector gets to the canvas (three.js no longer listens to it)
+      if (!gl.isContextLost()) { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
       unmountDom();
     },
   };
@@ -647,7 +704,7 @@ function create(host, opts) {
     /* where things are on screen, in CSS px of the host: the checks assert the fit with this */
     probe() {
       const px = v => { tmp.copy(v).project(camera); return [+((tmp.x * 0.5 + 0.5) * W).toFixed(1), +((0.5 - tmp.y * 0.5) * H).toFixed(1)]; };
-      const n = camp.fitPoints(V.tier, V.shields >= 0, V.trophies > 0), box = [1e9, 1e9, -1e9, -1e9], q = new THREE.Vector3();
+      const n = camp.fitPoints(V.tier, V.shields >= 0, V.trophies > 0, V.hammock), box = [1e9, 1e9, -1e9, -1e9], q = new THREE.Vector3();
       for (let i = 0; i < n; i++) { const p = px(q.fromArray(camp.fitBuf, i * 3)); box[0] = Math.min(box[0], p[0]); box[1] = Math.min(box[1], p[1]); box[2] = Math.max(box[2], p[0]); box[3] = Math.max(box[3], p[1]); }
       return { w: W, h: H, free: [view.fx0, view.fy0, view.fx1, view.fy1], fit: box, summit: px(camp.SUMMIT), hiker: px(camp.hikerPos), fire: px(camp.FIRE),
         fov: +camera.fov.toFixed(2), lens: +view.K.toFixed(3), pitch: +(view.pitch / DEG).toFixed(2), az: +(view.azNow / DEG).toFixed(2), zoom: +view.zoom.toFixed(3), dist: +view.dist.toFixed(1),
@@ -655,7 +712,7 @@ function create(host, opts) {
     },
     stats() {
       return { maxCalls, maxTriangles: maxTris, programs: renderer.info.programs ? renderer.info.programs.length : 0, cheers, lost, restores, gone, looping: looping(), season: seasonDrawn,
-        shadow: shadowSize, dpr, lights: camp.lights.length, time, builtMs: Math.round(builtMs), firstFrameMs: Math.round(firstMs) };
+        shadow: shadowSize, dpr, lights: camp.lights.length, time, builtMs: Math.round(builtMs), warmMs: Math.round(warmMs), firstFrameMs: Math.round(firstMs) };
     },
   };
 

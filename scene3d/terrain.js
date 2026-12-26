@@ -797,7 +797,7 @@ export function buildPlants(land, rnd, material, keepOut) {
     autumn: { crown: ['#f0b93a', '#e8a22e', '#f5cb52', '#de8a2a'], bush: ['#b5622e', '#8a8a45', '#c98a34'], grass: '#b39a4c', reed: '#9a7f3f', grassN: 0.85, flowerN: 0.22, frost: 0 },
     winter: { crown: ['#cfc8b8'], bush: ['#7c7a64', '#8d8a72', '#a9a696'], grass: '#bdb48c', reed: '#a8966a', grassN: 0.45, flowerN: 0, frost: 1 },
   };
-  const white = new THREE.Color('#eef0f2');
+  const white = new THREE.Color('#eef0f2'), BARE = ['#b9b1a4', '#a9a092', '#c6bfb3'];
   function setSeason(name) {
     const P = SEASON[name] || SEASON.summer;
     for (const p of pines) p.snow.visible = P.frost > 0;
@@ -807,11 +807,12 @@ export function buildPlants(land, rnd, material, keepOut) {
     farList.forEach((p, i) => far.setColorAt(i, col.copy(GREENS[i % 4]).multiplyScalar(0.92).lerp(white, P.frost * (0.2 + p[5] * 0.25))));
     aspenList.forEach((p, i) => crowns.setColorAt(i, col.set(P.crown[Math.floor(p[5] * P.crown.length)])));
     crowns.count = P.frost ? 0 : aspenList.length;                              // bare in winter
+    aspenList.forEach((p, i) => trunks.setColorAt(i, col.set(P.frost ? BARE[i % 3] : '#ffffff')));   // and toned down: bare, bright white trunks read as ladders in a small picture
     bushList.forEach((p, i) => bushes.setColorAt(i, col.set(P.bush[Math.floor(p[5] * P.bush.length)])));
     grassList.forEach((p, i) => grass.setColorAt(i, col.set(p[6] ? P.reed : P.grass).multiplyScalar(0.85 + p[5] * 0.3)));
     grass.count = Math.round(grassList.length * P.grassN);
     flowers.count = Math.round(flowerList.length * P.flowerN);
-    for (const m of [mid, far, crowns, rocks, bushes, grass]) if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    for (const m of [mid, far, trunks, crowns, rocks, bushes, grass]) if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }
   const meshes = [...pines.map(p => p.mesh), ...pines.map(p => p.snow), mid, midSnow, far, trunks, crowns, rocks, bushes, grass, flowers];
   // bounding spheres are taken now, with every instance counted: three.js would take them at the first frame, and a season

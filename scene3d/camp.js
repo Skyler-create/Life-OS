@@ -6,7 +6,7 @@ import { SITE, clamp, lerp, sstep, Builder, box, cyl, cone, ico, lump } from './
 const C = hex => new THREE.Color(hex);
 const WOOD = '#7d4f34', WOOD_DARK = '#6b4029', WOOD_PALE = '#c9a27a', BARK = '#5b3a29', STONE = '#8d7466', CREAM = '#f1dfc4', ROPE = '#3a261c', SNOW = '#f4f3f6';
 export const ENERGY = { DEEP: C('#818CF8'), FOCUS: C('#FBBF24'), LIGHT: C('#6EE7B7'), NONE: C('#F4ECE1') };
-const GOLD = C('#ffc23c'), BEAD_OFF = C('#7b6050');
+const GOLD = C('#ffc23c'), AMBER = C('#ff9c1a'), BEAD_OFF = C('#8f7b6c');   // lit markers: amber by day (gold is lost on snow), gold in the dark
 const NB = 50;                                   // trail markers
 /* Circles (x, z, radius) that plants and stones keep clear of: everything any camp tier puts on the ground. */
 export const KEEP_OUT = [
@@ -431,11 +431,12 @@ export function buildCamp(land, env, rnd, mats, plants) {
   /* fills fitBuf with the points to keep in view and returns how many */
   let fitN = 0;
   const put = (x, y, z) => { fitBuf[fitN * 3] = x; fitBuf[fitN * 3 + 1] = y; fitBuf[fitN * 3 + 2] = z; fitN++; };
-  function fitPoints(tier, withRack, withBunting) {        // asked several times a frame: makes nothing
+  function fitPoints(tier, withRack, withBunting, withHammock) {        // asked several times a frame: makes nothing
     fitN = 0;
     for (let k = 0; k <= tier; k++) { const list = FIT[k]; for (let i = 0; i < list.length; i++) put(list[i][0], list[i][1], list[i][2]); }
     if (withRack) put(-7.6, 1.5, 5.6);
     if (withBunting) put(POLE_L.x, POLE_L.y + 3.1, POLE_L.z);
+    if (withHammock) { put(HA.x - 0.9, HA.y - 1.62, HA.z); put(HA.x - 0.9, HA.y + 1.3, HA.z); }   // the far pine it hangs from: in an upright picture the hammock is not cut
     put(hikerPos.x, hikerPos.y + 2.4, hikerPos.z); put(hikerPos.x, hikerPos.y, hikerPos.z);
     return fitN;
   }
@@ -542,18 +543,19 @@ export function buildCamp(land, env, rnd, mats, plants) {
 
     /* trail markers */
     const bs = clamp(V.mark, 1, 3.2);
-    if (Math.abs(bs - beadScale) > 0.02 * bs) {
-      beadScale = bs;
-      for (let i = 0; i < NB; i++) beads.setMatrixAt(i, M.compose(beadAt[i], Q.identity(), S1.setScalar(bs)));
+    const lit = V.scoreKnown ? Math.floor(V.score / 100 * NB + 0.05) : -1, dq = Math.round(dark * 8);
+    if (Math.abs(bs - beadScale) > 0.02 * bs || lit !== beadLit) {
+      beadScale = bs;                                                            // the lit ones are larger: in a small picture the size tells them apart before the colour does
+      for (let i = 0; i < NB; i++) beads.setMatrixAt(i, M.compose(beadAt[i], Q.identity(), S1.setScalar(bs * (lit < 0 ? 1 : i < lit ? 1.3 : 0.8))));
       beads.instanceMatrix.needsUpdate = true;
     }
-    const lit = V.scoreKnown ? Math.floor(V.score / 100 * NB + 0.05) : -1, dq = Math.round(dark * 8);
     if (lit !== beadLit || dq !== beadDark) {
       beadLit = lit; beadDark = dq;
-      for (let i = 0; i < NB; i++) beads.setColorAt(i, lit < 0 ? col.copy(BEAD_NEUTRAL).multiplyScalar(1 - dark * 0.3) : i < lit ? GOLD : col.copy(BEAD_OFF).multiplyScalar(1 - dark * 0.35));
+      for (let i = 0; i < NB; i++) beads.setColorAt(i, lit < 0 ? col.copy(BEAD_NEUTRAL).multiplyScalar(1 - dark * 0.3) : i < lit ? col.copy(AMBER).lerp(GOLD, dark) : col.copy(BEAD_OFF).multiplyScalar(1 - dark * 0.35));
       beads.instanceColor.needsUpdate = true;
     }
-    for (let i = 0; i < lit; i++) { const p = beadAt[i], g = 0.14 + dark * 0.42; fx.glowD.add(p.x, p.y, p.z, 0.5 * bs, g, 0.72 * g, 0.2 * g); }
+    const bz = 0.5 * bs, bg = 0.14 + dark * 0.42, bg1 = 0.72 * bg, bg2 = 0.2 * bg;      // worked out before the loop: inside it the engine may park each on the heap once per marker
+    for (let i = 0; i < lit; i++) { const p = beadAt[i]; fx.glowD.add(p.x, p.y, p.z, bz, bg, bg1, bg2); }
 
     /* summit beacon at 100 */
     if (V.beacon > 0.02) {

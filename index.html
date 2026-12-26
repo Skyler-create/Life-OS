@@ -5190,7 +5190,7 @@ document.addEventListener('keydown', e => {
    RULE: nothing here computes a number. camp3dState() repeats the expressions of the Stats row, the Now card and Can't miss.
    html[data-camp3d] = off (the setting) | none (no WebGL2) | loading | on | failed. off, none and failed are the flat page as it was.
    One host element lives for the whole page load: render() rebuilds the page, camp3dAfterRender() puts the host back. State: C3. */
-const C3 = {gl: null, el: null, mod: null, camp: null, boot: false, failed: false, full: false, run: null, ins: '', down: null, rz: 0};
+const C3 = {gl: null, el: null, mod: null, camp: null, boot: false, failed: false, lost: false, tries: 0, full: false, run: null, ins: '', down: null, rz: 0};
 const C3_HIT = `<button type="button" class="c3-hit" id="c3hit" aria-label="Explore the camp" onpointerdown="C3.down={x:event.clientX,y:event.clientY}" onkeydown="if(event.repeat)event.preventDefault()" onclick="camp3dTap(event)"><span class="c3-exp" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></span></button>`;
 /* WebGL2, asked once per page load on a throwaway canvas; the context is given back at once */
 function camp3dGL(){
@@ -5230,24 +5230,26 @@ function camp3dBoot(){
   C3.boot = true;
   const here = () => camp3dStatus() === 'loading' && S.view === 'today' && C3.el.isConnected && !camp3dAway();   // all of it can change while we wait
   (window.requestIdleCallback || (f => setTimeout(f, 200)))(async () => {
+    const slow = setTimeout(camp3dFail, 20000);   // a download that never answers: the flat page, not the placeholder forever
     try {
       if (!here()) return;
       const m = C3.mod || (C3.mod = await import('./scene3d/basecamp.js'));
       if (!here()) return;
       const ins = camp3dInsets(); C3.ins = JSON.stringify(ins);
-      const camp = await m.mount(C3.el, {mode: 'hero', reducedMotion: FX.calm(), insets: ins, onTag: camp3dTag, onLost: camp3dFail});
+      const camp = await m.mount(C3.el, {mode: 'hero', reducedMotion: FX.calm(), insets: ins, onTag: camp3dTag, onLost: () => camp3dFail(true)});
       if (camp3dStatus() !== 'loading') return camp.destroy();   // switched off, or lost, while it was starting
       C3.camp = camp; C3.run = null; C3.el.classList.add('c3-live');
       document.documentElement.dataset.camp3d = 'on';
       camp3dAfterRender();
     } catch (e) { camp3dFail(); }
-    finally { C3.boot = false; }
+    finally { clearTimeout(slow); C3.boot = false; }
   }, {timeout: 2000});
 }
-/* the import, mount() or the GPU gave up: the flat page for the rest of this page load, no second try, nothing in the console */
-function camp3dFail(){
+/* the import, mount() or the GPU gave up: the flat page for the rest of this page load, nothing in the console.
+   lost = the GPU dropped a running scene and did not give it back: that alone gets a new start, see visibilitychange below */
+function camp3dFail(lost){
   if (C3.failed) return;
-  C3.failed = true; camp3dDrop();
+  C3.failed = true; C3.lost = lost === true; camp3dDrop();
   document.documentElement.dataset.camp3d = camp3dStatus();
   if (!camp3dAway()) renderSoft();
 }
@@ -5318,10 +5320,15 @@ function camp3dTap(e){
   if (d && e.detail && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
   camp3dOpen();
 }
+/* something new is under the finger: the second half of a double tap must not press what appeared there (as after a tab swipe) */
+function camp3dGuard(){
+  const kill = e => { if (e.detail) { e.stopPropagation(); e.preventDefault(); } };
+  document.addEventListener('click', kill, true); setTimeout(() => document.removeEventListener('click', kill, true), 350);
+}
 /* full view: the same host over the whole window, the scene in its explorable mode. Close and Escape are the app's */
 function camp3dOpen(){
   if (!C3.camp || C3.full || S.view !== 'today') return;
-  C3.full = true;
+  C3.full = true; camp3dGuard();   // Close sits where the laptop hero's corner was
   document.body.insertAdjacentHTML('beforeend', `<div class="c3-full noswipe" id="c3full" role="dialog" aria-modal="true" aria-label="Camp" tabindex="-1"><button type="button" class="c3-close" aria-label="Close" onclick="camp3dClose()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`);
   const ov = document.getElementById('c3full');
   ov.append(C3.el); document.getElementById('app').inert = true; ov.focus();
@@ -5329,10 +5336,7 @@ function camp3dOpen(){
 }
 function camp3dClose(){
   if (!C3.full) return;
-  C3.full = false;
-  // the page is back under the finger: the second half of a double tap must not press what appeared there (as after a tab swipe)
-  const kill = e => { if (e.detail) { e.stopPropagation(); e.preventDefault(); } };
-  document.addEventListener('click', kill, true); setTimeout(() => document.removeEventListener('click', kill, true), 350);
+  C3.full = false; camp3dGuard();   // the page is back under the finger
   const ov = document.getElementById('c3full'), slot = document.querySelector('#app .c3-slot');
   document.getElementById('app').inert = false;
   if (slot) slot.prepend(C3.el); else C3.el.remove();
@@ -5358,6 +5362,13 @@ function camp3dJump(el, seen){   // seen: stay put when all of that element alre
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && C3.full) camp3dClose(); });
 window.addEventListener('resize', () => { cancelAnimationFrame(C3.rz); C3.rz = requestAnimationFrame(() => { if (C3.el && C3.el.isConnected) camp3dDo(camp3dSetInsets); }); }, {passive: true});
+/* a phone can take the GPU away while the app is in the background. If the scene did not come back by itself, start it again
+   the next time the app comes to the front: twice at most per page load, so a device that keeps losing it settles on the flat page */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !C3.failed || !C3.lost || C3.tries >= 2) return;
+  C3.tries++; C3.failed = C3.lost = false;
+  if (!camp3dAway()) renderSoft();
+});
 new MutationObserver(() => { if (camp3dAway()) camp3dClose(); camp3dDo(camp3dRun); })   // signing out hides the app without a render()
   .observe(document.getElementById('app'), {attributes: true, attributeFilter: ['class']});
 

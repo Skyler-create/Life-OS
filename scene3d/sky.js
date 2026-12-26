@@ -76,6 +76,7 @@ export function buildSky(env) {
     uTime: env.time, uTop: { value: C(0) }, uHor: { value: C(0) }, uBand: { value: C(0) },
     uAz: { value: 0 }, uK: { value: new THREE.Vector2(1, 1) }, uSpan: { value: 0.55 },             // uSpan: sine of the height at which the top colour is reached
     uSun: { value: new THREE.Vector3() }, uSunCol: { value: C(0) }, uSunGlow: { value: 1 },       // x: azimuth from the view axis, y: elevation, z: strength (picture angles)
+    uSunDisc: { value: 1 },                                                                       // 0 while the top of the picture would cut the disc: it is drawn whole or not at all
     uMoon: { value: new THREE.Vector3() }, uMoonCol: { value: C('#e8ecff') }, uStars: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({
@@ -90,7 +91,7 @@ export function buildSky(env) {
     fragmentShader: /* glsl */`
       uniform vec3 uTop, uHor, uBand, uSun, uSunCol, uMoon, uMoonCol;
       uniform vec2 uK;
-      uniform float uTime, uAz, uSpan, uSunGlow, uStars;
+      uniform float uTime, uAz, uSpan, uSunGlow, uSunDisc, uStars;
       varying vec3 vDir;
       const float PI = 3.14159265;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -105,7 +106,7 @@ export function buildSky(env) {
         // sun: disc and glow
         vec2 s = vec2(az - uSun.x, el - uSun.y);
         float sd = length(s);
-        c += uSunCol * uSun.z * (exp(-7.0 * sd * sd) * 0.35 * uSunGlow + exp(-90.0 * sd * sd) * 0.25 + smoothstep(0.046, 0.039, sd));
+        c += uSunCol * uSun.z * (exp(-7.0 * sd * sd) * 0.35 * uSunGlow + exp(-90.0 * sd * sd) * 0.25 + smoothstep(0.046, 0.039, sd) * uSunDisc);
         // moon: a crescent with a little earthshine, and a halo
         vec2 m = vec2(az - uMoon.x, el - uMoon.y);
         float md = length(m), disc = smoothstep(0.038, 0.033, md), bite = smoothstep(0.035, 0.03, length(m - vec2(0.016, 0.009)));

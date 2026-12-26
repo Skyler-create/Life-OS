@@ -80,7 +80,7 @@ export function createTags(root, o) {
   const byName = {}; for (const t of tags) byName[t.name] = t;
   root.appendChild(layer);
 
-  let full = false, last = null, ticker = 0, W = 1, H = 1, maxW = 0, cam = null;
+  let full = false, last = null, ticker = 0, W = 1, H = 1, maxW = 0, cam = null, movedAt = -1e9;
   const v3 = new THREE.Vector3();
   const nowMs = () => last ? last.now0 + (performance.now() - last.perf0) : Date.now();
 
@@ -153,7 +153,7 @@ export function createTags(root, o) {
     for (let pass = 0; pass < 2; pass++) for (let i = 0; i < PRIORITY.length; i++) {
       const t = byName[PRIORITY[i]], sel = view.sel === t.name, show = t.want;
       if ((pass === 0) !== sel) continue;                                              // the selected tag is placed first
-      if (sel !== t.sel) { t.sel = sel; t.box.classList.toggle('b3d-on', sel); t.btn.setAttribute('aria-expanded', sel ? 'true' : 'false'); t.dirty = true; }
+      if (sel !== t.sel) { t.sel = sel; t.box.classList.toggle('b3d-on', sel); t.btn.setAttribute('aria-expanded', sel ? 'true' : 'false'); t.dirty = true; movedAt = performance.now(); }
       if (show !== t.shown) { t.shown = show; t.box.classList.toggle('b3d-show', show); }
       if (!show) { if (t.pinShown) { t.pinShown = false; t.pin.classList.remove('b3d-show'); } continue; }
       if (t.dirty) { t.dirty = false; t.w = t.box.offsetWidth; t.h = t.box.offsetHeight; }
@@ -231,13 +231,23 @@ export function createTags(root, o) {
     if (!drag || drag.id !== e.pointerId) return;
     const tap = !drag.moved && e.type === 'pointerup';
     drag = null; root.classList.remove('b3d-drag');
-    if (tap) pick(e.clientX, e.clientY);
+    if (tap && !twice(e)) pick(e.clientX, e.clientY);
   }
   function wheel(e) {
     e.preventDefault();
     view.zoomTo = clamp(view.zoomTo * Math.exp(-e.deltaY * (e.deltaMode ? 0.04 : e.ctrlKey ? 0.01 : 0.0014)), ZOOM_MIN, ZOOM_MAX);
     o.redraw();
   }
+  /* A tap at the place of the last one, sooner than a person can have seen what that one did (a double tap, or a second
+     try in a page that was busy), does nothing. The first has opened a tag, which grows, moves its neighbours and shows
+     its Open button: the second would land on whatever came under the finger. The time is the event's own, not when it
+     got its turn; movedAt is when the tags last showed a change of selection. */
+  let tapAt = -1e9, tapX = 0, tapY = 0;
+  const twice = e => {
+    const t = Math.min(e.timeStamp, performance.now()), same = Math.hypot(e.clientX - tapX, e.clientY - tapY) < 32 && t - Math.max(tapAt, movedAt) < 350;
+    tapAt = t; tapX = e.clientX; tapY = e.clientY;
+    return same;
+  };
   /* a tap on the picture: the thing under it, or nothing (back to the overview) */
   function pick(px, py) {
     const r = root.getBoundingClientRect(), x = px - r.left, y = py - r.top;
@@ -259,6 +269,8 @@ export function createTags(root, o) {
   function click(e) {
     const b = e.target.closest('button');
     if (!b || !layer.contains(b)) return;
+    if (!e.detail) tapX = -1e9;                                                  // a press by keyboard always counts, and what it changes is not held against the next tap
+    else if (twice(e)) return;
     if (b.dataset.open) { if (o.onTag) o.onTag(b.dataset.open); }
     else if (b.dataset.tag) o.select(view.sel === b.dataset.tag ? null : b.dataset.tag);
   }
@@ -272,7 +284,10 @@ export function createTags(root, o) {
     root[full ? 'addEventListener' : 'removeEventListener']('wheel', wheel, { passive: false });
     pointers.clear(); drag = pinch = null; root.classList.remove('b3d-drag');
     if (!full) { clearTimeout(ticker); ticker = 0; }
-    for (const t of tags) { t.dirty = true; t.spot = 0; }
+    for (const t of tags) {
+      t.dirty = true; t.spot = 0;
+      if (!full && t.sel) { t.sel = false; t.box.classList.remove('b3d-on'); t.btn.setAttribute('aria-expanded', 'false'); }   // closed with a tag open: the hidden layer does not keep it
+    }
   }
   function destroy() {
     setMode('hero');
