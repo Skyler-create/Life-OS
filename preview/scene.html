@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>lifeOS 3D basecamp playground</title>
+<!-- A dev page for scene3d/basecamp.js. Serve the repo over http (node preview/serve.mjs) and open /preview/scene.html.
+     Every control can also be set in the URL (see PARAMS below), so a script can open an exact state. Sample data only. -->
+<style>
+:root{color-scheme:dark;--bg:#1A120F;--card:#211B17;--card2:#2C231D;--ink:#F4ECE1;--dim:#B9A896;--red:#E1251B;--gold:#FBBF24;--line:#3A2E26}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+body.bare{grid-template-columns:minmax(0,1fr)}
+body.bare aside,body.bare .bar,body.bare .out{display:none}
+main{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+body.bare main{padding:0}
+aside{background:var(--card);border-left:1px solid var(--line);padding:14px 14px 40px;overflow:auto;height:100vh}
+h1{font-size:16px;margin:0 0 2px}
+h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:16px 0 6px}
+p{margin:0;color:var(--dim);font-size:13px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--card2);cursor:pointer}
+button:hover{border-color:#5a4a3f}
+button.on{background:var(--gold);color:#2b1c14;border-color:var(--gold)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar label{display:flex;gap:4px;align-items:center;color:var(--dim)}
+.bar input[type=number]{width:62px}
+input[type=number],input[type=text],select{min-height:30px;padding:0 6px;border:1px solid var(--line);border-radius:8px;background:#17100d}
+/* the frame stands in for the app's slot: the host inside it is what the module gets */
+#frame{position:relative;width:390px;height:295px;resize:both;overflow:hidden;background:linear-gradient(180deg,#341E15,#8C4C30 56%,#C46E42 78%,#4E3027 78.5%,#2A1C17);border-radius:6px;flex:none}
+body.bare #frame{border-radius:0;resize:none}
+#host{position:absolute;inset:0}
+.cover{position:absolute;background:repeating-linear-gradient(45deg,rgba(20,12,9,.62) 0 8px,rgba(20,12,9,.5) 8px 16px);pointer-events:none;z-index:3;display:none}
+body.covers .cover{display:block}
+#over{position:absolute;inset:0;z-index:2;display:none;background:none;border:0;border-radius:0;padding:0}   /* the app's tap target in hero mode */
+body.hero #over{display:block}
+.row{display:grid;grid-template-columns:86px minmax(0,1fr) 54px;gap:8px;align-items:center;min-height:30px}
+.row output{text-align:right;color:var(--gold);font-variant-numeric:tabular-nums}
+.row input[type=range]{width:100%;accent-color:var(--gold)}
+.row input[type=text]{grid-column:2 / 4;width:100%}
+.row select{grid-column:2 / 4}
+.row input[type=checkbox]{justify-self:start;width:18px;height:18px;accent-color:var(--gold)}
+.out{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--dim);white-space:pre-wrap;max-width:100%}
+#log{color:var(--ink)}
+#fail{color:#ff9d8a}
+</style>
+</head>
+<body class="hero">
+<main>
+  <div class="bar" id="sizes"></div>
+  <div class="bar">
+    <button id="b-hero" class="on">Hero</button><button id="b-full">Full</button>
+    <label>top <input id="i-top" type="number" min="0" value="80"></label><label>right <input id="i-right" type="number" min="0" value="0"></label>
+    <label>bottom <input id="i-bottom" type="number" min="0" value="28"></label><label>left <input id="i-left" type="number" min="0" value="0"></label>
+    <button id="b-covers">Show covered</button><button id="b-run" class="on">Running</button><button id="b-rm">Reduced motion</button>
+    <button id="b-remount">Destroy and remount</button><button id="b-destroy">Destroy</button>
+  </div>
+  <div id="frame"><div id="host"></div><button id="over" aria-label="The app's tap target"></button>
+    <div class="cover" id="c-top"></div><div class="cover" id="c-right"></div><div class="cover" id="c-bottom"></div><div class="cover" id="c-left"></div></div>
+  <div class="out" id="fail"></div>
+  <div class="out" id="log"></div>
+  <div class="out" id="info"></div>
+</main>
+<aside>
+  <h1>3D basecamp playground</h1>
+  <p>scene3d/basecamp.js with sample data. Drag the corner of the picture to resize it.</p>
+  <h2>Days</h2>
+  <div class="bar"><button id="d-normal">Normal</button><button id="d-great">Great day</button><button id="d-rough">Rough day</button><button id="d-unknown">Everything unknown</button><button id="d-cheer">Task done</button></div>
+  <h2>Time</h2>
+  <div id="f-time"></div>
+  <h2>State</h2>
+  <div id="f-state"></div>
+</aside>
+<script type="module">
+import { mount, supported } from '../scene3d/basecamp.js';
+
+/* PARAMS: every one may be given in the URL.
+   size and frame: preset (phone-hero, laptop-hero, wide-hero, phone-full, laptop-full) or w, h, mode, top, right, bottom, left;
+     rm=1 reduced motion, run=0 paused, covers=1 show the covered areas, bare=1 only the picture (for screenshots), debug=1 pass opts.debug
+   time: hour (0 to 24), month (1 to 12), or now (ms); season ('' = from the month)
+   state: score goal streak shields credits sleep session (none, DEEP, FOCUS, LIGHT) label mins done tier trophies cantmiss overdue emails load coffee break
+     unknown=1 sends every field as null; details=0 sends no detail lines */
+const PRESETS = {
+  'phone-hero': { w: 390, h: 295, mode: 'hero', top: 80, right: 0, bottom: 28, left: 0 },
+  'laptop-hero': { w: 1196, h: 300, mode: 'hero', top: 0, right: 0, bottom: 50, left: 325 },
+  'wide-hero': { w: 1700, h: 300, mode: 'hero', top: 0, right: 0, bottom: 50, left: 325 },
+  'phone-full': { w: 390, h: 844, mode: 'full', top: 62, right: 0, bottom: 0, left: 0 },
+  'laptop-full': { w: 1440, h: 900, mode: 'full', top: 62, right: 0, bottom: 0, left: 0 },
+};
+const NORMAL = { score: 46, goal: 70, streak: 12, shields: 2, credits: 38, sleep: 6.9, session: 'none', label: 'Draft the lab report intro', mins: 37, done: 3, tier: 2, trophies: 13,
+  cantmiss: 3, overdue: 0, emails: 2, load: 'ok', coffee: 158, break: 0 };
+const GREAT = { ...NORMAL, score: 100, streak: 30, credits: 60, sleep: 8.2, session: 'DEEP', done: 9, tier: 4, trophies: 12, overdue: 0, emails: 0, shields: 3 };
+const ROUGH = { ...NORMAL, score: 12, streak: 0, credits: -15, sleep: 4.5, session: 'none', done: 0, load: 'over', cantmiss: 3, overdue: 1, emails: 4, shields: 0, coffee: 420 };
+const DETAIL = { score: '3 of 9 cleared', streak: 'Best 19 · 2 shields', credits: '22 spent of 60 earned', you: 'Next: Read chapter 4 and take notes', cantmiss: 'Draft the lab report intro', emails: 'Confirm the housing form for next year' };
+const FIELDS = [   // key, label, kind, min, max, step
+  ['score', 'Score', 'range', 0, 100, 1], ['goal', 'Goal', 'range', 10, 100, 5], ['streak', 'Streak', 'range', 0, 60, 1], ['shields', 'Shields', 'range', 0, 3, 1],
+  ['credits', 'Credits', 'range', -30, 70, 1], ['sleep', 'Sleep', 'range', 3, 10, 0.1], ['session', 'Session', ['none', 'DEEP', 'FOCUS', 'LIGHT']], ['label', 'Label', 'text'],
+  ['mins', 'Minutes in', 'range', 0, 240, 1], ['done', 'Done today', 'range', 0, 20, 1], ['tier', 'Camp tier', 'range', 0, 4, 1], ['trophies', 'Trophies', 'range', 0, 16, 1],
+  ['cantmiss', "Can't miss", 'range', 0, 8, 1], ['overdue', 'Overdue', 'range', 0, 4, 1], ['emails', 'Emails', 'range', 0, 9, 1], ['load', 'Load', ['ok', 'tight', 'over']],
+  ['coffee', 'Coffee mg', 'range', 0, 600, 10], ['break', 'On break', 'check'],
+];
+const TIME = [['hour', 'Hour', 'range', 0, 24, 0.25], ['month', 'Month', 'range', 1, 12, 1], ['season', 'Season', ['', 'winter', 'spring', 'summer', 'autumn']]];
+
+const $ = id => document.getElementById(id), qs = new URLSearchParams(location.search);
+const today = new Date();
+const P = { ...PRESETS['phone-hero'], rm: 0, run: 1, covers: 0, bare: 0, debug: 0, unknown: 0, details: 1, hour: +(today.getHours() + today.getMinutes() / 60).toFixed(2), month: today.getMonth() + 1, season: '', now: '', ...NORMAL };
+const DEFAULTS = { ...P };
+if (PRESETS[qs.get('preset')]) Object.assign(P, PRESETS[qs.get('preset')]);
+for (const [k, v] of qs) if (k in P) P[k] = typeof P[k] === 'number' ? +v : v;
+
+/* the state object the app would send (scene3d/README.md, "State") */
+function stateOf() {
+  if (+P.unknown) return { now: nowOf(), score: null, goal: null, streak: null, shields: null, credits: null, sleepHours: null, session: null, doneToday: null, campTier: null, trophies: null,
+    cantMiss: null, overdue: null, emails: null, load: null, coffeeMg: null, onBreak: null, detail: {} };
+  const now = nowOf();
+  return { now, score: P.score, goal: P.goal, streak: P.streak, shields: P.shields, credits: P.credits, sleepHours: P.sleep,
+    session: P.session === 'none' ? null : { energy: P.session, label: P.label, startedAt: now - P.mins * 60000 },
+    doneToday: P.done, campTier: P.tier, trophies: P.trophies, cantMiss: P.cantmiss, overdue: P.overdue, emails: P.emails, load: P.load, coffeeMg: P.coffee, onBreak: !!+P.break,
+    detail: +P.details ? { ...DETAIL, you: P.session === 'none' ? DETAIL.you : `~${Math.floor(P.mins / 2)} credits so far` } : {}, ...(P.season ? { season: P.season } : {}) };
+}
+function nowOf() {
+  if (P.now !== '' && isFinite(+P.now)) return +P.now;
+  const h = Math.min(23.999, Math.max(0, +P.hour)), d = new Date(today.getFullYear(), P.month - 1, 15, Math.floor(h), Math.floor(h % 1 * 60), Math.round(h * 3600 % 60));
+  return d.getTime();
+}
+
+const pg = window.pg = { defaults: DEFAULTS, camp: null, host: $('host'), frame: $('frame'), P, state: stateOf, tags: [], lost: 0, settled: false, error: null, mounts: 0, supported: supported() };
+const log = m => { $('log').textContent = m; };
+
+function frameCss() {
+  const f = $('frame');
+  f.style.width = P.w + 'px'; f.style.height = P.h + 'px';
+  document.body.classList.toggle('hero', P.mode === 'hero'); document.body.classList.toggle('covers', !!+P.covers); document.body.classList.toggle('bare', !!+P.bare);
+  $('c-top').style.cssText = `left:0;right:0;top:0;height:${P.top}px`; $('c-bottom').style.cssText = `left:0;right:0;bottom:0;height:${P.bottom}px`;
+  $('c-left').style.cssText = `left:0;top:0;bottom:0;width:${P.left}px`; $('c-right').style.cssText = `right:0;top:0;bottom:0;width:${P.right}px`;
+  $('b-hero').classList.toggle('on', P.mode === 'hero'); $('b-full').classList.toggle('on', P.mode === 'full');
+  $('b-covers').classList.toggle('on', !!+P.covers); $('b-run').classList.toggle('on', !!+P.run); $('b-rm').classList.toggle('on', !!+P.rm);
+  for (const k of ['top', 'right', 'bottom', 'left']) if (document.activeElement !== $('i-' + k)) $('i-' + k).value = P[k];
+}
+const insets = () => ({ top: +P.top, right: +P.right, bottom: +P.bottom, left: +P.left });
+
+pg.mount = async function () {
+  pg.settled = false; pg.error = null; $('fail').textContent = '';
+  try {
+    const camp = await mount(pg.host, { mode: P.mode, reducedMotion: !!+P.rm, insets: insets(), debug: !!+P.debug,
+      onTag(name) { pg.tags.push(name); log('onTag("' + name + '")'); }, onLost() { pg.lost++; log('onLost()'); } });
+    pg.camp = camp; pg.mounts++;
+    camp.setRunning(!!+P.run);
+    camp.update(stateOf());
+  } catch (e) { pg.error = String(e && (e.stack || e.message) || e); $('fail').textContent = 'mount() rejected: ' + pg.error; }
+  pg.settled = true;
+};
+/* for scripts: change any PARAMS without a reload (what mount() itself got, such as rm, needs a reload) */
+pg.set = function (o) {
+  const mode = P.mode, ins = JSON.stringify(insets());
+  Object.assign(P, pg.defaults);
+  if (PRESETS[o.preset]) Object.assign(P, PRESETS[o.preset]);
+  for (const k in o) if (k in P) P[k] = typeof pg.defaults[k] === 'number' ? +o[k] : o[k];
+  frameCss();
+  if (pg.camp) { if (P.mode !== mode) pg.camp.setMode(P.mode); if (JSON.stringify(insets()) !== ins) pg.camp.setInsets(insets()); pg.camp.update(stateOf()); }
+  for (const f of field.all) f();
+};
+pg.destroy = function () { if (pg.camp) { pg.last = pg.camp; pg.camp.destroy(); pg.camp = null; } };
+pg.apply = function () { frameCss(); if (pg.camp) pg.camp.update(stateOf()); link(); };
+function link() {
+  const out = new URLSearchParams();
+  for (const k in P) if (String(P[k]) !== '' && k !== 'now') out.set(k, P[k]);
+  history.replaceState(null, '', location.pathname + '?' + out);
+}
+
+/* controls */
+function field(box, [key, name, kind, min, max, step]) {
+  const row = document.createElement('label'); row.className = 'row';
+  const cap = document.createElement('span'); cap.textContent = name; row.append(cap);
+  let input, out = null;
+  if (Array.isArray(kind)) { input = document.createElement('select'); for (const v of kind) input.append(new Option(v || '(from the month)', v)); }
+  else { input = document.createElement('input'); input.type = kind === 'check' ? 'checkbox' : kind; if (kind === 'range') { input.min = min; input.max = max; input.step = step; out = document.createElement('output'); } }
+  const show = () => { if (kind === 'check') input.checked = !!+P[key]; else input.value = P[key]; if (out) out.textContent = P[key]; };
+  input.addEventListener('input', () => { P[key] = kind === 'check' ? +input.checked : kind === 'range' ? +input.value : input.value; if (key !== 'unknown') P.unknown = 0; if (out) out.textContent = P[key]; pg.apply(); });
+  row.append(input); if (out) row.append(out); box.append(row);
+  field.all.push(show); show();
+}
+field.all = [];
+for (const f of TIME) field($('f-time'), f);
+for (const f of FIELDS) field($('f-state'), f);
+const refresh = () => { for (const f of field.all) f(); pg.apply(); };
+for (const [name, p] of Object.entries(PRESETS)) {
+  const b = document.createElement('button'); b.textContent = `${name} ${p.w}×${p.h}`;
+  b.onclick = () => { const mode = P.mode; Object.assign(P, p); if (pg.camp) { if (mode !== P.mode) pg.camp.setMode(P.mode); pg.camp.setInsets(insets()); } refresh(); };
+  $('sizes').append(b);
+}
+$('b-hero').onclick = () => { P.mode = 'hero'; if (pg.camp) pg.camp.setMode('hero'); refresh(); };
+$('b-full').onclick = () => { P.mode = 'full'; if (pg.camp) pg.camp.setMode('full'); refresh(); };
+for (const k of ['top', 'right', 'bottom', 'left']) $('i-' + k).oninput = e => { P[k] = Math.max(0, +e.target.value || 0); if (pg.camp) pg.camp.setInsets(insets()); refresh(); };
+$('b-covers').onclick = () => { P.covers = +!+P.covers; refresh(); };
+$('b-run').onclick = () => { P.run = +!+P.run; if (pg.camp) pg.camp.setRunning(!!+P.run); refresh(); };
+$('b-rm').onclick = async () => { P.rm = +!+P.rm; pg.destroy(); refresh(); await pg.mount(); };
+$('b-remount').onclick = async () => { pg.destroy(); await pg.mount(); };
+$('b-destroy').onclick = () => pg.destroy();
+$('d-normal').onclick = () => { Object.assign(P, NORMAL, { unknown: 0 }); refresh(); };
+$('d-great').onclick = () => { Object.assign(P, GREAT, { unknown: 0 }); refresh(); };
+$('d-rough').onclick = () => { Object.assign(P, ROUGH, { unknown: 0 }); refresh(); };
+$('d-unknown').onclick = async () => { P.unknown = 1; pg.destroy(); refresh(); await pg.mount(); };   // unknown keeps what was known, so start afresh
+$('d-cheer').onclick = () => { P.done = +P.done + 1; P.unknown = 0; refresh(); };
+new ResizeObserver(() => { const f = $('frame'); if (f.style.width) { P.w = f.offsetWidth; P.h = f.offsetHeight; } }).observe($('frame'));
+/* the live readout: camp.info() as the contract has it, and with debug=1 what the checks look at */
+const flat = o => JSON.stringify(o, null, 1).replace(/\n\s+(?=[\d\-\]"])/g, ' ');
+setInterval(() => {
+  if (document.body.classList.contains('bare')) return;
+  const c = pg.camp || pg.last;
+  $('info').textContent = !c ? '' : 'camp.info() ' + flat(c.info()) + (c.debug && c === pg.camp ? '\n\ncamp.debug.stats() ' + flat(c.debug.stats()) + '\n\ncamp.debug.probe() ' + flat(c.debug.probe()) : '');
+}, 500);
+
+frameCss();
+if (!pg.supported) { $('fail').textContent = 'supported() is false: this browser has no WebGL2.'; pg.settled = true; }
+else pg.ready = pg.mount();
+</script>
+</body>
+</html>
