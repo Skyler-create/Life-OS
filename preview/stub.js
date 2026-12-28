@@ -121,6 +121,7 @@ const WRITE_RPC = {
   },
   lifeos_tag_toggle({p_tag}){ const a = db.rpc.lifeos_day_tags || [], i = a.findIndex(t => t.tag === p_tag); if (i >= 0) a.splice(i, 1); else a.push({tag: p_tag, src: 'manual'}); db.rpc.lifeos_day_tags = a; return {ok: true, tags: a}; },
   lifeos_news_feedback({p_id, p_vote}){ const n = T('news_items').find(x => x.id === p_id); if (n) n.feedback = p_vote; return {ok: !!n, topic: n && n.topic, weight: 1.1}; },
+  lifeos_set_tz({p_tz}){ const r = T('lifeos_settings').find(x => x.key === 'tz'); if (r) r.value = p_tz; return {ok: true, changed: true, tz: p_tz}; },
   lifeos_set_vacation({p_on}){ const r = T('lifeos_settings').find(x => x.key === 'vacation_mode'); if (r) r.value = p_on ? 'on' : 'off'; return {ok: true}; },
   lifeos_money_unlock(){ db.moneyUntil = Date.now() + 15 * 60000; return {ok: true, until: new Date(db.moneyUntil).toISOString()}; },   // any 4-8 digits work
   lifeos_money_lock(){ db.moneyUntil = 0; return {ok: true}; },

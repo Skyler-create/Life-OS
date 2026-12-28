@@ -2388,6 +2388,7 @@ async function loadPass(){
   }
   W.forEach(g => { LD.at[g] = startedAt; LD.stale.delete(g); });
   if (!S._loadedOnce) { S._loadedOnce = true; render(); } else renderSoft();
+  if (has('settings')) followPhoneTz();
   gameCheck();
   clearTimeout(loadAll._snapT); loadAll._snapT = setTimeout(saveSnapshot, 1500);
   subscribeRealtime();
@@ -4749,8 +4750,9 @@ async function saveWakeTarget(dow, field, value){
 /* ---- Time-zone picker (drives 6 AM reset, scoring, planner, notifications) ---- */
 function tzPickerHTML(){
   const cur = (S.settings && S.settings.tz) || 'America/New_York';
-  const zones = [['America/New_York','Eastern'],['America/Chicago','Central'],['America/Denver','Mountain'],
+  let zones = [['America/New_York','Eastern'],['America/Chicago','Central'],['America/Denver','Mountain'],
     ['America/Los_Angeles','Pacific'],['America/Phoenix','Arizona'],['Asia/Taipei','Taipei'],['UTC','UTC']];
+  if (!zones.some(z => z[0] === cur)) zones = [[cur, tzName(cur)], ...zones];
   const open = S.openGroups.has('g:tz') ? 'open' : '';
   return `<details class="bsec" style="margin-top:8px" ${open} ontoggle="tgGoal('tz', this.open)">
     <summary style="padding:8px 10px;cursor:pointer;font-size:12px">🌐 Time zone — ${esc(cur.split('/').pop().replace('_',' '))}</summary>
@@ -4762,9 +4764,31 @@ function tzPickerHTML(){
     </div></details>`;
 }
 async function saveTz(v){
-  const {error} = await db.from('lifeos_settings').upsert({key:'tz', value: v});
-  if (error) { toast('Save failed: ' + error.message); return; }
-  toast('Time zone → ' + v); loadAll();
+  const {data, error} = await db.rpc('lifeos_set_tz', {p_tz: v});   // also moves the events Google does not own and re-pulls Google
+  if (error || !data?.ok) { toast('Save failed: ' + (error?.message || data?.message)); return false; }
+  S.settings.tz = v;
+  toast('Times are now in ' + tzName(v), 5000); loadAll(); setTimeout(loadAll, 8000);   // second load: Google's copy is back by then
+  return true;
+}
+/* ---- travel (2026-12-28) ----
+   Every event is stored as a wall-clock time in settings.tz. The phone goes where he goes, so when ITS zone changes
+   lifeOS follows. Computers never switch it (the always-on one stays home); they only label the calendar.
+   A zone picked by hand in Settings stays until the phone moves again. */
+const deviceTz = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+const appTz = () => (S.settings && S.settings.tz) || deviceTz();
+const tzName = z => ({'America/New_York': 'Eastern', 'America/Chicago': 'Central', 'America/Denver': 'Mountain', 'America/Los_Angeles': 'Pacific', 'America/Phoenix': 'Arizona'})[z] || z.split('/').pop().replace(/_/g, ' ');
+const tzWall = (z, d) => d.toLocaleString('sv-SE', {timeZone: z});
+/* same clock now and in 3 and 6 months: Vancouver and Los Angeles are one zone here, Phoenix and Denver are not */
+const tzSame = (a, b) => a === b || [0, 91, 182].every(n => { const d = new Date(Date.now() + n * 864e5); return tzWall(a, d) === tzWall(b, d); });
+const isPhone = () => /iPhone|Android.*Mobile/.test(navigator.userAgent);
+let _tzBusy = false;
+async function followPhoneTz(){
+  if (_tzBusy || !isPhone() || !S.settings || !S.settings.tz) return;
+  const here = deviceTz();
+  if (localStorage.getItem('tzFollowed') === here) return;
+  _tzBusy = true;
+  try { if (tzSame(here, S.settings.tz) || await saveTz(here)) localStorage.setItem('tzFollowed', here); }
+  finally { _tzBusy = false; }
 }
 /* ---- Last-night sleep summary (bedtime from iOS Sleep-Focus automation + wake) ---- */
 function sleepHTML(){
@@ -6761,7 +6785,7 @@ async function applyDrop(kind){
 async function gcalPushBlock(b){
   if (!gcalConnected()) { toast('Connect Google on CAL — block locked here, not synced'); return; }
   const cal = gcalPrimaryCal();
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const tz = appTz();   // the zone the times on screen are in, which is not always this device's
   const body = {summary: '🔒 ' + (b.title || 'LifeOS block'),
     start: {dateTime: b.date + 'T' + minToTime(b.start_min) + ':00', timeZone: tz},
     end:   {dateTime: b.date + 'T' + minToTime(Math.min(b.end_min, 1439)) + ':00', timeZone: tz},
@@ -6812,7 +6836,7 @@ async function saveEv(){
   const g = id => document.getElementById(id)?.value || '';
   const title = g('ev-title').trim() || '(untitled)';
   const date = g('ev-date') || calTodayISO(), st = g('ev-start'), en = g('ev-end');
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const tz = appTz();   // the zone the times on screen are in, which is not always this device's
   const body = {summary: title};
   let endT = en;
   if (st) {
@@ -7000,6 +7024,7 @@ function rCal(){
     <div class="seg" style="flex:1">${['day','week','month'].map(v =>
       `<button class="${S.calView === v ? 'on' : ''}" onclick="setCalView('${v}')">${({day: 'Day', week: 'Week', month: 'Month'})[v]}</button>`).join('')}</div>
     <button class="schip ${S.calTasks ? 'on' : ''}" title="toggle tasks / plan / done / worked overlays" onclick="toggleCalTasks()">${S.calTasks ? '+ tasks' : 'cal only'}</button>
+    ${tzSame(appTz(), deviceTz()) ? '' : `<span class="schip on" style="cursor:default">${esc(tzName(appTz()))} time</span>`}
     ${GCAL_CLIENT_ID ? (gcalConnected()
       ? `<button class="schip" style="color:${/^(ok|connected)$/.test(S.settings?.gcal_status || 'ok') ? 'var(--done)' : 'var(--accent-hi)'}" title="${esc(S.settings?.gcal_status || '')} · tap: sync now · hold: disconnect" onclick="gcalSyncNow()" oncontextmenu="event.preventDefault();gcalDisconnect()">● ${S._gcalSyncing ? 'syncing…' : (/^(ok|connected)$/.test(S.settings?.gcal_status || 'ok') ? 'Google ' : 'Google ⚠ ') + gcalAgo()}</button><button class="schip" onclick="openEv(null)">+ event</button>`
       : `<button class="schip" onclick="gcalConnect()">connect Google</button>`) : ''}</div>`;
